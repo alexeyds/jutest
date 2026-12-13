@@ -24,6 +24,9 @@
   "bin": {
     "jutest": "bin/jutest.js"
   },
+  "engines": {
+    "node": ">=24"
+  },
   "types": "./dist/types/jutest.d.ts",
   "typesVersions": {
     "*": {

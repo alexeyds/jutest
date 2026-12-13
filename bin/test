@@ -7,11 +7,6 @@ let { register } = require('esbuild-register/dist/node');
 let { config } = require('../esbuild-config/esbuild.test');
 register(config);
 
-let { initRuntime, initCLI } = require('../lib/runtime');
+let { Runtime } = require('../lib/runtime');
 
-initRuntime({
-  locationsToRun: ['tests'],
-  ignoredSourcePaths: ['node_modules', 'lib/assertions', 'lib/test'],
-  jutestRunCommand: 'yarn test',
-  ...initCLI().runtimeConfig,
-});
+Runtime.init({ files: process.argv.slice(2) }).then(runtime => runtime.run());

@@ -1,5 +1,5 @@
 let sharedConfig = {
-  target: 'node14',
+  target: 'node24',
   platform: 'node',
 };
 
