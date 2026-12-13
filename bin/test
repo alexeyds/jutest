@@ -1,12 +1,6 @@
 #!/usr/bin/env node
 
-let tsConfigPaths = require("tsconfig-paths");
-tsConfigPaths.register();
+import { Runtime } from "#runtime";
 
-let { register } = require('esbuild-register/dist/node');
-let { config } = require('../esbuild-config/esbuild.test');
-register(config);
-
-let { Runtime } = require('../lib/runtime');
-
-Runtime.init({ files: process.argv.slice(2) }).then(runtime => runtime.run());
+let runtime = await Runtime.init({ files: process.argv.slice(2) });
+await runtime.run();

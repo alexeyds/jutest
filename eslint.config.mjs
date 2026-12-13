@@ -6,7 +6,7 @@ export default [
   {
     languageOptions: {
       globals: {
-        ...globals.node,
+        ...globals.nodeBuiltin,
       },
 
       ecmaVersion: 2023,
