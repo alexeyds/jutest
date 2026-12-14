@@ -2,5 +2,10 @@
 
 import { Runtime } from "#runtime";
 
-let runtime = await Runtime.init({ files: process.argv.slice(2) });
+let locationsToRun = process.argv.slice(2);
+
+let runtime = await Runtime.init({
+  locationsToRun: locationsToRun.length > 0 ? locationsToRun : ['tests'],
+});
+
 await runtime.run();
