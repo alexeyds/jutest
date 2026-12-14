@@ -1,10 +1,17 @@
 import { jutest } from "jutest";
 import { Test } from "#jutest/test";
-import { TestSuite } from "#jutest/test-suite";
-import { SuiteBuilder } from "#jutest/suite-builder";
 
 jutest.test("supports basic assertion", t => {
   t.assert(true);
+  t.assert(throws(() => t.assert(false)));
+});
+
+jutest.test("supports equality assertion", t => {
+  t.equal(1, 1);
+  t.equal(NaN, NaN);
+  t.assert(throws(() => t.equal(1, 2)));
+  t.assert(throws(() => t.equal(0, -0)));
+  t.assert(throws(() => t.equal({}, {})));
 });
 
 jutest.test("Test#run returns failed result with the thrown error", async t => {
@@ -15,8 +22,8 @@ jutest.test("Test#run returns failed result with the thrown error", async t => {
 
   let result = await test.run();
 
-  t.assert(result.status === 'failed');
-  t.assert(result.error === error);
+  t.equal(result.status, 'failed');
+  t.equal(result.error, error);
 });
 
 jutest.describe("jutest.describe", s => {
@@ -30,3 +37,12 @@ jutest.describe("jutest.describe", s => {
     });
   });
 });
+
+function throws(func) {
+  try {
+    func();
+    return false;
+  } catch {
+    return true;
+  }
+}
