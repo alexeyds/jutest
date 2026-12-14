@@ -8,21 +8,8 @@
     "#*": "./lib/*/index.js"
   },
   "exports": {
-    ".": {
-      "require": "./dist/jutest.js",
-      "import": "./dist/esm/jutest.mjs",
-      "default": "./dist/jutest.js"
-    },
-    "./reporters": {
-      "require": "./dist/reporters.js",
-      "import": "./dist/esm/reporters.mjs",
-      "default": "./dist/reporters.js"
-    },
-    "./runtime": {
-      "require": "./dist/runtime.js",
-      "import": "./dist/esm/runtime.mjs",
-      "default": "./dist/runtime.js"
-    },
+    ".": "./lib/main.js",
+    "./runtime": "./lib/runtime/index.js",
     "./bin/jutest": "./bin/jutest.js",
     "./package.json": "./package.json"
   },
@@ -32,23 +19,8 @@
   "engines": {
     "node": ">=24"
   },
-  "types": "./dist/types/jutest.d.ts",
-  "typesVersions": {
-    "*": {
-      "runtime": [
-        "./dist/types/runtime.d.ts"
-      ],
-      "reporters": [
-        "./dist/types/reporters.d.ts"
-      ],
-      "types": [
-        "./dist/types/all.d.ts"
-      ]
-    }
-  },
   "private": false,
   "files": [
-    "dist",
     "lib",
     "bin"
   ],
