@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
-import { ComparisonMatcher } from "#assertions/matcher-types";
-import { AssertionFailure } from "#assertions/failures";
+import { ComparisonMatcher } from "#assertions/matcher-types/index";
+import { AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("ComparisonMatcher", s => {
   let equal = new ComparisonMatcher('equal', {

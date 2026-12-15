@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { doesErrorMatch } from "#assertions/predicates";
+import { doesErrorMatch } from "#assertions/predicates/index";
 
 jutest.describe("doesErrorMatch", s => {
   s.test("matches any error when expected is missing", t => {

@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { Test } from "#jutest/test";
+import { Test } from "#jutest/test/index";
 
 jutest.test("supports basic assertion", t => {
   t.assert(true);

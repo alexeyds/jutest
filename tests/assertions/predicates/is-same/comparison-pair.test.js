@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { ComparisonPair } from "#assertions/predicates";
+import { ComparisonPair } from "#assertions/predicates/is-same/comparison-pair";
 
 function compare(...args) {
   return new ComparisonPair(...args).compare();
@@ -21,6 +21,30 @@ jutest.describe("ComparisonPair", s => {
 
     s.test("uses Object.is", t => {
       t.equal(compare(NaN, NaN), true);
+    });
+
+    s.test("returns true when objects are structurally same", t => {
+      t.equal(compare({ a: 1 }, { a: 1 }), true);
+    });
+
+    s.test("returns false when objects have different prototypes", t => {
+      class Point {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+        }
+      }
+
+      t.equal(compare(new Point(1, 2), { x: 1, y: 2 }), false);
+    });
+
+    s.test("returns true when cyclic objects are structurally same", t => {
+      let actual = { a: 1 };
+      let expected = { a: 1 };
+      actual.self = actual;
+      expected.self = expected;
+
+      t.equal(compare(actual, expected), true);
     });
   });
 

@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { AssertionFailedError, AssertionFailure } from "#assertions/failures";
+import { AssertionFailedError, AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("AssertionFailedError", s => {
   let failure = AssertionFailure.comparison({ operator: 'equal', actual: 1, expected: 2 });

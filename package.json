@@ -5,7 +5,7 @@
   "type": "module",
   "imports": {
     "#tests/*": "./tests/*",
-    "#*": "./lib/*/index.js"
+    "#*": "./lib/*.js"
   },
   "exports": {
     ".": "./lib/main.js",

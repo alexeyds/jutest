@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
-import { ErrorMatcher } from "#assertions/matcher-types";
-import { AssertionFailure } from "#assertions/failures";
+import { ErrorMatcher } from "#assertions/matcher-types/index";
+import { AssertionFailure } from "#assertions/failures/index";
 
 function throwing(error) {
   return () => { throw error; };

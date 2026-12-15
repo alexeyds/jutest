@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
-import { equal, notEqual } from "#assertions/matchers";
-import { AssertionFailure } from "#assertions/failures";
+import { equal, notEqual } from "#assertions/matchers/index";
+import { AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("equal", s => {
   s.test("asserts actual is identical to expected", t => {

@@ -1,7 +1,7 @@
 import sinon from "sinon";
 import { jutest } from "jutest";
-import { Assertions } from "#assertions";
-import { AssertionFailedError, AssertionFailure } from "#assertions/failures";
+import { Assertions } from "#assertions/index";
+import { AssertionFailedError, AssertionFailure } from "#assertions/failures/index";
 
 function createMatcher({ name, isAsync=false, run }={}) {
   run ||= () => ({ passed: true, failure: null });
