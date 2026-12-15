@@ -14,6 +14,15 @@ function createMatcher({ name, isAsync=false, run }={}) {
 
 jutest.describe("Assertions", s => {
   s.describe("constructor", s => {
+    s.test("defines default assertions", t => {
+      let assertions = new Assertions();
+
+      t.equal(typeof assertions.assert, 'function');
+      t.equal(typeof assertions.refute, 'function');
+      t.equal(typeof assertions.equal, 'function');
+      t.equal(typeof assertions.notEqual, 'function');
+    });
+
     s.test("defines sync assertions on instance", t => {
       let assertions = new Assertions([createMatcher({ name: 'isValid' })]);
 
