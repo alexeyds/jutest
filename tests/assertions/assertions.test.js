@@ -39,6 +39,17 @@ jutest.describe("Assertions", s => {
     });
   });
 
+  s.describe("#extend", s => {
+    s.test("returns new assertions with added matchers", t => {
+      let assertions = new Assertions([createMatcher({ name: 'isValid' })]);
+      let extended = assertions.extend([createMatcher({ name: 'isReady' })]);
+
+      t.equal(typeof extended.isValid, 'function');
+      t.equal(typeof extended.isReady, 'function');
+      t.equal(assertions.isReady, undefined);
+    });
+  });
+
   s.describe("#[assertion]", s => {
     s.test("runs assertion's matcher", t => {
       let run = sinon.stub().returns({ passed: true, failure: null });
