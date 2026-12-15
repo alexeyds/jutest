@@ -1,0 +1,93 @@
+import { jutest } from "jutest";
+import { CallSite } from "#utils/call-site";
+
+jutest.describe("CallSite", s => {
+  s.describe("#frames", s => {
+    s.test("starts with caller frame", t => {
+      function captureInCaller() {
+        return new CallSite();
+      }
+
+      let [firstFrame] = captureInCaller().frames.split('\n');
+
+      t.match(firstFrame, /^\s+at captureInCaller /);
+      t.includes(firstFrame, import.meta.url);
+    });
+
+    s.test("excludes callee and everything above it", t => {
+      function calleeFunction() {
+        return new CallSite(calleeFunction);
+      }
+
+      function callerFunction() {
+        return calleeFunction();
+      }
+
+      let { frames } = callerFunction();
+
+      t.match(frames, /^\s+at callerFunction /);
+      t.excludes(frames, 'calleeFunction');
+    });
+
+    s.test("excludes stack header", t => {
+      t.doesNotMatch(new CallSite().frames, /^Error/);
+    });
+  });
+
+  s.describe("#attachTo", s => {
+    function attachInCaller(throwable) {
+      return new CallSite().attachTo(throwable);
+    }
+
+    s.test("returns the same error", t => {
+      let error = new Error('oops');
+
+      t.equal(attachInCaller(error), error);
+    });
+
+    s.test("sets stack from error header and caller frames", t => {
+      let error = attachInCaller(new TypeError('oops'));
+
+      t.match(error.stack, /^TypeError: oops\n\s+at attachInCaller /);
+    });
+
+    s.test("reflects changes made to error after attaching", t => {
+      let error = attachInCaller(new Error('oops'));
+      error.message = 'changed';
+
+      t.match(error.stack, /^Error: changed\n/);
+    });
+
+    s.test("allows stack to be reassigned", t => {
+      let error = attachInCaller(new Error('oops'));
+      error.stack = 'custom stack';
+
+      t.equal(error.stack, 'custom stack');
+    });
+
+    s.test("keeps stack non-enumerable", t => {
+      let error = attachInCaller(new Error('oops'));
+
+      t.equal(Object.prototype.propertyIsEnumerable.call(error, 'stack'), false);
+    });
+
+    s.test("uses only error header when there are no frames", t => {
+      let stackTraceLimit = Error.stackTraceLimit;
+      Error.stackTraceLimit = 0;
+
+      try {
+        t.equal(attachInCaller(new Error('oops')).stack, 'Error: oops');
+      } finally {
+        Error.stackTraceLimit = stackTraceLimit;
+      }
+    });
+
+    s.test("returns non-error throwables as is", t => {
+      let throwable = { message: 'oops' };
+
+      t.equal(attachInCaller(throwable), throwable);
+      t.equal(Object.hasOwn(throwable, 'stack'), false);
+      t.equal(attachInCaller('oops'), 'oops');
+    });
+  });
+});
