@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { assert, refute } from "#assertions/matchers/index";
+import { assert, refute } from "#assertions/matchers/assert";
 import { AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("assert", s => {

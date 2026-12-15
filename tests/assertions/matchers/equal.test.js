@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { equal, notEqual } from "#assertions/matchers/index";
+import { equal, notEqual } from "#assertions/matchers/equal";
 import { AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("equal", s => {
