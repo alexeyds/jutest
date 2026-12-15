@@ -46,6 +46,17 @@ jutest.describe("ComparisonPair", s => {
 
       t.equal(compare(actual, expected), true);
     });
+
+    s.test("returns same result when pair is compared repeatedly", t => {
+      let pair = new ComparisonPair({ a: 1 }, { a: 2 });
+
+      t.equal(pair.compare(), false);
+      t.equal(pair.compare(), false);
+    });
+
+    s.test("uses type comparators", t => {
+      t.equal(compare(new Map([['a', 1]]), new Map([['a', 2]])), false);
+    });
   });
 
   s.describe("#compareProperties", s => {
