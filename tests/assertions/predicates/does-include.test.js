@@ -1,4 +1,5 @@
 import { jutest } from "jutest";
+import { AssertionArgumentError } from "#assertions/failures/index";
 import { doesInclude } from "#assertions/predicates/index";
 
 jutest.describe("doesInclude", s => {
@@ -8,7 +9,7 @@ jutest.describe("doesInclude", s => {
   });
 
   s.test("throws when searching for non-string in string", t => {
-    t.throws(() => doesInclude('a1', 1), TypeError);
+    t.throws(() => doesInclude('a1', 1), AssertionArgumentError);
   });
 
   s.test("matches array element by structure", t => {
@@ -50,8 +51,8 @@ jutest.describe("doesInclude", s => {
   });
 
   s.test("throws when searching for non-entry in map", t => {
-    t.throws(() => doesInclude(new Map([['a', 1]]), 'a'), TypeError);
-    t.throws(() => doesInclude(new Map([['a', 1]]), ['a']), TypeError);
+    t.throws(() => doesInclude(new Map([['a', 1]]), 'a'), AssertionArgumentError);
+    t.throws(() => doesInclude(new Map([['a', 1]]), ['a']), AssertionArgumentError);
   });
 
   s.test("matches subset of plain object properties", t => {
@@ -72,15 +73,15 @@ jutest.describe("doesInclude", s => {
   });
 
   s.test("throws when searching for non-plain object in plain object", t => {
-    t.throws(() => doesInclude({ a: 1 }, 'a'), TypeError);
+    t.throws(() => doesInclude({ a: 1 }, 'a'), AssertionArgumentError);
   });
 
   s.test("throws when actual cannot be searched", t => {
     class Point {}
 
-    t.throws(() => doesInclude(undefined, 1), TypeError);
-    t.throws(() => doesInclude(null, 1), TypeError);
-    t.throws(() => doesInclude(1, 1), TypeError);
+    t.throws(() => doesInclude(undefined, 1), AssertionArgumentError);
+    t.throws(() => doesInclude(null, 1), AssertionArgumentError);
+    t.throws(() => doesInclude(1, 1), AssertionArgumentError);
     t.throws(() => doesInclude(new Point(), {}), 'got Point');
   });
 });

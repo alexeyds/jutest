@@ -1,4 +1,5 @@
 import { jutest } from "jutest";
+import { AssertionArgumentError } from "#assertions/failures/index";
 import { doesMatch } from "#assertions/predicates/index";
 
 jutest.describe("doesMatch", s => {
@@ -16,11 +17,11 @@ jutest.describe("doesMatch", s => {
   });
 
   s.test("throws when pattern is not a regexp", t => {
-    t.throws(() => doesMatch('a.b', 'a.b'), TypeError);
+    t.throws(() => doesMatch('a.b', 'a.b'), AssertionArgumentError);
   });
 
   s.test("throws when actual is not a string", t => {
-    t.throws(() => doesMatch(undefined, /undefined/), TypeError);
-    t.throws(() => doesMatch(123, /1/), TypeError);
+    t.throws(() => doesMatch(undefined, /undefined/), AssertionArgumentError);
+    t.throws(() => doesMatch(123, /1/), AssertionArgumentError);
   });
 });

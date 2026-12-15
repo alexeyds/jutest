@@ -1,7 +1,7 @@
 import sinon from "sinon";
 import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
-import { AssertionFailedError, AssertionFailure } from "#assertions/failures/index";
+import { AssertionFailedError, AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 
 function createMatcher({ name, isAsync=false, run }={}) {
   run ||= () => ({ passed: true, failure: null });
@@ -83,6 +83,61 @@ jutest.describe("Assertions", s => {
       t.equal(AssertionFailedError.isAssertionFailedError(thrownError), true);
       t.equal(thrownError.failure, failure);
     });
+
+    s.test("sets error stack to assertion call site", t => {
+      let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => ({ passed: false, failure: null }) })]);
+      let thrownError;
+
+      function callAssertion() {
+        assertions.isValid();
+      }
+
+      try {
+        callAssertion();
+      } catch (error) {
+        thrownError = error;
+      }
+
+      let [, firstFrame] = thrownError.stack.split('\n');
+      t.match(firstFrame, /^\s+at callAssertion /);
+    });
+
+    s.test("sets argument error stack to assertion call site", t => {
+      let error = new AssertionArgumentError('invalid');
+      let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => { throw error; } })]);
+      let thrownError;
+
+      function callAssertion() {
+        assertions.isValid();
+      }
+
+      try {
+        callAssertion();
+      } catch (caughtError) {
+        thrownError = caughtError;
+      }
+
+      let [header, firstFrame] = thrownError.stack.split('\n');
+      t.equal(thrownError, error);
+      t.equal(header, 'AssertionArgumentError: invalid');
+      t.match(firstFrame, /^\s+at callAssertion /);
+    });
+
+    s.test("rethrows other matcher errors as is", t => {
+      let error = new Error('unexpected');
+      let originalStack = error.stack;
+      let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => { throw error; } })]);
+      let thrownError;
+
+      try {
+        assertions.isValid();
+      } catch (caughtError) {
+        thrownError = caughtError;
+      }
+
+      t.equal(thrownError, error);
+      t.equal(thrownError.stack, originalStack);
+    });
   });
 
   s.describe("#async.[assertion]", s => {
@@ -108,6 +163,61 @@ jutest.describe("Assertions", s => {
 
       t.equal(AssertionFailedError.isAssertionFailedError(thrownError), true);
       t.equal(thrownError.failure, failure);
+    });
+
+    s.test("sets error stack to assertion call site", async t => {
+      let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => ({ passed: false, failure: null }) })]);
+      let thrownError;
+
+      async function callAssertion() {
+        await assertions.async.isValid();
+      }
+
+      try {
+        await callAssertion();
+      } catch (error) {
+        thrownError = error;
+      }
+
+      let [, firstFrame] = thrownError.stack.split('\n');
+      t.match(firstFrame, /^\s+at callAssertion /);
+    });
+
+    s.test("sets argument error stack to assertion call site", async t => {
+      let error = new AssertionArgumentError('invalid');
+      let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => { throw error; } })]);
+      let thrownError;
+
+      async function callAssertion() {
+        await assertions.async.isValid();
+      }
+
+      try {
+        await callAssertion();
+      } catch (caughtError) {
+        thrownError = caughtError;
+      }
+
+      let [header, firstFrame] = thrownError.stack.split('\n');
+      t.equal(thrownError, error);
+      t.equal(header, 'AssertionArgumentError: invalid');
+      t.match(firstFrame, /^\s+at callAssertion /);
+    });
+
+    s.test("rethrows other matcher errors as is", async t => {
+      let error = new Error('unexpected');
+      let originalStack = error.stack;
+      let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => { throw error; } })]);
+      let thrownError;
+
+      try {
+        await assertions.async.isValid();
+      } catch (caughtError) {
+        thrownError = caughtError;
+      }
+
+      t.equal(thrownError, error);
+      t.equal(thrownError.stack, originalStack);
     });
   });
 });

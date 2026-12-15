@@ -9,6 +9,10 @@ jutest.describe("AssertionFailedError", s => {
       let error = new AssertionFailedError({ failure });
       t.equal(error.failure, failure);
     });
+
+    s.test("sets error name", t => {
+      t.equal(new AssertionFailedError({ failure }).name, 'AssertionFailedError');
+    });
   });
 
   s.describe("::isAssertionFailedError", s => {

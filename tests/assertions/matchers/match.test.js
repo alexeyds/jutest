@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
 import { match, doesNotMatch } from "#assertions/matchers/match";
-import { AssertionFailure } from "#assertions/failures/index";
+import { AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 
 jutest.describe("match", s => {
   s.test("asserts actual matches pattern", t => {
@@ -27,7 +27,7 @@ jutest.describe("doesNotMatch", s => {
   });
 
   s.test("throws when actual is not a string", t => {
-    t.throws(() => doesNotMatch.run(123, /^b/), TypeError);
+    t.throws(() => doesNotMatch.run(123, /^b/), AssertionArgumentError);
   });
 
   s.test("returns comparison failure", t => {

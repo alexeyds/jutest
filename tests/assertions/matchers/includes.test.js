@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
 import { includes, excludes } from "#assertions/matchers/includes";
-import { AssertionFailure } from "#assertions/failures/index";
+import { AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 
 jutest.describe("includes", s => {
   s.test("asserts actual includes expected", t => {
@@ -30,7 +30,7 @@ jutest.describe("excludes", s => {
   });
 
   s.test("throws when actual cannot be searched", t => {
-    t.throws(() => excludes.run(undefined, 1), TypeError);
+    t.throws(() => excludes.run(undefined, 1), AssertionArgumentError);
   });
 
   s.test("returns comparison failure", t => {
