@@ -24,6 +24,7 @@ jutest.describe("Assertions", s => {
       t.equal(typeof assertions.same, 'function');
       t.equal(typeof assertions.notSame, 'function');
       t.equal(typeof assertions.throws, 'function');
+      t.equal(typeof assertions.fail, 'function');
       t.equal(typeof assertions.async.rejects, 'function');
     });
 
