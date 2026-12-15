@@ -1,0 +1,26 @@
+import { jutest } from "jutest";
+import { doesMatch } from "#assertions/predicates/index";
+
+jutest.describe("doesMatch", s => {
+  s.test("matches string by regexp", t => {
+    t.equal(doesMatch('hello world', /^hello \w+$/), true);
+    t.equal(doesMatch('hello world', /missing/), false);
+  });
+
+  s.test("does not change regexp state", t => {
+    let pattern = /a/g;
+
+    t.equal(doesMatch('a', pattern), true);
+    t.equal(doesMatch('a', pattern), true);
+    t.equal(pattern.lastIndex, 0);
+  });
+
+  s.test("throws when pattern is not a regexp", t => {
+    t.throws(() => doesMatch('a.b', 'a.b'), TypeError);
+  });
+
+  s.test("throws when actual is not a string", t => {
+    t.throws(() => doesMatch(undefined, /undefined/), TypeError);
+    t.throws(() => doesMatch(123, /1/), TypeError);
+  });
+});
