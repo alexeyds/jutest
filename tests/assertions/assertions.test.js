@@ -24,6 +24,7 @@ jutest.describe("Assertions", s => {
       t.equal(typeof assertions.same, 'function');
       t.equal(typeof assertions.notSame, 'function');
       t.equal(typeof assertions.throws, 'function');
+      t.equal(typeof assertions.async.rejects, 'function');
     });
 
     s.test("defines sync assertions on instance", t => {
