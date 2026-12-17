@@ -9,47 +9,48 @@ let ignoredDir = path.join(testFilesDir, 'ignored');
 let ignoredTestFile = path.join(ignoredDir, 'ignored.test.js');
 let nestedTestFile = path.join(testFilesDir, 'nested', 'second.test.js');
 
+function initManifest(options) {
+  return RunManifest.init({ rootDir: testFilesDir, ...options });
+}
+
 jutest.describe("RunManifest", s => {
   s.describe(".init", s => {
     s.test("discovers test files in directory recursively", async t => {
-      let manifest = await RunManifest.init({ locationsToRun: [testFilesDir] });
+      let manifest = await initManifest({ locationsToRun: [testFilesDir] });
 
       t.same(manifest.testFiles, [firstTestFile, ignoredTestFile, nestedTestFile]);
     });
 
     s.test("accepts file locations", async t => {
-      let manifest = await RunManifest.init({ locationsToRun: [nestedTestFile] });
+      let manifest = await initManifest({ locationsToRun: [nestedTestFile] });
 
       t.same(manifest.testFiles, [nestedTestFile]);
     });
 
-    s.test("resolves relative locations from working directory", async t => {
-      let relativeLocation = path.relative(process.cwd(), testFilesDir);
-      let manifest = await RunManifest.init({ locationsToRun: [relativeLocation] });
+    s.test("resolves relative locations from root directory", async t => {
+      let manifest = await initManifest({ locationsToRun: ['nested', 'first.test.js'] });
 
-      t.same(manifest.testFiles, [firstTestFile, ignoredTestFile, nestedTestFile]);
+      t.same(manifest.testFiles, [firstTestFile, nestedTestFile]);
     });
 
     s.test("deduplicates and sorts files from overlapping locations", async t => {
-      let manifest = await RunManifest.init({ locationsToRun: [nestedTestFile, testFilesDir] });
+      let manifest = await initManifest({ locationsToRun: [nestedTestFile, testFilesDir] });
 
       t.same(manifest.testFiles, [firstTestFile, ignoredTestFile, nestedTestFile]);
     });
 
     s.test("returns no files for empty locations", async t => {
-      let manifest = await RunManifest.init({ locationsToRun: [] });
+      let manifest = await initManifest({ locationsToRun: [] });
 
       t.same(manifest.testFiles, []);
     });
 
     s.test("rejects when location does not exist", async t => {
-      let missingLocation = path.join(testFilesDir, 'missing.test.js');
-
-      await t.async.rejects(RunManifest.init({ locationsToRun: [missingLocation] }), /ENOENT/);
+      await t.async.rejects(initManifest({ locationsToRun: ['missing.test.js'] }), /ENOENT/);
     });
 
     s.test("only discovers files matching include patterns", async t => {
-      let manifest = await RunManifest.init({
+      let manifest = await initManifest({
         locationsToRun: [testFilesDir],
         includeTestFilePatterns: ['helper.js'],
       });
@@ -58,7 +59,7 @@ jutest.describe("RunManifest", s => {
     });
 
     s.test("skips directories matching exclude paths", async t => {
-      let manifest = await RunManifest.init({
+      let manifest = await initManifest({
         locationsToRun: [testFilesDir],
         excludeTestPaths: ['ignored'],
       });
@@ -66,8 +67,17 @@ jutest.describe("RunManifest", s => {
       t.same(manifest.testFiles, [firstTestFile, nestedTestFile]);
     });
 
+    s.test("matches exclude paths with slash relative to root directory", async t => {
+      let manifest = await initManifest({
+        locationsToRun: [testFilesDir],
+        excludeTestPaths: ['nested/second.test.js'],
+      });
+
+      t.same(manifest.testFiles, [firstTestFile, ignoredTestFile]);
+    });
+
     s.test("includes explicitly given files regardless of patterns", async t => {
-      let manifest = await RunManifest.init({
+      let manifest = await initManifest({
         locationsToRun: [helperFile],
         excludeTestPaths: ['helper.js'],
       });
@@ -76,7 +86,7 @@ jutest.describe("RunManifest", s => {
     });
 
     s.test("searches explicitly given directory even if it matches exclude paths", async t => {
-      let manifest = await RunManifest.init({
+      let manifest = await initManifest({
         locationsToRun: [ignoredDir],
         excludeTestPaths: ['ignored'],
       });

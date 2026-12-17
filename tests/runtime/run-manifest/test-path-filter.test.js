@@ -1,10 +1,10 @@
 import { jutest } from "jutest";
 import { TestPathFilter } from "#runtime/run-manifest/test-path-filter";
 
-let cwd = '/project';
+let rootDir = '/project';
 
 function buildFilter({ includeTestFilePatterns=['*.test.js'], excludeTestPaths=[] }={}) {
-  return new TestPathFilter({ includeTestFilePatterns, excludeTestPaths, cwd });
+  return new TestPathFilter({ rootDir, includeTestFilePatterns, excludeTestPaths });
 }
 
 jutest.describe("TestPathFilter", s => {
@@ -17,7 +17,7 @@ jutest.describe("TestPathFilter", s => {
       t.equal(filter.isTestFile('/project/foo.js'), false);
     });
 
-    s.test("matches patterns with slash against path relative to cwd", t => {
+    s.test("matches patterns with slash against path relative to root directory", t => {
       let filter = buildFilter({ includeTestFilePatterns: ['tests/**/*.js'] });
 
       t.equal(filter.isTestFile('/project/tests/unit/foo.js'), true);
@@ -56,7 +56,7 @@ jutest.describe("TestPathFilter", s => {
       t.equal(filter.isSearchableDirectory('/project/src'), true);
     });
 
-    s.test("rejects directories matching exclude paths relative to cwd", t => {
+    s.test("rejects directories matching exclude paths relative to root directory", t => {
       let filter = buildFilter({ excludeTestPaths: ['./tests/fixtures/'] });
 
       t.equal(filter.isSearchableDirectory('/project/tests/fixtures'), false);
