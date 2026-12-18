@@ -1,3 +1,4 @@
+import { fileURLToPath } from "url";
 import { jutest } from "jutest";
 import { CallSite } from "#utils/call-site";
 
@@ -31,6 +32,38 @@ jutest.describe("CallSite", s => {
 
     s.test("excludes stack header", t => {
       t.doesNotMatch(new CallSite().frames, /^Error/);
+    });
+  });
+
+  s.describe("#location", s => {
+    s.test("points to caller file", t => {
+      let { location } = new CallSite();
+
+      t.equal(location.file, fileURLToPath(import.meta.url));
+    });
+
+    s.test("points to caller line", t => {
+      let firstCallSite = new CallSite();
+      let secondCallSite = new CallSite();
+
+      t.equal(secondCallSite.location.line, firstCallSite.location.line + 1);
+    });
+
+    s.test("includes caller column", t => {
+      let { location } = new CallSite();
+
+      t.equal(typeof location.column, 'number');
+    });
+
+    s.test("returns null when there are no frames", t => {
+      let stackTraceLimit = Error.stackTraceLimit;
+      Error.stackTraceLimit = 0;
+
+      try {
+        t.equal(new CallSite().location, null);
+      } finally {
+        Error.stackTraceLimit = stackTraceLimit;
+      }
     });
   });
 

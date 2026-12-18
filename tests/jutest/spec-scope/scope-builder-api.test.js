@@ -3,7 +3,7 @@ import { SpecScope, scopeBuilderApi } from "#jutest/spec-scope/index";
 
 function createApi() {
   let declaredScopes = [];
-  let api = scopeBuilderApi({ onDeclaration: scope => declaredScopes.push(scope) });
+  let api = scopeBuilderApi({ onScope: scope => declaredScopes.push(scope) });
 
   return { api, declaredScopes };
 }
@@ -53,7 +53,7 @@ jutest.describe("scopeBuilderApi", s => {
     });
   });
 
-  s.describe("onDeclaration", s => {
+  s.describe("onScope", s => {
     s.test("receives scopes in declaration order", t => {
       let { api, declaredScopes } = createApi();
 
