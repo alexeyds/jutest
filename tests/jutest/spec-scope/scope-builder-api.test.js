@@ -1,11 +1,18 @@
+import { fileURLToPath } from "url";
 import { jutest } from "jutest";
 import { SpecScope, scopeBuilderApi } from "#jutest/spec-scope/index";
 
 function createApi() {
   let declaredScopes = [];
-  let api = scopeBuilderApi({ onScope: scope => declaredScopes.push(scope) });
+  let callSites = [];
+  let api = scopeBuilderApi({
+    onScope: (scope, callSite) => {
+      declaredScopes.push(scope);
+      callSites.push(callSite);
+    },
+  });
 
-  return { api, declaredScopes };
+  return { api, declaredScopes, callSites };
 }
 
 jutest.describe("scopeBuilderApi", s => {
@@ -63,6 +70,18 @@ jutest.describe("scopeBuilderApi", s => {
 
       t.same(SpecScope.combine(declaredScopes).names, ["first", "second"]);
       t.same(SpecScope.combine(declaredScopes).tags, { timeout: 100 });
+    });
+
+    s.test("receives caller location of each function", t => {
+      let { api, callSites } = createApi();
+
+      api.addName("my scope");
+      api.addTags({ timeout: 100 });
+      api.setup(() => {});
+      api.teardown(() => {});
+
+      let testFile = fileURLToPath(import.meta.url);
+      t.same(callSites.map(callSite => callSite.location.file), [testFile, testFile, testFile, testFile]);
     });
 
     s.test("works when destructured", t => {
