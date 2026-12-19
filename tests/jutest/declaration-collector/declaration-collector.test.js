@@ -30,7 +30,7 @@ jutest.describe("DeclarationCollector", s => {
       let { specs, scope } = await createCollector().collect(() => {});
 
       t.same(specs, []);
-      t.equal(scope, SpecScope.empty);
+      t.same(scope, SpecScope.empty());
     });
 
     s.test("returns specs in declaration order", async t => {

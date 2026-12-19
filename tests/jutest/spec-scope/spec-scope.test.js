@@ -24,6 +24,15 @@ jutest.describe("SpecScope", s => {
     });
   });
 
+  s.describe("::empty", s => {
+    s.test("creates new empty scope", t => {
+      let scope = SpecScope.empty();
+
+      t.same(scope, new SpecScope());
+      t.notEqual(scope, SpecScope.empty());
+    });
+  });
+
   s.describe("::named", s => {
     s.test("creates scope with given name and tags", t => {
       let scope = SpecScope.named("my scope", { timeout: 100 });
