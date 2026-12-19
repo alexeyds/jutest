@@ -1,11 +1,11 @@
 import { fileURLToPath } from "url";
 import { jutest } from "jutest";
-import { SpecScope, scopeBuilderApi } from "#jutest/spec-scope/index";
+import { SpecScope, scopeDeclarationApi } from "#jutest/spec-scope/index";
 
 function createApi() {
   let declaredScopes = [];
   let callSites = [];
-  let api = scopeBuilderApi({
+  let api = scopeDeclarationApi({
     onScope: (scope, callSite) => {
       declaredScopes.push(scope);
       callSites.push(callSite);
@@ -15,7 +15,7 @@ function createApi() {
   return { api, declaredScopes, callSites };
 }
 
-jutest.describe("scopeBuilderApi", s => {
+jutest.describe("scopeDeclarationApi", s => {
   s.describe("#addName", s => {
     s.test("declares scope with given name", t => {
       let { api, declaredScopes } = createApi();
