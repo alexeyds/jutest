@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { TestNode } from "#test-tree/index";
+import { TestNode } from "#runner/test-tree/index";
 import { Spec } from "#jutest/spec/index";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { CallSite } from "#utils/call-site";
