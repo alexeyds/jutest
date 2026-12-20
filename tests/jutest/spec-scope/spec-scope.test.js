@@ -77,6 +77,12 @@ jutest.describe("SpecScope", s => {
       }
     });
 
+    s.test("throws when timeout is not a number", t => {
+      for (let timeout of ["100", true]) {
+        t.throws(() => SpecScope.validateTags({ timeout }, new CallSite()), /Tag "timeout" must be a number/);
+      }
+    });
+
     s.test("throws when tags are not an object", t => {
       for (let tags of [null, undefined, "api", 1, [], new Map(), () => {}]) {
         t.throws(() => SpecScope.validateTags(tags, new CallSite()), /Tags must be an object/);
