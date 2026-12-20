@@ -1,7 +1,7 @@
 import path from "path";
 import { jutest } from "jutest";
-import { loadTestPlan } from "#runner/test-plan/index";
-import { TestTree } from "#runner/test-tree/index";
+import { loadTestPlan } from "#runtime/test-plan/index";
+import { TestTree } from "#runtime/test-tree/index";
 
 function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);

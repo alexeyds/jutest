@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
-import { Runtime } from "#runtime/index";
+import { Runner } from "#runner/index";
 
 let locationsToRun = process.argv.slice(2);
 
-let runtime = await Runtime.init({
+let runner = await Runner.init({
   locationsToRun: locationsToRun.length > 0 ? locationsToRun : ['tests'],
 });
 
-await runtime.run();
+await runner.run();

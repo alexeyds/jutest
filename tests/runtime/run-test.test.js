@@ -1,7 +1,7 @@
 import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
-import { runTest } from "#runner/run-test";
+import { runTest } from "#runtime/run-test";
 
 function createDefinition(body, { setups, teardowns, tags }={}) {
   return { body, scope: new SpecScope({ setups, teardowns, tags }) };

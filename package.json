@@ -9,7 +9,7 @@
   },
   "exports": {
     ".": "./lib/main.js",
-    "./runtime": "./lib/runtime/index.js",
+    "./runner": "./lib/runner/index.js",
     "./bin/jutest": "./bin/jutest.js",
     "./package.json": "./package.json"
   },

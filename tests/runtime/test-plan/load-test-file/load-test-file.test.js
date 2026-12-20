@@ -1,7 +1,7 @@
 import path from "path";
 import { jutest } from "jutest";
-import { loadTestFile } from "#runner/test-plan/load-test-file";
-import { TestNode, TestTree } from "#runner/test-tree/index";
+import { loadTestFile } from "#runtime/test-plan/load-test-file";
+import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { declarationCollector } from "./fixtures/fixture-jutest.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'fixtures');

@@ -1,6 +1,6 @@
 import path from "path";
 import { jutest } from "jutest";
-import { RunManifest } from "#runtime/run-manifest/index";
+import { RunManifest } from "#runner/run-manifest/index";
 
 let testFilesDir = path.join(import.meta.dirname, 'fixtures');
 let firstTestFile = path.join(testFilesDir, 'first.test.js');
