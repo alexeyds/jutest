@@ -39,10 +39,10 @@ jutest.describe("Spec", s => {
     });
 
     s.test("adds given tags to scope", t => {
-      let scope = new SpecScope({ tags: { timeout: 100, slow: true } });
+      let scope = new SpecScope({ tags: { timeout: 100, speed: "slow" } });
       let spec = Spec.test({ name: "my test", tags: { timeout: 200 }, scope });
 
-      t.same(spec.scope.tags, { timeout: 200, slow: true });
+      t.same(spec.scope.tags, { timeout: 200, speed: "slow" });
     });
   });
 

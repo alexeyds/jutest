@@ -33,6 +33,13 @@ jutest.describe("specDeclarationApi", s => {
       t.equal(specs[0].body, body);
     });
 
+    s.test("throws on invalid tags", t => {
+      let { api, specs } = createApi();
+
+      t.throws(() => api.test("my test", { slow: null }, () => {}), /Tag "slow" must be/);
+      t.equal(specs.length, 0);
+    });
+
     s.test("declares test without tags", t => {
       let { api, specs } = createApi();
 
@@ -77,6 +84,13 @@ jutest.describe("specDeclarationApi", s => {
 
       t.same(specs[0].scope.tags, { timeout: 100 });
       t.equal(specs[0].body, body);
+    });
+
+    s.test("throws on invalid tags", t => {
+      let { api, specs } = createApi();
+
+      t.throws(() => api.describe("my suite", { slow: null }, () => {}), /Tag "slow" must be/);
+      t.equal(specs.length, 0);
     });
 
     s.test("declares suite without tags", t => {

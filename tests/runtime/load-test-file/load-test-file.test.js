@@ -24,12 +24,12 @@ jutest.describe("loadTestFile", s => {
 
     t.assert(userSuite.isSuite());
     t.same(userSuite.children.map(node => node.label), ["is valid", "#save"]);
-    t.same(validTest.scope.tags, { slow: true });
+    t.same(validTest.scope.tags, { speed: "slow" });
     t.equal(validTest.scope.setups.length, 1);
     t.equal(validTest.scope.teardowns.length, 0);
 
     t.equal(saveTest.scope.name, "User#save saves user");
-    t.same(saveTest.scope.tags, { slow: true });
+    t.same(saveTest.scope.tags, { speed: "slow" });
     t.equal(saveTest.scope.setups.length, 1);
     t.equal(saveTest.scope.teardowns.length, 1);
   });

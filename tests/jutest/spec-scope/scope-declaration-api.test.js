@@ -36,6 +36,13 @@ jutest.describe("scopeDeclarationApi", s => {
 
       t.same(declaredScopes[0].tags, { timeout: 100 });
     });
+
+    s.test("throws on invalid tags", t => {
+      let { api, declaredScopes } = createApi();
+
+      t.throws(() => api.addTags({ slow: null }), /Tag "slow" must be/);
+      t.equal(declaredScopes.length, 0);
+    });
   });
 
   s.describe("#setup", s => {

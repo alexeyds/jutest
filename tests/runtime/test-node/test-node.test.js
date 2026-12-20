@@ -72,13 +72,13 @@ jutest.describe("TestNode", s => {
 
   s.describe("#scope", s => {
     s.test("extends scopes of all parents with own scope", t => {
-      let suiteScope = new SpecScope({ tags: { timeout: 100, slow: true } });
+      let suiteScope = new SpecScope({ tags: { timeout: 100, speed: "slow" } });
       let suite = TestNode.file(file).addChildSpec(suiteSpec({ name: "User", scope: suiteScope }));
       let nestedSuite = suite.addChildSpec(suiteSpec({ name: "#save" }));
       let test = nestedSuite.addChildSpec(testSpec({ name: "saves user", tags: { timeout: 200 } }));
 
       t.same(test.scope.names, ["User", "#save", "saves user"]);
-      t.same(test.scope.tags, { timeout: 200, slow: true });
+      t.same(test.scope.tags, { timeout: 200, speed: "slow" });
     });
 
     s.test("is empty for files", t => {

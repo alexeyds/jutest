@@ -7,7 +7,7 @@ fixtureJutest.describe("User", async s => {
 
   await Promise.resolve();
 
-  s.addTags({ slow: true });
+  s.addTags({ speed: "slow" });
   s.setup(() => {});
 
   s.describe("#save", s => {

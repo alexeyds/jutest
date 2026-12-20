@@ -1,5 +1,6 @@
 import { jutest } from "jutest";
 import { SpecScope } from "#jutest/spec-scope/index";
+import { CallSite } from "#utils/call-site";
 
 jutest.describe("SpecScope", s => {
   s.describe("#constructor", s => {
@@ -64,6 +65,38 @@ jutest.describe("SpecScope", s => {
     });
   });
 
+  s.describe("::validateTags", s => {
+    s.test("accepts strings, numbers and booleans", t => {
+      t.equal(SpecScope.validateTags({ type: "api", timeout: 100, slow: true }, new CallSite()), undefined);
+      t.equal(SpecScope.validateTags({}, new CallSite()), undefined);
+    });
+
+    s.test("throws on any other values", t => {
+      for (let value of [null, undefined, {}, [], () => {}]) {
+        t.throws(() => SpecScope.validateTags({ type: "api", invalid: value }, new CallSite()), /Tag "invalid" must be a string, number or boolean/);
+      }
+    });
+
+    s.test("throws when tags are not an object", t => {
+      for (let tags of [null, undefined, "api", 1, [], new Map(), () => {}]) {
+        t.throws(() => SpecScope.validateTags(tags, new CallSite()), /Tags must be an object/);
+      }
+    });
+
+    s.test("points error to call site", t => {
+      let callSite = new CallSite();
+      let error;
+
+      try {
+        SpecScope.validateTags({ slow: null }, callSite);
+      } catch(thrownError) {
+        error = thrownError;
+      }
+
+      t.equal(error.stack, `TypeError: Tag "slow" must be a string, number or boolean, got null\n${callSite.frames}`);
+    });
+  });
+
   s.describe("#name", s => {
     s.test("joins names with spaces", t => {
       let scope = new SpecScope({ names: ["User", "when admin", "can delete"] });
@@ -96,10 +129,10 @@ jutest.describe("SpecScope", s => {
     });
 
     s.test("overrides tags with tags of other scope", t => {
-      let first = new SpecScope({ tags: { timeout: 100, slow: true } });
+      let first = new SpecScope({ tags: { timeout: 100, speed: "slow" } });
       let second = new SpecScope({ tags: { timeout: 200 } });
 
-      t.same(first.extend(second).tags, { timeout: 200, slow: true });
+      t.same(first.extend(second).tags, { timeout: 200, speed: "slow" });
     });
 
     s.test("does not modify extended scopes", t => {
