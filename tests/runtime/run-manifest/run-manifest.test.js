@@ -2,7 +2,7 @@ import path from "path";
 import { jutest } from "jutest";
 import { RunManifest } from "#runtime/run-manifest/index";
 
-let testFilesDir = path.join(import.meta.dirname, '..', 'fixtures', 'test-files');
+let testFilesDir = path.join(import.meta.dirname, 'fixtures');
 let firstTestFile = path.join(testFilesDir, 'first.test.js');
 let helperFile = path.join(testFilesDir, 'helper.js');
 let ignoredDir = path.join(testFilesDir, 'ignored');
