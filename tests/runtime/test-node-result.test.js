@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { TestNodeResult } from "#runtime/test-node-result/index";
+import { TestNodeResult } from "#runtime/test-node-result";
 import { TestNode } from "#runtime/test-tree/index";
 import { AssertionFailure, AssertionFailedError, AssertionFailureSerializer } from "#assertions/failures/index";
 

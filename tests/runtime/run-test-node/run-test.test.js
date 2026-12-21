@@ -3,7 +3,7 @@ import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { runTest } from "#runtime/run-test-node/index";
 import { TestNode } from "#runtime/test-tree/index";
-import { TestNodeResult } from "#runtime/test-node-result/index";
+import { TestNodeResult } from "#runtime/test-node-result";
 import { Spec } from "#jutest/spec/index";
 import { AssertionFailureSerializer } from "#assertions/failures/index";
 import { CallSite } from "#utils/call-site";

@@ -1,7 +1,7 @@
 import { jutest } from "jutest";
 import { runTestNode } from "#runtime/run-test-node/index";
-import { RuntimeEvents } from "#runtime/runtime-events/index";
-import { TestNodeResult } from "#runtime/test-node-result/index";
+import { RuntimeEvents } from "#runtime/runtime-events";
+import { TestNodeResult } from "#runtime/test-node-result";
 import { TestPlan } from "#runtime/test-plan/index";
 import { Spec } from "#jutest/spec/index";
 import { CallSite } from "#utils/call-site";
