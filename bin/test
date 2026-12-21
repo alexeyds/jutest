@@ -6,5 +6,4 @@ let locationsToRun = process.argv.slice(2);
 
 await runCli({
   locationsToRun: locationsToRun.length > 0 ? locationsToRun : ['tests'],
-  runCommand: 'bin/test',
 });
