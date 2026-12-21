@@ -2,6 +2,7 @@ import path from "path";
 import { PassThrough } from "stream";
 import { jutest } from "jutest";
 import { Output } from "#reporters/output";
+import { progressReporterPreset } from "#reporters/presets";
 import { RunnerConfig } from "#runner/runner-config";
 
 jutest.describe("RunnerConfig", s => {
@@ -16,6 +17,7 @@ jutest.describe("RunnerConfig", s => {
       t.equal(config.defaultTimeout, 5000);
       t.equal(config.runCommand, 'jutest');
       t.equal(config.output instanceof Output, true);
+      t.equal(config.reporters, progressReporterPreset);
     });
 
     s.test("uses defaults for undefined params", t => {
