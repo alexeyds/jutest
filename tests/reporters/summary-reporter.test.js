@@ -26,7 +26,7 @@ jutest.describe("SummaryReporter", s => {
         fileLoadDurations: { 'first.test.js': 200, 'second.test.js': 50 },
       });
 
-      t.equal(text, "\nRun time: 1.50s, files took 0.25s to load\n<green>Total: 3, Failed: 0</green>\n");
+      t.equal(text, "Run time: 1.50s, files took 0.25s to load\n<green>Total: 3, Failed: 0</green>\n\n");
     });
 
     s.test("uses failure color for unsuccessful runs", t => {

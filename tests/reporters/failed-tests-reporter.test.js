@@ -38,7 +38,6 @@ jutest.describe("FailedTestsReporter", s => {
       ]);
 
       t.equal(text, [
-        "",
         "Failures:",
         "",
         "",
@@ -53,6 +52,7 @@ jutest.describe("FailedTestsReporter", s => {
         "     <red>second error</red>",
         "",
         "     <yellow>(no stack trace)</yellow>",
+        "",
         "",
       ].join('\n'));
     });

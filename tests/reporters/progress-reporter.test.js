@@ -29,9 +29,9 @@ jutest.describe("ProgressReporter", s => {
   });
 
   s.describe("#onRunEnd", s => {
-    s.test("ends progress line", (t, { output, reporter }) => {
+    s.test("ends progress line with a blank line", (t, { output, reporter }) => {
       reporter.onRunEnd({ testCounts: { total: 1 } });
-      t.equal(output.text, "\n");
+      t.equal(output.text, "\n\n");
     });
 
     s.test("writes nothing if there were no tests", (t, { output, reporter }) => {

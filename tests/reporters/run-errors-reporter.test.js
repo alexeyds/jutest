@@ -22,7 +22,6 @@ jutest.describe("RunErrorsReporter", s => {
       ]);
 
       t.equal(text, [
-        "",
         "Errors:",
         "",
         "",
@@ -32,12 +31,13 @@ jutest.describe("RunErrorsReporter", s => {
         "",
         "     <yellow>(no stack trace)</yellow>",
         "",
+        "",
       ].join('\n'));
     });
 
     s.test("only writes title if there is no error", async t => {
       let text = await reportErrors([{ title: "Runtime crashed", error: null }]);
-      t.equal(text, "\nErrors:\n\n\n  1) Runtime crashed\n");
+      t.equal(text, "Errors:\n\n\n  1) Runtime crashed\n\n");
     });
   });
 });
