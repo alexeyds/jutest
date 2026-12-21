@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 
-import { Runner } from "#runner/index";
+import { runCli } from "#cli";
 
 let locationsToRun = process.argv.slice(2);
 
-let runner = await Runner.init({
+await runCli({
   locationsToRun: locationsToRun.length > 0 ? locationsToRun : ['tests'],
+  runCommand: 'bin/test',
 });
-
-await runner.run();

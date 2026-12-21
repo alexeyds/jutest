@@ -10,6 +10,7 @@
   "exports": {
     ".": "./lib/main.js",
     "./runner": "./lib/runner/index.js",
+    "./cli": "./lib/cli.js",
     "./bin/jutest": "./bin/jutest.js",
     "./package.json": "./package.json"
   },
