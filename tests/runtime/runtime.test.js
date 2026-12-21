@@ -18,10 +18,10 @@ async function runFixtures(names) {
 }
 
 function describeEvent({ type, payload }) {
-  if (type === RuntimeEvents.Types.testStart) {
+  if (type === RuntimeEvents.Types.nodeStart) {
     return `${type} ${payload.node.name}`;
-  } else if (type === RuntimeEvents.Types.testEnd) {
-    return `${type} ${payload.testResult.node.name}`;
+  } else if (type === RuntimeEvents.Types.nodeEnd) {
+    return `${type} ${payload.nodeResult.node.name}`;
   } else {
     return type;
   }
@@ -51,24 +51,24 @@ jutest.describe("Runtime", s => {
 
       t.same(events.map(describeEvent), [
         "testTreeReady",
-        `testStart ${fixturePath('nested.js')}`,
-        "testStart suite",
-        "testStart first test",
-        "testEnd first test",
-        "testStart second test",
-        "testEnd second test",
-        "testEnd suite",
-        `testEnd ${fixturePath('nested.js')}`,
+        `nodeStart ${fixturePath('nested.js')}`,
+        "nodeStart suite",
+        "nodeStart first test",
+        "nodeEnd first test",
+        "nodeStart second test",
+        "nodeEnd second test",
+        "nodeEnd suite",
+        `nodeEnd ${fixturePath('nested.js')}`,
       ]);
     });
 
     s.test("emits test results with serialized errors", async t => {
       let events = await runFixtures(['failing.js']);
-      let { testResult } = events.find(({ type, payload }) => type === RuntimeEvents.Types.testEnd && payload.testResult.node.name === "failing test").payload;
-      let [error] = testResult.errors;
+      let { nodeResult } = events.find(({ type, payload }) => type === RuntimeEvents.Types.nodeEnd && payload.nodeResult.node.name === "failing test").payload;
+      let [error] = nodeResult.errors;
 
-      t.equal(testResult.status, 'failed');
-      t.equal(testResult.errors.length, 1);
+      t.equal(nodeResult.status, 'failed');
+      t.equal(nodeResult.errors.length, 1);
       t.equal(error.message, "test failed");
       t.equal(error.header, "Error: test failed");
     });
@@ -82,10 +82,10 @@ jutest.describe("Runtime", s => {
       t.equal(errorEvent.payload.error.message, "file is broken");
       t.same(events.slice(1).map(describeEvent), [
         "testTreeReady",
-        `testStart ${fixturePath('after-broken.js')}`,
-        "testStart test after broken file",
-        "testEnd test after broken file",
-        `testEnd ${fixturePath('after-broken.js')}`,
+        `nodeStart ${fixturePath('after-broken.js')}`,
+        "nodeStart test after broken file",
+        "nodeEnd test after broken file",
+        `nodeEnd ${fixturePath('after-broken.js')}`,
       ]);
     });
   });

@@ -29,7 +29,7 @@ function recordEvents() {
 
 function describeEvents(events) {
   return events.map(({ type, payload }) => {
-    let node = type === RuntimeEvents.Types.testStart ? payload.node : payload.testResult.node;
+    let node = type === RuntimeEvents.Types.nodeStart ? payload.node : payload.nodeResult.node;
     return `${type} ${node.name}`;
   });
 }
@@ -57,14 +57,14 @@ jutest.describe("runTestNode", s => {
     await runTestNode(plan, fileNode, { onEvent });
 
     t.same(describeEvents(events), [
-      `testStart ${file}`,
-      "testStart suite",
-      "testStart first",
-      "testEnd first",
-      "testStart second",
-      "testEnd second",
-      "testEnd suite",
-      `testEnd ${file}`,
+      `nodeStart ${file}`,
+      "nodeStart suite",
+      "nodeStart first",
+      "nodeEnd first",
+      "nodeStart second",
+      "nodeEnd second",
+      "nodeEnd suite",
+      `nodeEnd ${file}`,
     ]);
   });
 
@@ -76,7 +76,7 @@ jutest.describe("runTestNode", s => {
 
     let result = await runTestNode(plan, fileNode, { onEvent });
 
-    t.same(events.at(-1), RuntimeEvents.testEnd(result));
+    t.same(events.at(-1), RuntimeEvents.nodeEnd(result));
   });
 
   s.test("passes group nodes when all children pass", async t => {
@@ -100,7 +100,7 @@ jutest.describe("runTestNode", s => {
     let { events, onEvent } = recordEvents();
 
     let fileResult = await runTestNode(plan, fileNode, { onEvent });
-    let suiteResult = events.find(({ type, payload }) => type === RuntimeEvents.Types.testEnd && payload.testResult.node === suiteNode).payload.testResult;
+    let suiteResult = events.find(({ type, payload }) => type === RuntimeEvents.Types.nodeEnd && payload.nodeResult.node === suiteNode).payload.nodeResult;
 
     t.equal(fileResult.status, TestNodeResult.Statuses.failed);
     t.same(fileResult.errors, []);

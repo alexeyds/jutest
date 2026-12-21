@@ -15,10 +15,10 @@ jutest.describe("EventFeed", s => {
       let { events, listener } = recordingListener();
 
       feed.onEvent(listener);
-      feed.emit({ type: 'testStart' });
-      feed.emit({ type: 'testEnd' });
+      feed.emit({ type: 'nodeStart' });
+      feed.emit({ type: 'nodeEnd' });
 
-      t.same(events, [{ type: 'testStart' }, { type: 'testEnd' }]);
+      t.same(events, [{ type: 'nodeStart' }, { type: 'nodeEnd' }]);
     });
 
     s.test("subscribes the same listener only once", t => {
@@ -27,7 +27,7 @@ jutest.describe("EventFeed", s => {
 
       feed.onEvent(listener);
       feed.onEvent(listener);
-      feed.emit({ type: 'testStart' });
+      feed.emit({ type: 'nodeStart' });
 
       t.equal(events.length, 1);
     });
@@ -40,7 +40,7 @@ jutest.describe("EventFeed", s => {
 
       feed.onEvent(listener);
       feed.offEvent(listener);
-      feed.emit({ type: 'testStart' });
+      feed.emit({ type: 'nodeStart' });
 
       t.same(events, []);
     });
@@ -53,10 +53,10 @@ jutest.describe("EventFeed", s => {
       feed.onEvent(first.listener);
       feed.onEvent(second.listener);
       feed.offEvent(first.listener);
-      feed.emit({ type: 'testStart' });
+      feed.emit({ type: 'nodeStart' });
 
       t.same(first.events, []);
-      t.same(second.events, [{ type: 'testStart' }]);
+      t.same(second.events, [{ type: 'nodeStart' }]);
     });
 
     s.test("ignores listeners that are not subscribed", t => {
@@ -64,7 +64,7 @@ jutest.describe("EventFeed", s => {
 
       feed.offEvent(() => {});
 
-      t.equal(feed.emit({ type: 'testStart' }), undefined);
+      t.equal(feed.emit({ type: 'nodeStart' }), undefined);
     });
   });
 
@@ -75,7 +75,7 @@ jutest.describe("EventFeed", s => {
 
       feed.onEvent(() => calls.push('first'));
       feed.onEvent(() => calls.push('second'));
-      feed.emit({ type: 'testStart' });
+      feed.emit({ type: 'nodeStart' });
 
       t.same(calls, ['first', 'second']);
     });
@@ -84,7 +84,7 @@ jutest.describe("EventFeed", s => {
       let feed = new EventFeed();
       let first = recordingListener();
       let second = recordingListener();
-      let event = { type: 'testStart' };
+      let event = { type: 'nodeStart' };
 
       feed.onEvent(first.listener);
       feed.onEvent(second.listener);
@@ -99,7 +99,7 @@ jutest.describe("EventFeed", s => {
 
       feed.onEvent(async () => {});
 
-      t.equal(feed.emit({ type: 'testStart' }), undefined);
+      t.equal(feed.emit({ type: 'nodeStart' }), undefined);
     });
   });
 
@@ -112,7 +112,7 @@ jutest.describe("EventFeed", s => {
       feed.onEvent(first.listener);
       feed.onEvent(second.listener);
       feed.clear();
-      feed.emit({ type: 'testStart' });
+      feed.emit({ type: 'nodeStart' });
 
       t.same(first.events, []);
       t.same(second.events, []);

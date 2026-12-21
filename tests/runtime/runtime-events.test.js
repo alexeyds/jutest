@@ -18,22 +18,22 @@ jutest.describe("RuntimeEvents", s => {
     });
   });
 
-  s.describe("::testStart", s => {
+  s.describe("::nodeStart", s => {
     s.test("builds event with node", t => {
-      t.same(RuntimeEvents.testStart(fileNode), {
-        type: RuntimeEvents.Types.testStart,
+      t.same(RuntimeEvents.nodeStart(fileNode), {
+        type: RuntimeEvents.Types.nodeStart,
         payload: { node: fileNode },
       });
     });
   });
 
-  s.describe("::testEnd", s => {
-    s.test("builds event with test result", t => {
-      let testResult = { status: 'passed', node: fileNode };
+  s.describe("::nodeEnd", s => {
+    s.test("builds event with node result", t => {
+      let nodeResult = { status: 'passed', node: fileNode };
 
-      t.same(RuntimeEvents.testEnd(testResult), {
-        type: RuntimeEvents.Types.testEnd,
-        payload: { testResult },
+      t.same(RuntimeEvents.nodeEnd(nodeResult), {
+        type: RuntimeEvents.Types.nodeEnd,
+        payload: { nodeResult },
       });
     });
   });
