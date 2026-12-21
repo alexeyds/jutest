@@ -12,6 +12,7 @@
     "./runner": "./lib/runner/index.js",
     "./cli": "./lib/cli.js",
     "./reporters": "./lib/reporters.js",
+    "./assertions": "./lib/assertions.js",
     "./bin/jutest": "./bin/jutest.js",
     "./package.json": "./package.json"
   },
