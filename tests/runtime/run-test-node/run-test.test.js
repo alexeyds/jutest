@@ -1,7 +1,7 @@
 import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
-import { runTest } from "#runtime/run-test";
+import { runTest } from "#runtime/run-test-node/index";
 import { TestNode } from "#runtime/test-tree/index";
 import { TestNodeResult } from "#runtime/test-node-result/index";
 import { Spec } from "#jutest/spec/index";
