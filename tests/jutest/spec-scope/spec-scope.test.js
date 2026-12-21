@@ -83,6 +83,12 @@ jutest.describe("SpecScope", s => {
       }
     });
 
+    s.test("throws when skip is not a boolean", t => {
+      for (let skip of ["true", 1]) {
+        t.throws(() => SpecScope.validateTags({ skip }, new CallSite()), /Tag "skip" must be a boolean/);
+      }
+    });
+
     s.test("throws when tags are not an object", t => {
       for (let tags of [null, undefined, "api", 1, [], new Map(), () => {}]) {
         t.throws(() => SpecScope.validateTags(tags, new CallSite()), /Tags must be an object/);

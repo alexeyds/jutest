@@ -2,6 +2,22 @@ import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { runTest } from "#runtime/run-test";
+import { TestNode } from "#runtime/test-tree/index";
+import { TestNodeResult } from "#runtime/test-node-result/index";
+import { Spec } from "#jutest/spec/index";
+import { AssertionFailureSerializer } from "#assertions/failures/index";
+import { CallSite } from "#utils/call-site";
+
+let spec = Spec.test({ name: "my test", body: () => {}, callSite: new CallSite() });
+let node = TestNode.fromSpec(spec, { id: "/project/user.test.js#0", parentId: "/project/user.test.js", fullScope: spec.scope });
+
+function serialized(...errors) {
+  return errors.map(error => AssertionFailureSerializer.serializeErrorWithFailure(error));
+}
+
+function wait(milliseconds) {
+  return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
 
 function createDefinition(body, { setups, teardowns, tags }={}) {
   return { body, scope: new SpecScope({ setups, teardowns, tags }) };
@@ -11,37 +27,42 @@ jutest.describe("runTest", s => {
   s.test("passes assertions to test body", async t => {
     let receivedAssertions;
 
-    await runTest(createDefinition(assertions => { receivedAssertions = assertions; }));
+    await runTest(node, createDefinition(assertions => { receivedAssertions = assertions; }));
 
     t.assert(receivedAssertions instanceof Assertions);
   });
 
   s.test("returns passed result when body succeeds", async t => {
-    let result = await runTest(createDefinition(() => {}));
+    let result = await runTest(node, createDefinition(() => {}));
 
-    t.same(result, { status: 'passed' });
+    t.same(result, TestNodeResult.passed(node, { duration: result.duration }));
+  });
+
+  s.test("measures test duration", async t => {
+    let { duration } = await runTest(node, createDefinition(() => wait(10)));
+
+    t.assert(duration >= 9);
   });
 
   s.test("returns failed result with the thrown error", async t => {
     let error = new Error("test body failed");
-    let result = await runTest(createDefinition(() => { throw error; }));
+    let result = await runTest(node, createDefinition(() => { throw error; }));
 
-    t.equal(result.status, 'failed');
-    t.equal(result.error, error);
+    t.same(result, TestNodeResult.failed(node, { errors: [error], duration: result.duration }));
   });
 
   s.test("returns failed result when async body rejects", async t => {
     let error = new Error("test body failed");
-    let result = await runTest(createDefinition(async () => { throw error; }));
+    let result = await runTest(node, createDefinition(async () => { throw error; }));
 
-    t.equal(result.status, 'failed');
-    t.equal(result.error, error);
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
   });
 
   s.test("runs setups in order, then body, then teardowns in reversed order", async t => {
     let calls = [];
 
-    await runTest(createDefinition(() => { calls.push("body"); }, {
+    await runTest(node, createDefinition(() => { calls.push("body"); }, {
       setups: [async () => { calls.push("setup 1"); }, () => { calls.push("setup 2"); }],
       teardowns: [() => { calls.push("teardown 1"); }, async () => { calls.push("teardown 2"); }],
     }));
@@ -52,7 +73,7 @@ jutest.describe("runTest", s => {
   s.test("passes merged setup results to setups, body and teardowns", async t => {
     let received = {};
 
-    await runTest(createDefinition((_, assigns) => { received.body = assigns; }, {
+    await runTest(node, createDefinition((_, assigns) => { received.body = assigns; }, {
       setups: [
         () => ({ user: { name: "John" } }),
         async assigns => {
@@ -71,7 +92,7 @@ jutest.describe("runTest", s => {
   s.test("ignores setup results that are not plain objects", async t => {
     let receivedAssigns;
 
-    await runTest(createDefinition((_, assigns) => { receivedAssigns = assigns; }, {
+    await runTest(node, createDefinition((_, assigns) => { receivedAssigns = assigns; }, {
       setups: [() => ({ a: 1 }), () => 5, () => [1]],
     }));
 
@@ -81,7 +102,7 @@ jutest.describe("runTest", s => {
   s.test("passes tags to setups and teardowns", async t => {
     let receivedTags = [];
 
-    await runTest(createDefinition(() => {}, {
+    await runTest(node, createDefinition(() => {}, {
       tags: { type: "api" },
       setups: [(_, { tags }) => { receivedTags.push(tags); }],
       teardowns: [(_, tags) => { receivedTags.push(tags); }],
@@ -94,13 +115,13 @@ jutest.describe("runTest", s => {
     let error = new Error("setup failed");
     let calls = [];
 
-    let result = await runTest(createDefinition(() => { calls.push("body"); }, {
+    let result = await runTest(node, createDefinition(() => { calls.push("body"); }, {
       setups: [() => { throw error; }, () => { calls.push("setup 2"); }],
       teardowns: [() => { calls.push("teardown"); }],
     }));
 
-    t.equal(result.status, 'failed');
-    t.equal(result.error, error);
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
     t.same(calls, ["teardown"]);
   });
 
@@ -108,29 +129,30 @@ jutest.describe("runTest", s => {
     let error = new Error("teardown failed");
     let calls = [];
 
-    let result = await runTest(createDefinition(() => {}, {
+    let result = await runTest(node, createDefinition(() => {}, {
       teardowns: [() => { calls.push("teardown 1"); }, () => { throw error; }],
     }));
 
-    t.equal(result.status, 'failed');
-    t.equal(result.error, error);
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
     t.same(calls, ["teardown 1"]);
   });
 
-  s.test("returns body error when both body and teardown throw", async t => {
+  s.test("returns all errors in order when both body and teardown throw", async t => {
     let bodyError = new Error("body failed");
+    let teardownError = new Error("teardown failed");
 
-    let result = await runTest(createDefinition(() => { throw bodyError; }, {
-      teardowns: [() => { throw new Error("teardown failed"); }],
+    let result = await runTest(node, createDefinition(() => { throw bodyError; }, {
+      teardowns: [() => { throw teardownError; }],
     }));
 
-    t.equal(result.error, bodyError);
+    t.same(result.errors, serialized(bodyError, teardownError));
   });
 
   s.test("runs cleanups in reversed order after teardowns", async t => {
     let calls = [];
 
-    await runTest(createDefinition(() => { calls.push("body"); }, {
+    await runTest(node, createDefinition(() => { calls.push("body"); }, {
       setups: [
         (_, { onCleanup }) => {
           onCleanup(() => { calls.push("cleanup 1"); });
@@ -148,7 +170,7 @@ jutest.describe("runTest", s => {
     let error = new Error("setup failed");
     let calls = [];
 
-    let result = await runTest(createDefinition(() => {}, {
+    let result = await runTest(node, createDefinition(() => {}, {
       setups: [
         (_, { onCleanup }) => { onCleanup(() => { calls.push("cleanup 1"); }); },
         (_, { onCleanup }) => {
@@ -159,7 +181,7 @@ jutest.describe("runTest", s => {
       ],
     }));
 
-    t.equal(result.error, error);
+    t.same(result.errors, serialized(error));
     t.same(calls, ["cleanup 2", "cleanup 1"]);
   });
 
@@ -167,15 +189,91 @@ jutest.describe("runTest", s => {
     let error = new Error("cleanup failed");
     let calls = [];
 
-    let result = await runTest(createDefinition(() => {}, {
+    let result = await runTest(node, createDefinition(() => {}, {
       setups: [(_, { onCleanup }) => {
         onCleanup(() => { calls.push("cleanup 1"); });
         onCleanup(() => { throw error; });
       }],
     }));
 
-    t.equal(result.status, 'failed');
-    t.equal(result.error, error);
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
     t.same(calls, ["cleanup 1"]);
+  });
+
+  s.test("fails with timeout error when body exceeds timeout tag", async t => {
+    let result = await runTest(node, createDefinition(() => wait(50), { tags: { timeout: 10 } }));
+
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+  });
+
+  s.test("uses default timeout when timeout tag is not set", async t => {
+    let result = await runTest(node, createDefinition(() => wait(50)), { defaultTimeout: 10 });
+
+    t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+  });
+
+  s.test("prefers timeout tag over default timeout", async t => {
+    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: 1000 } }), { defaultTimeout: 10 });
+
+    t.equal(result.status, TestNodeResult.Statuses.passed);
+  });
+
+  s.test("disables timeout when it is infinite", async t => {
+    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: Infinity } }), { defaultTimeout: 10 });
+
+    t.equal(result.status, TestNodeResult.Statuses.passed);
+  });
+
+  s.test("includes setups in timeout", async t => {
+    let calls = [];
+
+    let result = await runTest(node, createDefinition(() => { calls.push("body"); }, {
+      tags: { timeout: 10 },
+      setups: [() => wait(50)],
+    }));
+
+    t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+    t.same(calls, []);
+  });
+
+  s.test("runs teardowns and cleanups after timeout", async t => {
+    let calls = [];
+
+    await runTest(node, createDefinition(() => wait(50), {
+      tags: { timeout: 10 },
+      setups: [(_, { onCleanup }) => { onCleanup(() => { calls.push("cleanup"); }); }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.same(calls, ["teardown", "cleanup"]);
+  });
+
+  s.test("returns skipped result when skip tag is set", async t => {
+    let result = await runTest(node, createDefinition(() => {}, { tags: { skip: true } }));
+
+    t.same(result, TestNodeResult.skipped(node));
+  });
+
+  s.test("does not run setups, body, teardowns or cleanups of skipped tests", async t => {
+    let calls = [];
+
+    await runTest(node, createDefinition(() => { calls.push("body"); }, {
+      tags: { skip: true },
+      setups: [(_, { onCleanup }) => {
+        calls.push("setup");
+        onCleanup(() => { calls.push("cleanup"); });
+      }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.same(calls, []);
+  });
+
+  s.test("runs tests with skip tag set to false", async t => {
+    let result = await runTest(node, createDefinition(() => {}, { tags: { skip: false } }));
+
+    t.equal(result.status, TestNodeResult.Statuses.passed);
   });
 });
