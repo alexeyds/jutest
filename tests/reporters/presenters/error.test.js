@@ -35,6 +35,11 @@ jutest.describe("presentError", s => {
     t.equal(await present(serializedError()), "<red>Error: oops</red>\n\n<yellow>(no stack trace)</yellow>");
   });
 
+  s.test("only presents message if all frames are internal", async t => {
+    let text = await present(serializedError({ stack: "    at compile (node:internal/modules/esm/utils:1:1)" }));
+    t.equal(text, "<red>Error: oops</red>");
+  });
+
   s.test("presents errors without a message", async t => {
     let text = await present(serializedError({ message: "", header: "TypeError" }));
     t.includes(text, "<red>TypeError (no message)</red>");

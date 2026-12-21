@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { findSourceFrame, parseVisibleFrames, presentFrame } from "#reporters/presenters/source-frame";
+import { findSourceFrame, parseVisibleFrames } from "#reporters/presenters/source-frame";
 
 let rootDir = '/project';
 let projectFrame = "at save (file:///project/lib/user.js:1:2)";
@@ -37,13 +37,6 @@ jutest.describe("source frame", s => {
 
     s.test("returns null if no frame has a file", t => {
       t.equal(findSourceFrame(parseFrames([builtInFrame]), { rootDir }), null);
-    });
-  });
-
-  s.describe("presentFrame", s => {
-    s.test("replaces root directory with relative path", t => {
-      t.equal(presentFrame({ text: projectFrame }, { rootDir }), "at save (./lib/user.js:1:2)");
-      t.equal(presentFrame({ text: externalFrame }, { rootDir }), "at link (/other-project/index.js:5:6)");
     });
   });
 });
