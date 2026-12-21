@@ -1,6 +1,6 @@
 import { jutest } from "jutest";
 import { ErrorMatcher } from "#assertions/matcher-types/index";
-import { AssertionFailure } from "#assertions/failures/index";
+import { AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 
 function throwing(error) {
   return () => { throw error; };
@@ -60,11 +60,41 @@ jutest.describe("ErrorMatcher", s => {
       t.equal(failure.expected, TypeError);
     });
 
+    s.test("throws argument error if subject is not a function", t => {
+      let matcher = new ErrorMatcher('test', { match: () => true });
+
+      t.throws(() => matcher.run(1), AssertionArgumentError);
+      t.throws(() => matcher.run(1), "Expected a function to call, got number");
+      t.throws(() => matcher.run(Promise.resolve()), "Expected a function to call, got Promise");
+    });
+
     s.test("returns passed result for matching rejection when async", async t => {
       let result = await rejects.run(Promise.reject(new TypeError()), TypeError);
 
       t.equal(result.passed, true);
       t.equal(result.failure, null);
+    });
+
+    s.test("calls function and matches its rejection when async", async t => {
+      let error = new TypeError();
+      let passedResult = await rejects.run(async () => { throw error; }, TypeError);
+      let failedResult = await rejects.run(async () => { throw error; }, RangeError);
+
+      t.equal(passedResult.passed, true);
+      t.equal(failedResult.passed, false);
+      t.equal(failedResult.failure.actual, error);
+    });
+
+    s.test("treats errors thrown synchronously by function as rejections when async", async t => {
+      let result = await rejects.run(throwing(new TypeError()), TypeError);
+      t.equal(result.passed, true);
+    });
+
+    s.test("returns failed result for function that does not reject when async", async t => {
+      let { passed, failure } = await rejects.run(async () => {}, TypeError);
+
+      t.equal(passed, false);
+      t.equal(failure.wasErrorThrown, false);
     });
 
     s.test("returns failed result for resolved promise when async", async t => {
