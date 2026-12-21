@@ -120,6 +120,29 @@ jutest.describe("runTestNode", s => {
     t.equal(result.status, TestNodeResult.Statuses.skipped);
   });
 
+  s.test("never runs tests of skipped suites even if they disable skip tag", async t => {
+    let plan = new TestPlan();
+    let calls = [];
+    let body = () => { calls.push("body"); };
+    let suiteNode = plan.addSpec(suiteSpec({ tags: { skip: true } }), plan.addFile(file));
+    let nestedSuiteNode = plan.addSpec(suiteSpec({ tags: { skip: false } }), suiteNode);
+    let testNode = plan.addSpec(testSpec({ body, tags: { skip: false } }), suiteNode);
+    let nestedTestNode = plan.addSpec(testSpec({ body, tags: { skip: false } }), nestedSuiteNode);
+    let { events, onEvent } = recordEvents();
+
+    await runTestNode(plan, suiteNode, { onEvent });
+
+    let results = events.filter(({ type }) => type === RuntimeEvents.Types.nodeEnd).map(({ payload }) => payload.nodeResult);
+
+    t.same(calls, []);
+    t.same(results, [
+      TestNodeResult.skipped(nestedTestNode),
+      TestNodeResult.skipped(nestedSuiteNode),
+      TestNodeResult.skipped(testNode),
+      TestNodeResult.skipped(suiteNode),
+    ]);
+  });
+
   s.test("passes group nodes when only some children are skipped", async t => {
     let plan = new TestPlan();
     let fileNode = plan.addFile(file);

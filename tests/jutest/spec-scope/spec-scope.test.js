@@ -153,6 +153,14 @@ jutest.describe("SpecScope", s => {
       t.same(first.extend(second).tags, { timeout: 200, speed: "slow" });
     });
 
+    s.test("keeps skip tag even if other scope disables it", t => {
+      let skipped = new SpecScope({ tags: { skip: true } });
+      let notSkipped = new SpecScope({ tags: { skip: false, speed: "slow" } });
+
+      t.same(skipped.extend(notSkipped).tags, { skip: true, speed: "slow" });
+      t.same(notSkipped.extend(skipped).tags, { skip: true, speed: "slow" });
+    });
+
     s.test("does not modify extended scopes", t => {
       let first = SpecScope.named("first");
       let second = SpecScope.named("second");
