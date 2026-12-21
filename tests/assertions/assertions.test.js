@@ -3,6 +3,8 @@ import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
 import { AssertionFailedError, AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 
+let failure = AssertionFailure.comparison({ operator: 'test', actual: 1, expected: 2 });
+
 function createMatcher({ name, isAsync=false, run }={}) {
   run ||= () => ({ passed: true, failure: null });
   return {
@@ -70,7 +72,6 @@ jutest.describe("Assertions", s => {
     });
 
     s.test("throws AssertionFailedError when matcher doesn't pass", t => {
-      let failure = AssertionFailure.comparison({ operator: 'test', actual: 1, expected: 2 });
       let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => ({ passed: false, failure }) })]);
       let thrownError;
 
@@ -85,7 +86,7 @@ jutest.describe("Assertions", s => {
     });
 
     s.test("sets error stack to assertion call site", t => {
-      let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => ({ passed: false, failure: null }) })]);
+      let assertions = new Assertions([createMatcher({ name: 'isValid', run: () => ({ passed: false, failure }) })]);
       let thrownError;
 
       function callAssertion() {
@@ -151,7 +152,6 @@ jutest.describe("Assertions", s => {
     });
 
     s.test("rejects with AssertionFailedError when matcher doesn't pass", async t => {
-      let failure = AssertionFailure.comparison({ operator: 'test', actual: 1, expected: 2 });
       let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => ({ passed: false, failure }) })]);
       let thrownError;
 
@@ -166,7 +166,7 @@ jutest.describe("Assertions", s => {
     });
 
     s.test("sets error stack to assertion call site", async t => {
-      let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => ({ passed: false, failure: null }) })]);
+      let assertions = new Assertions([createMatcher({ name: 'isValid', isAsync: true, run: async () => ({ passed: false, failure }) })]);
       let thrownError;
 
       async function callAssertion() {
