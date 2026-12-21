@@ -116,6 +116,59 @@ jutest.describe("specDeclarationApi", s => {
     });
   });
 
+  s.describe("preset tag methods", s => {
+    s.test("declare specs of the same type with their tag", t => {
+      let { api, specs } = createApi();
+      let body = () => {};
+      let methods = [
+        { declare: api.xtest, type: Spec.Types.test, tags: { skip: true } },
+        { declare: api.test.skip, type: Spec.Types.test, tags: { skip: true } },
+        { declare: api.test.tdd, type: Spec.Types.test, tags: { tdd: true } },
+        { declare: api.xdescribe, type: Spec.Types.suite, tags: { skip: true } },
+        { declare: api.describe.skip, type: Spec.Types.suite, tags: { skip: true } },
+        { declare: api.describe.tdd, type: Spec.Types.suite, tags: { tdd: true } },
+      ];
+
+      for (let { declare, type, tags } of methods) {
+        declare("my spec", body);
+        let spec = specs.pop();
+
+        t.equal(spec.type, type);
+        t.equal(spec.name, "my spec");
+        t.equal(spec.body, body);
+        t.same(spec.scope.tags, tags);
+      }
+    });
+
+    s.test("keep other tags and override their own", t => {
+      let { api, specs } = createApi();
+
+      api.test.skip("my test", { timeout: 100, skip: false }, () => {});
+
+      t.same(specs[0].scope.tags, { timeout: 100, skip: true });
+    });
+
+    s.test("throw on invalid tags", t => {
+      let { api, specs } = createApi();
+
+      t.throws(() => api.test.skip("my test", null, () => {}), /Tags must be an object/);
+      t.throws(() => api.test.skip("my test", { skip: "yes" }, () => {}), /Tag "skip" must be a boolean/);
+      t.equal(specs.length, 0);
+    });
+
+    s.test("capture caller location", t => {
+      let { api, specs } = createApi();
+
+      function callerFunction() {
+        api.test.skip("my test", () => {});
+      }
+
+      callerFunction();
+
+      t.match(specs[0].callSite.frames, /^\s+at callerFunction /);
+    });
+  });
+
   s.describe("onSpec", s => {
     s.test("receives specs in declaration order", t => {
       let { api, specs } = createApi();
