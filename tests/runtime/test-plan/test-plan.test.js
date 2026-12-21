@@ -34,11 +34,11 @@ jutest.describe("TestPlan", s => {
       t.same(TestTree.findRoots(plan.testTree), [node]);
     });
 
-    s.test("stores empty scope without a body", t => {
+    s.test("stores empty scope without a body and call site", t => {
       let plan = new TestPlan();
       let node = plan.addFile(file);
 
-      t.same(plan.definitions[node.id], { body: null, scope: SpecScope.empty() });
+      t.same(plan.definitions[node.id], { body: null, scope: SpecScope.empty(), callSite: null });
     });
   });
 
@@ -66,12 +66,13 @@ jutest.describe("TestPlan", s => {
       t.equal(nestedTestNode.id, `${file}#1#0`);
     });
 
-    s.test("stores spec body", t => {
+    s.test("stores spec body and call site", t => {
       let plan = new TestPlan();
       let spec = testSpec();
       let node = plan.addSpec(spec, plan.addFile(file));
 
       t.equal(plan.definitions[node.id].body, spec.body);
+      t.equal(plan.definitions[node.id].callSite, spec.callSite);
     });
 
     s.test("extends scopes of all parents with own scope", t => {

@@ -20,7 +20,7 @@ function wait(milliseconds) {
 }
 
 function createDefinition(body, { setups, teardowns, tags }={}) {
-  return { body, scope: new SpecScope({ setups, teardowns, tags }) };
+  return { body, scope: new SpecScope({ setups, teardowns, tags }), callSite: spec.callSite };
 }
 
 jutest.describe("runTest", s => {
@@ -206,6 +206,27 @@ jutest.describe("runTest", s => {
 
     t.equal(result.status, TestNodeResult.Statuses.failed);
     t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+  });
+
+  s.test("points timeout error to test declaration", async t => {
+    let { errors: [error] } = await runTest(node, createDefinition(() => wait(50), { tags: { timeout: 10 } }));
+
+    t.includes(error.stack, `${import.meta.filename}:${spec.callSite.location.line}`);
+    t.excludes(error.stack, "lib/runtime/");
+  });
+
+  s.test("removes jutest frames from error stacks", async t => {
+    function failingFunction() {
+      throw new Error("oops");
+    }
+
+    let { errors } = await runTest(node, createDefinition(() => {}, {
+      setups: [(_, { onCleanup }) => { onCleanup(failingFunction); }, failingFunction],
+      teardowns: [failingFunction],
+    }));
+
+    t.equal(errors.length, 3);
+    errors.forEach(({ stack }) => t.match(stack, /^\s+at failingFunction .+$/));
   });
 
   s.test("uses default timeout when timeout tag is not set", async t => {

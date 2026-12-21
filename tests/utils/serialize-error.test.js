@@ -42,6 +42,18 @@ jutest.describe("serializeError", s => {
     t.same(serializeError(error), { message: "oops", header: "Error: oops", stack: null });
   });
 
+  s.test("removes frames below user code boundary", t => {
+    let error = errorWithStack("Error: oops\n    at first (file.js:1:1)\n    at async runJutestUserCode (lib.js:1:1)\n    at second (lib.js:2:2)");
+
+    t.same(serializeError(error), { message: "oops", header: "Error: oops", stack: "    at first (file.js:1:1)" });
+  });
+
+  s.test("uses null stack when there are no frames above user code boundary", t => {
+    let error = errorWithStack("Error: oops\n    at runJutestUserCode (lib.js:1:1)");
+
+    t.same(serializeError(error), { message: "oops", header: "Error: oops", stack: null });
+  });
+
   s.test("uses error name and message as header when stack starts with frames", t => {
     let error = errorWithStack("    at first (file.js:1:1)");
 

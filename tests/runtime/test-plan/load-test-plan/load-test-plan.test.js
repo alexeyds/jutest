@@ -2,6 +2,7 @@ import path from "path";
 import { jutest } from "jutest";
 import { loadTestPlan } from "#runtime/test-plan/index";
 import { TestTree } from "#runtime/test-tree/index";
+import { serializeError } from "#utils/serialize-error";
 
 function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
@@ -40,6 +41,7 @@ jutest.describe("loadTestPlan", s => {
     t.equal(loadErrors.length, 1);
     t.equal(file, fixturePath('broken-suite.js'));
     t.equal(error.message, "suite is broken");
+    t.excludes(serializeError(error).stack, "lib/runtime/");
     t.same(TestTree.findRoots(testTree).map(node => node.name), [fixturePath('after-broken-suite.js')]);
     t.assert(fileLoadDurations[fixturePath('broken-suite.js')] > 0);
   });
