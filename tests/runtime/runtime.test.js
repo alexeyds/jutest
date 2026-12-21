@@ -7,8 +7,8 @@ function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixtures(names) {
-  let runtime = new Runtime();
+async function runFixtures(names, config) {
+  let runtime = new Runtime(config);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
@@ -71,6 +71,15 @@ jutest.describe("Runtime", s => {
       t.equal(nodeResult.errors.length, 1);
       t.equal(error.message, "test failed");
       t.equal(error.header, "Error: test failed");
+    });
+
+    s.test("fails tests that exceed default timeout", async t => {
+      let events = await runFixtures(['hanging.js'], { defaultTimeout: 10 });
+      let { nodeResult } = events.find(({ type }) => type === RuntimeEvents.Types.nodeEnd).payload;
+
+      t.equal(nodeResult.node.name, "hanging test");
+      t.equal(nodeResult.status, 'failed');
+      t.match(nodeResult.errors[0].message, /timed out after 10ms/);
     });
 
     s.test("emits error for files that failed to load and runs the rest", async t => {

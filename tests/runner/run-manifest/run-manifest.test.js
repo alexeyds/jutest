@@ -10,7 +10,12 @@ let ignoredTestFile = path.join(ignoredDir, 'ignored.test.js');
 let nestedTestFile = path.join(testFilesDir, 'nested', 'second.test.js');
 
 function initManifest(options) {
-  return RunManifest.init({ rootDir: testFilesDir, ...options });
+  return RunManifest.init({
+    rootDir: testFilesDir,
+    includeTestFilePatterns: ['*.test.js'],
+    excludeTestPaths: [],
+    ...options,
+  });
 }
 
 jutest.describe("RunManifest", s => {
