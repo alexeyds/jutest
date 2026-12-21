@@ -9,17 +9,17 @@ function fixturePath(name) {
 
 async function loadFixtures(names) {
   let loadErrors = [];
-  let { testTree } = await loadTestPlan({
+  let { testPlan, fileLoadDurations } = await loadTestPlan({
     runManifest: { testFiles: names.map(fixturePath) },
     onLoadError: (file, error) => { loadErrors.push({ file, error }); },
   });
 
-  return { testTree, loadErrors };
+  return { testTree: testPlan.testTree, fileLoadDurations, loadErrors };
 }
 
 jutest.describe("loadTestPlan", s => {
   s.test("loads all files from run manifest into one plan", async t => {
-    let { testTree, loadErrors } = await loadFixtures(['first.js', 'second.js']);
+    let { testTree, fileLoadDurations, loadErrors } = await loadFixtures(['first.js', 'second.js']);
     let [firstFile, secondFile] = TestTree.findRoots(testTree);
     let [firstTest] = TestTree.findChildren(testTree, firstFile);
     let [secondTest] = TestTree.findChildren(testTree, secondFile);
@@ -29,15 +29,18 @@ jutest.describe("loadTestPlan", s => {
     t.equal(secondFile.name, fixturePath('second.js'));
     t.equal(secondTest.name, "second test");
     t.same(loadErrors, []);
+    t.assert(fileLoadDurations[fixturePath('first.js')] > 0);
+    t.assert(fileLoadDurations[fixturePath('second.js')] > 0);
   });
 
   s.test("reports files that failed to load and skips them", async t => {
-    let { testTree, loadErrors } = await loadFixtures(['broken-suite.js', 'after-broken-suite.js']);
+    let { testTree, fileLoadDurations, loadErrors } = await loadFixtures(['broken-suite.js', 'after-broken-suite.js']);
     let [{ file, error }] = loadErrors;
 
     t.equal(loadErrors.length, 1);
     t.equal(file, fixturePath('broken-suite.js'));
     t.equal(error.message, "suite is broken");
     t.same(TestTree.findRoots(testTree).map(node => node.name), [fixturePath('after-broken-suite.js')]);
+    t.assert(fileLoadDurations[fixturePath('broken-suite.js')] > 0);
   });
 });

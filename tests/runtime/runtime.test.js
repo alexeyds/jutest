@@ -39,6 +39,13 @@ jutest.describe("Runtime", s => {
       t.equal(testNode.name, "loaded test");
     });
 
+    s.test("emits file load durations with loaded test tree", async t => {
+      let events = await runFixtures(['broken.js']);
+      let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);
+
+      t.same(Object.keys(payload.fileLoadDurations), [fixturePath('broken.js')]);
+    });
+
     s.test("emits start and end events for every node in execution order", async t => {
       let events = await runFixtures(['nested.js']);
 

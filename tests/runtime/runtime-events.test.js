@@ -7,12 +7,13 @@ let fileNode = TestNode.fromFile("/project/user.test.js");
 
 jutest.describe("RuntimeEvents", s => {
   s.describe("::testTreeReady", s => {
-    s.test("builds event with test tree", t => {
+    s.test("builds event with test tree and file load durations", t => {
       let testTree = TestTree.addNode(TestTree.empty(), fileNode);
+      let fileLoadDurations = { [fileNode.id]: 15 };
 
-      t.same(RuntimeEvents.testTreeReady(testTree), {
+      t.same(RuntimeEvents.testTreeReady(testTree, fileLoadDurations), {
         type: RuntimeEvents.Types.testTreeReady,
-        payload: { testTree },
+        payload: { testTree, fileLoadDurations },
       });
     });
   });
