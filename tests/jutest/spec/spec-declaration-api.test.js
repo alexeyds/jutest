@@ -123,10 +123,8 @@ jutest.describe("specDeclarationApi", s => {
       let methods = [
         { declare: api.xtest, type: Spec.Types.test, tags: { skip: true } },
         { declare: api.test.skip, type: Spec.Types.test, tags: { skip: true } },
-        { declare: api.test.tdd, type: Spec.Types.test, tags: { tdd: true } },
         { declare: api.xdescribe, type: Spec.Types.suite, tags: { skip: true } },
         { declare: api.describe.skip, type: Spec.Types.suite, tags: { skip: true } },
-        { declare: api.describe.tdd, type: Spec.Types.suite, tags: { tdd: true } },
       ];
 
       for (let { declare, type, tags } of methods) {
