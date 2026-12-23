@@ -36,7 +36,6 @@ jutest.describe("SkippedTestsReporter", s => {
       t.equal(text, [
         "Skipped:",
         "",
-        "",
         "  1) first test",
         "",
         "     <cyan>at ./user.test.js:12</cyan>",

@@ -24,7 +24,6 @@ jutest.describe("RunErrorsReporter", s => {
       t.equal(text, [
         "Errors:",
         "",
-        "",
         "  1) File ./user.test.js failed to load",
         "",
         "     <red>oops</red>",
@@ -37,7 +36,7 @@ jutest.describe("RunErrorsReporter", s => {
 
     s.test("only writes title if there is no error", async t => {
       let text = await reportErrors([{ title: "Runtime crashed", error: null }]);
-      t.equal(text, "Errors:\n\n\n  1) Runtime crashed\n\n");
+      t.equal(text, "Errors:\n\n  1) Runtime crashed\n\n");
     });
   });
 });

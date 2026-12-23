@@ -40,7 +40,6 @@ jutest.describe("FailedTestsReporter", s => {
       t.equal(text, [
         "Failures:",
         "",
-        "",
         "  1) first test",
         "",
         "     <red>first error</red>",

@@ -8,10 +8,10 @@ jutest.describe("presentNumberedList", s => {
       { title: "second", details: "line 3" },
     ]);
 
-    t.equal(text, "Failures:\n\n\n  1) first\n\n     line 1\n     line 2\n\n  2) second\n\n     line 3\n\n");
+    t.equal(text, "Failures:\n\n  1) first\n\n     line 1\n     line 2\n\n  2) second\n\n     line 3\n\n");
   });
 
   s.test("presents items without details", t => {
-    t.equal(presentNumberedList('Skipped', [{ title: "first", details: null }]), "Skipped:\n\n\n  1) first\n\n");
+    t.equal(presentNumberedList('Skipped', [{ title: "first", details: null }]), "Skipped:\n\n  1) first\n\n");
   });
 });
