@@ -16,6 +16,11 @@ jutest.describe("RuntimeEvents", s => {
         payload: { testTree, fileLoadDurations },
       });
     });
+
+    s.test("builds event that can be passed between workers", t => {
+      let event = RuntimeEvents.testTreeReady(TestTree.addNode(TestTree.empty(), fileNode), { [fileNode.id]: 15 });
+      t.same(structuredClone(event), event);
+    });
   });
 
   s.describe("::nodeStart", s => {
