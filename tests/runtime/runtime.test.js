@@ -76,8 +76,8 @@ jutest.describe("Runtime", s => {
       t.equal(error.header, "Error: test failed");
     });
 
-    s.test("fails tests that exceed default timeout", async t => {
-      let events = await runFixtures(['hanging.js'], { defaultTimeout: 10 });
+    s.test("fails tests that exceed test timeout", async t => {
+      let events = await runFixtures(['hanging.js'], { testTimeout: 10 });
       let { nodeResult } = events.find(({ type }) => type === RuntimeEvents.Types.nodeEnd).payload;
 
       t.equal(nodeResult.node.name, "hanging test");

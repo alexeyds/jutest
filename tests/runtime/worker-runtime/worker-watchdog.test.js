@@ -20,7 +20,7 @@ jutest.describe("WorkerWatchdog", s => {
     let onHang = sinon.spy();
 
     let startWatchdog = config => {
-      let watchdog = new WorkerWatchdog({ heartbeat, runProgress, defaultTimeout: 1000, gracePeriod: 500, loadingTimeout: 5000, ...config });
+      let watchdog = new WorkerWatchdog({ heartbeat, runProgress, testTimeout: 1000, fileLoadTimeout: 5000, ...config });
       watchdog.start({ onHang });
       onCleanup(() => watchdog.stop());
 
@@ -44,10 +44,10 @@ jutest.describe("WorkerWatchdog", s => {
   });
 
   s.describe("#start", s => {
-    s.test("reports hang once when heartbeat stops for longer than default timeout and grace period", (t, { clock, onHang, startRunningTests }) => {
+    s.test("reports hang once when heartbeat stops for longer than test timeout and grace period", (t, { clock, onHang, startRunningTests }) => {
       startRunningTests();
 
-      clock.tick(1500);
+      clock.tick(2000);
       t.equal(onHang.callCount, 0);
 
       clock.tick(5000);
@@ -72,11 +72,11 @@ jutest.describe("WorkerWatchdog", s => {
       t.equal(onHang.callCount, 0);
     });
 
-    s.test("uses loading timeout until test tree is ready", (t, { clock, heartbeat, onHang, startWatchdog }) => {
+    s.test("uses file load timeout until test tree is ready", (t, { clock, heartbeat, onHang, startWatchdog }) => {
       startWatchdog();
       heartbeat.beat();
 
-      clock.tick(5500);
+      clock.tick(6000);
       t.equal(onHang.callCount, 0);
 
       clock.tick(1000);
@@ -91,7 +91,7 @@ jutest.describe("WorkerWatchdog", s => {
         let watchdog = startRunningTests();
         runProgress.processRuntimeEvent(RuntimeEvents.nodeStart(node));
 
-        clock.tick(3500);
+        clock.tick(4000);
         t.equal(onHang.callCount, 0);
 
         clock.tick(1000);
@@ -102,19 +102,19 @@ jutest.describe("WorkerWatchdog", s => {
       }
     });
 
-    s.test("goes back to default timeout after node ends", (t, { clock, runProgress, onHang, startRunningTests }) => {
+    s.test("goes back to test timeout after node ends", (t, { clock, runProgress, onHang, startRunningTests }) => {
       let node = buildNode({ tags: { timeout: 3000 } });
 
       startRunningTests();
       runProgress.processRuntimeEvent(RuntimeEvents.nodeStart(node));
       runProgress.processRuntimeEvent(RuntimeEvents.nodeEnd({ node, status: 'passed' }));
-      clock.tick(2000);
+      clock.tick(3000);
 
       t.same(onHang.args, [[{ timeout: 1000 }]]);
     });
 
     s.test("never reports running tests without a timeout", (t, { clock, onHang, startRunningTests }) => {
-      startRunningTests({ defaultTimeout: undefined });
+      startRunningTests({ testTimeout: undefined });
       clock.tick(60_000);
 
       t.equal(onHang.callCount, 0);

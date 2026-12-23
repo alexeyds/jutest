@@ -229,20 +229,20 @@ jutest.describe("runTest", s => {
     errors.forEach(({ stack }) => t.match(stack, /^\s+at failingFunction .+$/));
   });
 
-  s.test("uses default timeout when timeout tag is not set", async t => {
-    let result = await runTest(node, createDefinition(() => wait(50)), { defaultTimeout: 10 });
+  s.test("uses test timeout when timeout tag is not set", async t => {
+    let result = await runTest(node, createDefinition(() => wait(50)), { testTimeout: 10 });
 
     t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
   });
 
-  s.test("prefers timeout tag over default timeout", async t => {
-    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: 1000 } }), { defaultTimeout: 10 });
+  s.test("prefers timeout tag over test timeout", async t => {
+    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: 1000 } }), { testTimeout: 10 });
 
     t.equal(result.status, TestNodeResult.Statuses.passed);
   });
 
   s.test("disables timeout when it is infinite", async t => {
-    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: Infinity } }), { defaultTimeout: 10 });
+    let result = await runTest(node, createDefinition(() => wait(20), { tags: { timeout: Infinity } }), { testTimeout: 10 });
 
     t.equal(result.status, TestNodeResult.Statuses.passed);
   });

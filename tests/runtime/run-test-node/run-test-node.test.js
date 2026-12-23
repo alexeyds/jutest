@@ -162,11 +162,11 @@ jutest.describe("runTestNode", s => {
     t.equal(result.status, TestNodeResult.Statuses.passed);
   });
 
-  s.test("passes default timeout to tests", async t => {
+  s.test("passes test timeout to tests", async t => {
     let plan = new TestPlan();
     let testNode = plan.addSpec(testSpec({ body: () => new Promise(resolve => setTimeout(resolve, 50)) }), plan.addFile(file));
 
-    let result = await runTestNode(plan, testNode, { defaultTimeout: 10 });
+    let result = await runTestNode(plan, testNode, { testTimeout: 10 });
 
     t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
   });

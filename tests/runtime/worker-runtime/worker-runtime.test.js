@@ -7,8 +7,8 @@ function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixture(name, config, watchdogConfig) {
-  let runtime = new WorkerRuntime(config, watchdogConfig);
+async function runFixture(name, config) {
+  let runtime = new WorkerRuntime(config);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
@@ -76,7 +76,7 @@ jutest.describe("WorkerRuntime", s => {
     });
 
     s.test("applies runtime config", async t => {
-      let events = await runFixture('hanging.js', { defaultTimeout: 10 });
+      let events = await runFixture('hanging.js', { testTimeout: 10 });
       let { errors: [error] } = findTestResult(events, "hanging test");
 
       t.match(error.message, /timed out after 10ms/);
@@ -120,7 +120,7 @@ jutest.describe("WorkerRuntime", s => {
     });
 
     s.test("terminates worker when test blocks its thread", async t => {
-      let events = await runFixture('blocking.js', { defaultTimeout: 10 }, { gracePeriod: 200 });
+      let events = await runFixture('blocking.js', { testTimeout: 10 });
       let [{ title, error }] = findErrors(events);
 
       t.equal(findTestResult(events, "test before blocking").status, 'passed');
@@ -149,7 +149,7 @@ jutest.describe("WorkerRuntime", s => {
     });
 
     s.test("terminates worker when test file blocks its thread", async t => {
-      let events = await runFixture('blocking-file.js', {}, { gracePeriod: 100, loadingTimeout: 100 });
+      let events = await runFixture('blocking-file.js', { fileLoadTimeout: 100 });
       let [{ title, error }] = findErrors(events);
 
       t.equal(title, `Run stopped while loading ${fixturePath('blocking-file.js')}`);

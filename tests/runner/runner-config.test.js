@@ -14,15 +14,16 @@ jutest.describe("RunnerConfig", s => {
       t.same(config.locationsToRun, []);
       t.same(config.includeTestFilePatterns, ['*.{test,spec}.*']);
       t.same(config.excludeTestPaths, ['node_modules']);
-      t.equal(config.defaultTimeout, 5000);
+      t.equal(config.testTimeout, 5000);
+      t.equal(config.fileLoadTimeout, 30_000);
       t.equal(config.runCommand, 'jutest');
       t.equal(config.output instanceof Output, true);
       t.equal(config.reporters, progressReporterPreset);
     });
 
     s.test("uses defaults for undefined params", t => {
-      let config = new RunnerConfig({ defaultTimeout: undefined });
-      t.equal(config.defaultTimeout, 5000);
+      let config = new RunnerConfig({ testTimeout: undefined });
+      t.equal(config.testTimeout, 5000);
     });
 
     s.test("resolves root directory to absolute path", t => {
@@ -46,8 +47,8 @@ jutest.describe("RunnerConfig", s => {
 
   s.describe("#runtimeConfig", s => {
     s.test("returns params for running tests", t => {
-      let config = new RunnerConfig({ defaultTimeout: 100 });
-      t.same(config.runtimeConfig, { defaultTimeout: 100 });
+      let params = { testTimeout: 100, fileLoadTimeout: 200 };
+      t.same(new RunnerConfig(params).runtimeConfig, params);
     });
 
     s.test("can be passed between workers", t => {
