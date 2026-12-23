@@ -36,17 +36,11 @@ jutest.describe("loadTestPlan", s => {
     t.assert(fileLoadDurations[fixturePath('second.js')] > 0);
   });
 
-  s.test("reports every file before loading it", async t => {
-    let names = ['broken-suite.js', 'after-broken-suite.js'];
-    let { startedFiles } = await loadFixtures(names);
-
-    t.same(startedFiles, names.map(fixturePath));
-  });
-
   s.test("reports files that failed to load and skips them", async t => {
-    let { testTree, fileLoadDurations, loadErrors } = await loadFixtures(['broken-suite.js', 'after-broken-suite.js']);
+    let { testTree, fileLoadDurations, startedFiles, loadErrors } = await loadFixtures(['broken-suite.js', 'after-broken-suite.js']);
     let [{ file, error }] = loadErrors;
 
+    t.same(startedFiles, [fixturePath('broken-suite.js'), fixturePath('after-broken-suite.js')]);
     t.equal(loadErrors.length, 1);
     t.equal(file, fixturePath('broken-suite.js'));
     t.equal(error.message, "suite is broken");
