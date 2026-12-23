@@ -7,8 +7,8 @@ function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixture(name, config) {
-  let runtime = new WorkerRuntime(config);
+async function runFixture(name, config, watchdogConfig) {
+  let runtime = new WorkerRuntime(config, watchdogConfig);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
@@ -97,14 +97,14 @@ jutest.describe("WorkerRuntime", s => {
 
       t.equal(findTestResult(events, "test before crash").status, 'passed');
       t.equal(events.at(-1).type, RuntimeEvents.Types.error);
-      t.equal(error.title, "Runtime crashed");
+      t.equal(error.title, 'Runtime crashed while running "crashing test"');
       t.match(error.error.message, /uncaught error/);
     });
 
     s.test("emits error when worker exits before finishing the run", async t => {
       let events = await runFixture('exiting.js');
 
-      t.same(findErrors(events), [{ title: "Runtime exited with code 0 before finishing the run", error: null }]);
+      t.same(findErrors(events), [{ title: 'Runtime exited with code 0 while running "exiting test"', error: null }]);
     });
 
     s.test("finishes when tests leave active timers behind", async t => {
@@ -112,6 +112,38 @@ jutest.describe("WorkerRuntime", s => {
 
       t.equal(findTestResult(events, "leaking test").status, 'passed');
       t.same(findErrors(events), []);
+    });
+
+    s.test("terminates worker when test blocks its thread", async t => {
+      let events = await runFixture('blocking.js', { defaultTimeout: 10 }, { gracePeriod: 200 });
+
+      t.equal(findTestResult(events, "test before blocking").status, 'passed');
+      t.same(findErrors(events), [{ title: 'Runtime stopped responding while running "blocking test"', error: null }]);
+    });
+
+    s.test("ends every started node when run is interrupted", async t => {
+      let events = await runFixture('interrupted-suite.js');
+      let { status, errors: [error] } = findTestResult(events, "exiting test");
+
+      t.same(events.map(describeEvent), [
+        "testTreeReady",
+        `nodeStart ${fixturePath('interrupted-suite.js')}`,
+        "nodeStart suite",
+        "nodeStart exiting test",
+        "nodeEnd exiting test",
+        "nodeEnd suite",
+        `nodeEnd ${fixturePath('interrupted-suite.js')}`,
+        "error",
+      ]);
+      t.equal(status, 'failed');
+      t.equal(error.message, "Runtime exited with code 0 while running this test");
+      t.same(findErrors(events), [{ title: 'Runtime exited with code 0 while running "suite exiting test", 1 test did not run', error: null }]);
+    });
+
+    s.test("terminates worker when test file blocks its thread", async t => {
+      let events = await runFixture('blocking-file.js', {}, { loadingLimit: 200 });
+
+      t.same(findErrors(events), [{ title: "Runtime stopped responding while loading test files", error: null }]);
     });
 
     s.test("prints all console output before finishing", async t => {
