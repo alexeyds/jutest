@@ -26,7 +26,7 @@ async function runFixture(name) {
   return { runResult: await runner.run(), hookCalls };
 }
 
-jutest.describe("Runner", s => {
+jutest.describe("Runner", { startsWorker: true }, s => {
   s.describe("#run", s => {
     s.test("reports run progress and returns its result", async t => {
       let { runResult, hookCalls } = await runFixture('passing.js');

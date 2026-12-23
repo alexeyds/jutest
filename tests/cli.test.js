@@ -30,7 +30,7 @@ async function captureRunCommand(config) {
   return runCommand;
 }
 
-jutest.describe("runCli", s => {
+jutest.describe("runCli", { startsWorker: true }, s => {
   s.test("sets failure exit code if run was not successful", async t => {
     t.equal(await captureExitCode({ locationsToRun: ['broken.js'] }), 1);
   });

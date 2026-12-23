@@ -49,7 +49,7 @@ function findTestResult(events, name) {
   return payload.nodeResult;
 }
 
-jutest.describe("WorkerRuntime", s => {
+jutest.describe("WorkerRuntime", { startsWorker: true }, s => {
   s.describe("#run", s => {
     s.test("emits runtime events in execution order", async t => {
       let events = await runFixture('passing.js');
