@@ -63,5 +63,23 @@ jutest.describe("Runner", s => {
       t.same(runResult.errors, [runtimeError]);
       t.equal(runResult.success, false);
     });
+
+    s.test("reports interrupted runs", async t => {
+      let { runResult, hookCalls } = await runFixture('exiting.js');
+
+      t.same(hookCalls.map(({ hookName }) => hookName), [
+        'onRunStart',
+        'onTestPlanUpdate',
+        'onTestNodeStart',
+        'onTestNodeStart',
+        'onTestNodeEnd',
+        'onTestNodeEnd',
+        'onError',
+        'onRunEnd',
+      ]);
+      t.equal(runResult.success, false);
+      t.same(runResult.testCounts, { total: 1, passed: 0, failed: 1, skipped: 0 });
+      t.same(runResult.errors.map(({ title }) => title), ['Runtime exited with code 0 while running "exiting test", 1 test did not run']);
+    });
   });
 });
