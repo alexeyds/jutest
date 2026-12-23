@@ -45,6 +45,7 @@ jutest.describe("RunResultBuilder", s => {
       t.same(builder.errors, []);
       t.equal(builder.success, true);
       t.same(builder.fileLoadDurations, {});
+      t.same(builder.loadedSourceOverrides, []);
     });
   });
 
@@ -88,6 +89,15 @@ jutest.describe("RunResultBuilder", s => {
       t.same(builder.errors, [errorEvent.payload]);
     });
 
+    s.test("stores files with loaded source overrides", t => {
+      let builder = processEvents([
+        RuntimeEvents.sourceOverrideLoaded("/project/user.js"),
+        RuntimeEvents.sourceOverrideLoaded("/project/post.js"),
+      ]);
+
+      t.same(builder.loadedSourceOverrides, ["/project/user.js", "/project/post.js"]);
+    });
+
     s.test("ignores node start events", t => {
       let builder = processEvents([RuntimeEvents.nodeStart(fileNode)]);
 
@@ -103,6 +113,7 @@ jutest.describe("RunResultBuilder", s => {
       let errorEvent = RuntimeEvents.error("File failed to load", new Error("oops"));
       let builder = processEvents([
         errorEvent,
+        RuntimeEvents.sourceOverrideLoaded("/project/user.js"),
         RuntimeEvents.testTreeReady(testTree, { [fileNode.id]: 15 }),
         RuntimeEvents.nodeEnd(passedTest),
         RuntimeEvents.nodeEnd(fileResult),
@@ -117,6 +128,7 @@ jutest.describe("RunResultBuilder", s => {
         testResults: { [passedTest.node.id]: passedTest },
         errors: [errorEvent.payload],
         fileLoadDurations: { [fileNode.id]: 15 },
+        loadedSourceOverrides: ["/project/user.js"],
       });
     });
   });

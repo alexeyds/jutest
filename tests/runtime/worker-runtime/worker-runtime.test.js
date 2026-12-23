@@ -7,12 +7,12 @@ function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixture(name, config) {
+async function runFixture(name, config, { sourceOverrides }={}) {
   let runtime = new WorkerRuntime(config);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
-  await runtime.run({ testFiles: [fixturePath(name)] });
+  await runtime.run({ testFiles: [fixturePath(name)], sourceOverrides });
 
   return events;
 }
@@ -42,6 +42,10 @@ function describeEvent({ type, payload }) {
 
 function findErrors(events) {
   return events.filter(({ type }) => type === RuntimeEvents.Types.error).map(({ payload }) => payload);
+}
+
+function findLoadedOverrides(events) {
+  return events.filter(({ type }) => type === RuntimeEvents.Types.sourceOverrideLoaded).map(({ payload }) => payload.file);
 }
 
 function findTestResult(events, name) {
@@ -92,6 +96,48 @@ jutest.describe("WorkerRuntime", { startsWorker: true }, s => {
       let secondEvents = await runFixture('passing.js');
 
       t.same(secondEvents.map(describeEvent), firstEvents.map(describeEvent));
+    });
+
+    s.test("replaces sources of overridden modules", async t => {
+      let sourceOverrides = {
+        [fixturePath('double.js')]: "export function double() { return 'overridden double'; }",
+        [fixturePath('triple.cjs')]: "exports.triple = () => 'overridden triple';",
+      };
+      let events = await runFixture('importing.js', {}, { sourceOverrides });
+      let { errors: [doubleError] } = findTestResult(events, "double");
+      let { errors: [tripleError] } = findTestResult(events, "triple");
+
+      t.includes(doubleError.assertionFailure.actual, "overridden double");
+      t.includes(tripleError.assertionFailure.actual, "overridden triple");
+    });
+
+    s.test("only overrides sources for a single run", async t => {
+      let sourceOverrides = { [fixturePath('double.js')]: "export function double() { return 0; }" };
+      let overriddenEvents = await runFixture('importing.js', {}, { sourceOverrides });
+      let originalEvents = await runFixture('importing.js');
+
+      t.equal(findTestResult(overriddenEvents, "double").status, 'failed');
+      t.equal(findTestResult(originalEvents, "double").status, 'passed');
+    });
+
+    s.test("emits event for every overridden file that was loaded", async t => {
+      let sourceOverrides = {
+        [fixturePath('double.js')]: "export function double() { return 0; }",
+        [fixturePath('never-imported.js')]: "",
+      };
+      let events = await runFixture('importing.js', {}, { sourceOverrides });
+
+      t.same(findLoadedOverrides(events), [fixturePath('double.js')]);
+    });
+
+    s.test("overrides modules used by the runtime itself", async t => {
+      let runtimeFile = path.resolve(import.meta.dirname, '../../../lib/runtime/runtime.js');
+      let sourceOverrides = { [runtimeFile]: "export class Runtime { constructor() { throw new Error('overridden runtime'); } }" };
+      let events = await runFixture('passing.js', {}, { sourceOverrides });
+      let [{ error }] = findErrors(events);
+
+      t.same(findLoadedOverrides(events), [runtimeFile]);
+      t.match(error.message, /overridden runtime/);
     });
 
     s.test("emits error after completed results when worker crashes", async t => {

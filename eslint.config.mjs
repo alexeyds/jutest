@@ -26,5 +26,9 @@ export default [
       "linebreak-style": ["error", "unix"],
       semi: ["error", "always"],
     },
-  }
+  },
+  {
+    files: ["**/*.cjs"],
+    languageOptions: { sourceType: "commonjs" },
+  },
 ];
