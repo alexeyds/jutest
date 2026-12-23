@@ -6,6 +6,15 @@ import { AssertionFailure, AssertionFailedError, AssertionFailureSerializer } fr
 let fileNode = TestNode.fromFile("/project/user.test.js");
 
 jutest.describe("RuntimeEvents", s => {
+  s.describe("::fileLoadStart", s => {
+    s.test("builds event with file", t => {
+      t.same(RuntimeEvents.fileLoadStart("/project/user.test.js"), {
+        type: RuntimeEvents.Types.fileLoadStart,
+        payload: { file: "/project/user.test.js" },
+      });
+    });
+  });
+
   s.describe("::testTreeReady", s => {
     s.test("builds event with test tree and file load durations", t => {
       let testTree = TestTree.addNode(TestTree.empty(), fileNode);

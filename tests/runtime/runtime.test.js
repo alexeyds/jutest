@@ -18,7 +18,9 @@ async function runFixtures(names, config) {
 }
 
 function describeEvent({ type, payload }) {
-  if (type === RuntimeEvents.Types.nodeStart) {
+  if (type === RuntimeEvents.Types.fileLoadStart) {
+    return `${type} ${payload.file}`;
+  } else if (type === RuntimeEvents.Types.nodeStart) {
     return `${type} ${payload.node.name}`;
   } else if (type === RuntimeEvents.Types.nodeEnd) {
     return `${type} ${payload.nodeResult.node.name}`;
@@ -30,7 +32,7 @@ function describeEvent({ type, payload }) {
 jutest.describe("Runtime", s => {
   s.describe("#run", s => {
     s.test("emits loaded test tree", async t => {
-      let [event] = await runFixtures(['tree-ready.js']);
+      let [, event] = await runFixtures(['tree-ready.js']);
       let [fileNode] = TestTree.findRoots(event.payload.testTree);
       let [testNode] = TestTree.findChildren(event.payload.testTree, fileNode);
 
@@ -50,6 +52,7 @@ jutest.describe("Runtime", s => {
       let events = await runFixtures(['nested.js']);
 
       t.same(events.map(describeEvent), [
+        `fileLoadStart ${fixturePath('nested.js')}`,
         "testTreeReady",
         `nodeStart ${fixturePath('nested.js')}`,
         "nodeStart suite",
@@ -84,12 +87,13 @@ jutest.describe("Runtime", s => {
 
     s.test("emits error for files that failed to load and runs the rest", async t => {
       let events = await runFixtures(['broken.js', 'after-broken.js']);
-      let [errorEvent] = events;
+      let [, errorEvent] = events;
 
       t.equal(errorEvent.type, RuntimeEvents.Types.error);
       t.equal(errorEvent.payload.title, `File ${fixturePath('broken.js')} failed to load`);
       t.equal(errorEvent.payload.error.message, "file is broken");
-      t.same(events.slice(1).map(describeEvent), [
+      t.same(events.slice(2).map(describeEvent), [
+        `fileLoadStart ${fixturePath('after-broken.js')}`,
         "testTreeReady",
         `nodeStart ${fixturePath('after-broken.js')}`,
         "nodeStart test after broken file",

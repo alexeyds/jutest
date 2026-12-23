@@ -20,7 +20,7 @@ jutest.describe("WorkerWatchdog", s => {
     let onHang = sinon.spy();
 
     let startWatchdog = config => {
-      let watchdog = new WorkerWatchdog({ heartbeat, runProgress, defaultTimeout: 1000, gracePeriod: 500, loadingLimit: 5000, ...config });
+      let watchdog = new WorkerWatchdog({ heartbeat, runProgress, defaultTimeout: 1000, gracePeriod: 500, loadingTimeout: 5000, ...config });
       watchdog.start({ onHang });
       onCleanup(() => watchdog.stop());
 
@@ -51,7 +51,7 @@ jutest.describe("WorkerWatchdog", s => {
       t.equal(onHang.callCount, 0);
 
       clock.tick(5000);
-      t.equal(onHang.callCount, 1);
+      t.same(onHang.args, [[{ timeout: 1000 }]]);
     });
 
     s.test("does not report hang while heartbeat continues", (t, { clock, heartbeat, onHang, startRunningTests }) => {
@@ -72,15 +72,15 @@ jutest.describe("WorkerWatchdog", s => {
       t.equal(onHang.callCount, 0);
     });
 
-    s.test("uses loading limit until test tree is ready", (t, { clock, heartbeat, onHang, startWatchdog }) => {
+    s.test("uses loading timeout until test tree is ready", (t, { clock, heartbeat, onHang, startWatchdog }) => {
       startWatchdog();
       heartbeat.beat();
 
-      clock.tick(5000);
+      clock.tick(5500);
       t.equal(onHang.callCount, 0);
 
       clock.tick(1000);
-      t.equal(onHang.callCount, 1);
+      t.same(onHang.args, [[{ timeout: 5000 }]]);
     });
 
     s.test("uses timeout of the running node", (t, { clock, runProgress, onHang, startRunningTests }) => {
@@ -95,7 +95,7 @@ jutest.describe("WorkerWatchdog", s => {
         t.equal(onHang.callCount, 0);
 
         clock.tick(1000);
-        t.equal(onHang.callCount, 1);
+        t.same(onHang.args, [[{ timeout: 3000 }]]);
 
         watchdog.stop();
         runProgress.processRuntimeEvent(RuntimeEvents.nodeEnd({ node, status: 'passed' }));
@@ -110,7 +110,7 @@ jutest.describe("WorkerWatchdog", s => {
       runProgress.processRuntimeEvent(RuntimeEvents.nodeEnd({ node, status: 'passed' }));
       clock.tick(2000);
 
-      t.equal(onHang.callCount, 1);
+      t.same(onHang.args, [[{ timeout: 1000 }]]);
     });
 
     s.test("never reports running tests without a timeout", (t, { clock, onHang, startRunningTests }) => {

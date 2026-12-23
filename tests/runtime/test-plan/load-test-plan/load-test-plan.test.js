@@ -9,13 +9,15 @@ function fixturePath(name) {
 }
 
 async function loadFixtures(names) {
+  let startedFiles = [];
   let loadErrors = [];
   let { testPlan, fileLoadDurations } = await loadTestPlan({
     runManifest: { testFiles: names.map(fixturePath) },
+    onLoadStart: file => { startedFiles.push(file); },
     onLoadError: (file, error) => { loadErrors.push({ file, error }); },
   });
 
-  return { testTree: testPlan.testTree, fileLoadDurations, loadErrors };
+  return { testTree: testPlan.testTree, fileLoadDurations, startedFiles, loadErrors };
 }
 
 jutest.describe("loadTestPlan", s => {
@@ -32,6 +34,13 @@ jutest.describe("loadTestPlan", s => {
     t.same(loadErrors, []);
     t.assert(fileLoadDurations[fixturePath('first.js')] > 0);
     t.assert(fileLoadDurations[fixturePath('second.js')] > 0);
+  });
+
+  s.test("reports every file before loading it", async t => {
+    let names = ['broken-suite.js', 'after-broken-suite.js'];
+    let { startedFiles } = await loadFixtures(names);
+
+    t.same(startedFiles, names.map(fixturePath));
   });
 
   s.test("reports files that failed to load and skips them", async t => {

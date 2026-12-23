@@ -56,39 +56,52 @@ jutest.describe("RunProgress", s => {
       t.equal(events.at(-1).type, RuntimeEvents.Types.error);
     });
 
-    s.test("points error of the current node to its location", t => {
-      let [{ payload }] = startNodes([fileNode, suiteNode, testNode]).buildInterruptionEvents({ reason: "Runtime crashed" });
-      let [error] = payload.nodeResult.errors;
-
-      t.equal(error.message, "Runtime crashed while running this test");
-      t.equal(error.stack, "    at /project/user.test.js:5:3");
-    });
-
-    s.test("describes any type of running node", t => {
+    s.test("describes running nodes and points errors to their locations", t => {
       let cases = [
-        { nodes: [fileNode], type: 'file', fullName: fileNode.fullName },
-        { nodes: [fileNode, suiteNode], type: 'suite', fullName: "User" },
+        { nodes: [fileNode], name: "/project/user.test.js", stack: "    at /project/user.test.js" },
+        { nodes: [fileNode, suiteNode], name: "User", stack: "    at /project/user.test.js:5:3" },
+        { nodes: [fileNode, suiteNode, testNode], name: "User saves", stack: "    at /project/user.test.js:5:3" },
       ];
 
-      for (let { nodes, type, fullName } of cases) {
-        let events = startNodes(nodes).buildInterruptionEvents({ reason: "Runtime stopped responding" });
+      for (let { nodes, name, stack } of cases) {
+        let events = startNodes(nodes).buildInterruptionEvents({ reason: "Runtime timed out after 100ms" });
+        let [nodeError] = events[0].payload.nodeResult.errors;
+        let { title, error } = events.at(-1).payload;
 
-        t.equal(events[0].payload.nodeResult.errors[0].message, `Runtime stopped responding while running this ${type}`);
-        t.equal(events.at(-1).payload.title, `Runtime stopped responding while running "${fullName}"`);
+        t.equal(title, `Run stopped while running "${name}"`);
+        t.equal(error.header, "Error: Runtime timed out after 100ms");
+        t.equal(error.stack, stack);
+        t.same(nodeError, error);
       }
     });
 
-    s.test("describes interruptions outside of running nodes", t => {
+    s.test("describes loading file and points error to it", t => {
+      let progress = new RunProgress();
+      progress.processRuntimeEvent(RuntimeEvents.fileLoadStart("/project/first.test.js"));
+      progress.processRuntimeEvent(RuntimeEvents.fileLoadStart("/project/second.test.js"));
+
+      let [{ payload }] = progress.buildInterruptionEvents({ reason: "Runtime timed out after 100ms" });
+
+      t.equal(payload.title, "Run stopped while loading /project/second.test.js");
+      t.equal(payload.error.stack, "    at /project/second.test.js");
+    });
+
+    s.test("describes interruptions outside of files and nodes", t => {
       let [loadingEvent] = new RunProgress().buildInterruptionEvents({ reason: "Runtime crashed" });
       let [idleEvent] = startNodes([]).buildInterruptionEvents({ reason: "Runtime crashed" });
 
-      t.equal(loadingEvent.payload.title, "Runtime crashed while loading test files");
-      t.equal(idleEvent.payload.title, "Runtime crashed before finishing the run");
+      t.equal(loadingEvent.payload.title, "Run stopped while loading test files");
+      t.equal(loadingEvent.payload.error.stack, null);
+      t.equal(idleEvent.payload.title, "Run stopped before finishing");
+      t.equal(idleEvent.payload.error.stack, null);
     });
 
-    s.test("keeps cause of the interruption", t => {
-      let [{ payload }] = new RunProgress().buildInterruptionEvents({ reason: "Runtime crashed", cause: new Error("oops") });
-      t.equal(payload.error.message, "oops");
+    s.test("reports original cause of the interruption", t => {
+      let events = startNodes([fileNode, testNode]).buildInterruptionEvents({ reason: "Runtime crashed", cause: new Error("oops") });
+      let [nodeError] = events[0].payload.nodeResult.errors;
+
+      t.equal(nodeError.message, "Runtime crashed");
+      t.equal(events.at(-1).payload.error.message, "oops");
     });
   });
 });
