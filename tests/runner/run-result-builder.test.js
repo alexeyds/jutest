@@ -18,8 +18,8 @@ function testNode(name) {
   return TestNode.fromSpec(spec, { id: `${fileNode.id}#${name}`, parentId: fileNode.id, fullScope: spec.scope });
 }
 
-function treeWithNode(node) {
-  return TestTree.addNode(TestTree.empty(), node);
+function treeWithNodes(...nodes) {
+  return nodes.reduce((tree, node) => TestTree.addNode(tree, node), TestTree.empty());
 }
 
 function processEvents(events) {
@@ -29,8 +29,8 @@ function processEvents(events) {
   return builder;
 }
 
-function processNodeResults(nodeResults) {
-  return processEvents(nodeResults.map(RuntimeEvents.nodeEnd));
+function processNodeResults(nodeResults, { testTree=TestTree.empty() }={}) {
+  return processEvents([RuntimeEvents.testTreeReady(testTree, {}), ...nodeResults.map(RuntimeEvents.nodeEnd)]);
 }
 
 jutest.describe("RunResultBuilder", s => {
@@ -41,7 +41,7 @@ jutest.describe("RunResultBuilder", s => {
       t.same(builder.testTree, TestTree.empty());
       t.same(builder.nodeResults, {});
       t.same(builder.testResults, {});
-      t.same(builder.testCounts, { total: 0, passed: 0, failed: 0, skipped: 0 });
+      t.same(builder.testCounts, { total: 0, passed: 0, failed: 0, skipped: 0, notRun: 0 });
       t.same(builder.errors, []);
       t.equal(builder.success, true);
       t.same(builder.fileLoadDurations, {});
@@ -50,7 +50,7 @@ jutest.describe("RunResultBuilder", s => {
 
   s.describe("#processRuntimeEvent", s => {
     s.test("stores test tree and file load durations", t => {
-      let testTree = treeWithNode(fileNode);
+      let testTree = treeWithNodes(fileNode);
       let builder = processEvents([RuntimeEvents.testTreeReady(testTree, { [fileNode.id]: 15 })]);
 
       t.same(builder.testTree, testTree);
@@ -59,8 +59,8 @@ jutest.describe("RunResultBuilder", s => {
 
     s.test("merges test trees and file load durations of multiple events", t => {
       let builder = processEvents([
-        RuntimeEvents.testTreeReady(treeWithNode(fileNode), { [fileNode.id]: 15 }),
-        RuntimeEvents.testTreeReady(treeWithNode(otherFileNode), { [otherFileNode.id]: 20 }),
+        RuntimeEvents.testTreeReady(treeWithNodes(fileNode), { [fileNode.id]: 15 }),
+        RuntimeEvents.testTreeReady(treeWithNodes(otherFileNode), { [otherFileNode.id]: 20 }),
       ]);
 
       t.same(TestTree.findRoots(builder.testTree), [fileNode, otherFileNode]);
@@ -98,7 +98,7 @@ jutest.describe("RunResultBuilder", s => {
 
   s.describe("#finish", s => {
     s.test("returns plain run result", t => {
-      let testTree = treeWithNode(fileNode);
+      let testTree = treeWithNodes(fileNode, passedTest.node);
       let fileResult = TestNodeResult.passed(fileNode, { duration: 3 });
       let errorEvent = RuntimeEvents.error("File failed to load", new Error("oops"));
       let builder = processEvents([
@@ -111,7 +111,7 @@ jutest.describe("RunResultBuilder", s => {
       t.same(builder.finish({ duration: 100 }), {
         success: false,
         duration: 100,
-        testCounts: { total: 1, passed: 1, failed: 0, skipped: 0 },
+        testCounts: { total: 1, passed: 1, failed: 0, skipped: 0, notRun: 0 },
         testTree,
         nodeResults: { [passedTest.node.id]: passedTest, [fileNode.id]: fileResult },
         testResults: { [passedTest.node.id]: passedTest },
@@ -139,15 +139,25 @@ jutest.describe("RunResultBuilder", s => {
 
   s.describe("#testCounts", s => {
     s.test("counts tests by status", t => {
-      let { testCounts } = processNodeResults([passedTest, otherPassedTest, failedTest, skippedTest]);
+      let nodeResults = [passedTest, otherPassedTest, failedTest, skippedTest];
+      let testTree = treeWithNodes(fileNode, ...nodeResults.map(({ node }) => node));
+      let { testCounts } = processNodeResults(nodeResults, { testTree });
 
-      t.same(testCounts, { total: 4, passed: 2, failed: 1, skipped: 1 });
+      t.same(testCounts, { total: 4, passed: 2, failed: 1, skipped: 1, notRun: 0 });
+    });
+
+    s.test("counts tests without results as not run", t => {
+      let testTree = treeWithNodes(fileNode, passedTest.node, failedTest.node, skippedTest.node);
+      let { testCounts } = processNodeResults([passedTest], { testTree });
+
+      t.same(testCounts, { total: 3, passed: 1, failed: 0, skipped: 0, notRun: 2 });
     });
 
     s.test("ignores results of files and suites", t => {
-      let { testCounts } = processNodeResults([passedTest, TestNodeResult.passed(fileNode, { duration: 1 })]);
+      let testTree = treeWithNodes(fileNode, passedTest.node);
+      let { testCounts } = processNodeResults([passedTest, TestNodeResult.passed(fileNode, { duration: 1 })], { testTree });
 
-      t.same(testCounts, { total: 1, passed: 1, failed: 0, skipped: 0 });
+      t.same(testCounts, { total: 1, passed: 1, failed: 0, skipped: 0, notRun: 0 });
     });
   });
 });

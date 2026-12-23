@@ -137,7 +137,7 @@ jutest.describe("WorkerRuntime", s => {
       ]);
       t.equal(status, 'failed');
       t.equal(error.message, "Runtime exited with code 0 while running this test");
-      t.same(findErrors(events), [{ title: 'Runtime exited with code 0 while running "suite exiting test", 1 test did not run', error: null }]);
+      t.same(findErrors(events), [{ title: 'Runtime exited with code 0 while running "suite exiting test"', error: null }]);
     });
 
     s.test("terminates worker when test file blocks its thread", async t => {

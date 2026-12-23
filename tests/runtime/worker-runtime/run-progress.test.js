@@ -8,9 +8,8 @@ let { Types } = TestNode;
 let location = { file: "/project/user.test.js", line: 5, column: 3 };
 let fileNode = TestNode.fromFile("/project/user.test.js");
 let suiteNode = { type: Types.suite, id: "suite", parentId: fileNode.id, name: "User", fullName: "User", tags: {}, location };
-let firstTest = { type: Types.test, id: "first", parentId: "suite", name: "saves", fullName: "User saves", tags: {}, location };
-let secondTest = { ...firstTest, id: "second", name: "loads", fullName: "User loads" };
-let testTree = [fileNode, suiteNode, firstTest, secondTest].reduce(TestTree.addNode, TestTree.empty());
+let testNode = { type: Types.test, id: "first", parentId: "suite", name: "saves", fullName: "User saves", tags: {}, location };
+let testTree = [fileNode, suiteNode, testNode].reduce(TestTree.addNode, TestTree.empty());
 
 function startNodes(nodes) {
   let progress = new RunProgress();
@@ -34,10 +33,10 @@ jutest.describe("RunProgress", s => {
 
   s.describe("#currentNode", s => {
     s.test("returns innermost running node", t => {
-      let progress = startNodes([fileNode, suiteNode, firstTest]);
-      t.equal(progress.currentNode, firstTest);
+      let progress = startNodes([fileNode, suiteNode, testNode]);
+      t.equal(progress.currentNode, testNode);
 
-      endNode(progress, firstTest);
+      endNode(progress, testNode);
       t.equal(progress.currentNode, suiteNode);
     });
 
@@ -48,17 +47,17 @@ jutest.describe("RunProgress", s => {
 
   s.describe("#buildInterruptionEvents", s => {
     s.test("fails running nodes from innermost to outermost before reporting the error", t => {
-      let events = startNodes([fileNode, suiteNode, firstTest]).buildInterruptionEvents({ reason: "Runtime crashed" });
+      let events = startNodes([fileNode, suiteNode, testNode]).buildInterruptionEvents({ reason: "Runtime crashed" });
       let nodeResults = events.slice(0, -1).map(({ payload }) => payload.nodeResult);
 
-      t.same(nodeResults.map(({ node }) => node), [firstTest, suiteNode, fileNode]);
+      t.same(nodeResults.map(({ node }) => node), [testNode, suiteNode, fileNode]);
       t.same(nodeResults.map(({ status }) => status), ['failed', 'failed', 'failed']);
       t.same(nodeResults.map(({ errors }) => errors.length), [1, 0, 0]);
       t.equal(events.at(-1).type, RuntimeEvents.Types.error);
     });
 
     s.test("points error of the current node to its location", t => {
-      let [{ payload }] = startNodes([fileNode, suiteNode, firstTest]).buildInterruptionEvents({ reason: "Runtime crashed" });
+      let [{ payload }] = startNodes([fileNode, suiteNode, testNode]).buildInterruptionEvents({ reason: "Runtime crashed" });
       let [error] = payload.nodeResult.errors;
 
       t.equal(error.message, "Runtime crashed while running this test");
@@ -75,7 +74,7 @@ jutest.describe("RunProgress", s => {
         let events = startNodes(nodes).buildInterruptionEvents({ reason: "Runtime stopped responding" });
 
         t.equal(events[0].payload.nodeResult.errors[0].message, `Runtime stopped responding while running this ${type}`);
-        t.equal(events.at(-1).payload.title, `Runtime stopped responding while running "${fullName}", 2 tests did not run`);
+        t.equal(events.at(-1).payload.title, `Runtime stopped responding while running "${fullName}"`);
       }
     });
 
@@ -84,15 +83,7 @@ jutest.describe("RunProgress", s => {
       let [idleEvent] = startNodes([]).buildInterruptionEvents({ reason: "Runtime crashed" });
 
       t.equal(loadingEvent.payload.title, "Runtime crashed while loading test files");
-      t.equal(idleEvent.payload.title, "Runtime crashed before finishing the run, 2 tests did not run");
-    });
-
-    s.test("does not mention tests that did not run when all of them started", t => {
-      let progress = startNodes([fileNode, suiteNode, firstTest]);
-      endNode(progress, firstTest);
-      progress.processRuntimeEvent(RuntimeEvents.nodeStart(secondTest));
-
-      t.equal(progress.buildInterruptionEvents({ reason: "Runtime crashed" }).at(-1).payload.title, 'Runtime crashed while running "User loads"');
+      t.equal(idleEvent.payload.title, "Runtime crashed before finishing the run");
     });
 
     s.test("keeps cause of the interruption", t => {

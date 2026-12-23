@@ -78,8 +78,8 @@ jutest.describe("Runner", s => {
         'onRunEnd',
       ]);
       t.equal(runResult.success, false);
-      t.same(runResult.testCounts, { total: 1, passed: 0, failed: 1, skipped: 0 });
-      t.same(runResult.errors.map(({ title }) => title), ['Runtime exited with code 0 while running "exiting test", 1 test did not run']);
+      t.same(runResult.testCounts, { total: 2, passed: 0, failed: 1, skipped: 0, notRun: 1 });
+      t.same(runResult.errors.map(({ title }) => title), ['Runtime exited with code 0 while running "exiting test"']);
     });
   });
 });

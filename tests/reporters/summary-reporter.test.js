@@ -8,7 +8,7 @@ function reportSummary(runResult) {
   new SummaryReporter({ output }).onRunEnd({
     success: true,
     duration: 0,
-    testCounts: { total: 0, passed: 0, failed: 0, skipped: 0 },
+    testCounts: { total: 0, passed: 0, failed: 0, skipped: 0, notRun: 0 },
     errors: [],
     fileLoadDurations: {},
     ...runResult,
@@ -22,7 +22,7 @@ jutest.describe("SummaryReporter", s => {
     s.test("writes timings and test counts", t => {
       let text = reportSummary({
         duration: 1500,
-        testCounts: { total: 3, passed: 3, failed: 0, skipped: 0 },
+        testCounts: { total: 3, passed: 3, failed: 0, skipped: 0, notRun: 0 },
         fileLoadDurations: { 'first.test.js': 200, 'second.test.js': 50 },
       });
 
@@ -30,13 +30,18 @@ jutest.describe("SummaryReporter", s => {
     });
 
     s.test("uses failure color for unsuccessful runs", t => {
-      let text = reportSummary({ success: false, testCounts: { total: 2, passed: 1, failed: 1, skipped: 0 } });
+      let text = reportSummary({ success: false, testCounts: { total: 2, passed: 1, failed: 1, skipped: 0, notRun: 0 } });
       t.includes(text, "<red>Total: 2, Failed: 1</red>");
     });
 
     s.test("includes skipped tests if there are any", t => {
-      let text = reportSummary({ testCounts: { total: 2, passed: 1, failed: 0, skipped: 1 } });
+      let text = reportSummary({ testCounts: { total: 2, passed: 1, failed: 0, skipped: 1, notRun: 0 } });
       t.includes(text, "<green>Total: 2, Failed: 0, Skipped: 1</green>");
+    });
+
+    s.test("shows how many tests ran if some of them did not", t => {
+      let text = reportSummary({ success: false, testCounts: { total: 5, passed: 1, failed: 1, skipped: 1, notRun: 2 } });
+      t.includes(text, "<red>Total: 3 of 5, Failed: 1, Skipped: 1</red>");
     });
 
     s.test("includes errors if there are any", t => {
