@@ -1,5 +1,5 @@
 import { jutest } from "jutest";
-import { RunResultBuilder } from "#runner/run-result-builder";
+import { RunResultBuilder } from "#test-run/run-result-builder";
 import { Spec } from "#jutest/spec/index";
 import { RuntimeEvents } from "#runtime/runtime-events";
 import { TestNodeResult } from "#runtime/test-node-result";
