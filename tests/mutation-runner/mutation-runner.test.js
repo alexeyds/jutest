@@ -32,14 +32,19 @@ jutest.describe("MutationRunner", { startsWorker: true }, s => {
         buildCase({ title: "same tax", replace: "10 + price" }),
       );
 
-      t.equal(success, true);
+      t.equal(success, false);
       t.equal(baselineRunResult.testCounts.passed, 1);
       t.same(mutationCaseResults.map(result => result.case.title), ["no tax", "same tax"]);
-      t.same(mutationCaseResults.map(({ runResult }) => runResult.testCounts.failed), [1, 0]);
+      t.same(mutationCaseResults.map(result => result.success), [true, false]);
     });
 
-    s.test("rejects when any case is invalid", async t => {
-      await t.async.rejects(runCases(buildCase(), buildCase({ search: "missing" })), /Search text was not found/);
+    s.test("is successful when tests detect mutations of all cases", async t => {
+      let { success } = await runCases(buildCase({ title: "no tax" }), buildCase({ title: "double tax", replace: "price + 20" }));
+      t.equal(success, true);
+    });
+
+    s.test("is not successful when any case is invalid", async t => {
+      t.same(await runCases(buildCase(), buildCase({ search: "missing" })), { success: false });
     });
 
     s.test("does not run mutations when tests fail without them", async t => {
