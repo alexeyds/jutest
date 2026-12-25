@@ -178,7 +178,7 @@ jutest.describe("runTest", s => {
     await runTest(node, createDefinition(() => {}, {
       tags: { type: "api" },
       setups: [(_, { tags }) => { receivedTags.push(tags); }],
-      teardowns: [(_, tags) => { receivedTags.push(tags); }],
+      teardowns: [(_, { tags }) => { receivedTags.push(tags); }],
     }));
 
     t.same(receivedTags, [{ type: "api" }, { type: "api" }]);
