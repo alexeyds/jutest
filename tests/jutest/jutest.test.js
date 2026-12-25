@@ -67,4 +67,83 @@ jutest.describe("Jutest", s => {
       t.assert(collector !== otherCollector);
     });
   });
+
+  s.describe("#configureNewInstance", s => {
+    s.test("applies configured scope before the spec's own scope", async t => {
+      let instance = Jutest.create();
+      let setup = () => {};
+      let teardown = () => {};
+
+      let configuredInstance = instance.configureNewInstance(s => {
+        s.addName("[API]");
+        s.addTags({ api: true, timeout: 100 });
+        s.setup(setup);
+        s.teardown(teardown);
+      });
+
+      let { specs } = await Jutest.declarationCollector(instance).collect(() => {
+        configuredInstance.test("my test", { timeout: 200 }, () => {});
+        configuredInstance("my suite", () => {});
+      });
+
+      t.same(specs.map(spec => spec.name), ["[API] my test", "[API] my suite"]);
+      t.same(specs[0].scope.tags, { api: true, timeout: 200 });
+      t.same(specs[1].scope.tags, { api: true, timeout: 100 });
+
+      for (let { scope } of specs) {
+        t.equal(scope.setups.length, 1);
+        t.equal(scope.setups[0], setup);
+        t.equal(scope.teardowns.length, 1);
+        t.equal(scope.teardowns[0], teardown);
+      }
+    });
+
+    s.test("shares declaration collector with the original instance", t => {
+      let instance = Jutest.create();
+      let configuredInstance = instance.configureNewInstance(() => {});
+
+      t.assert(configuredInstance !== instance);
+      t.equal(Jutest.declarationCollector(configuredInstance), Jutest.declarationCollector(instance));
+    });
+
+    s.test("doesn't modify the original instance", async t => {
+      let instance = Jutest.create();
+      instance.configureNewInstance(s => s.addName("[API]"));
+
+      let { specs } = await Jutest.declarationCollector(instance).collect(() => {
+        instance.test("my test", () => {});
+      });
+
+      t.equal(specs[0].name, "my test");
+    });
+
+    s.test("inherits configuration when chained", async t => {
+      let instance = Jutest.create();
+      let apiInstance = instance.configureNewInstance(s => {
+        s.addName("[API]");
+        s.addTags({ api: true });
+      });
+      let extraApiInstance = apiInstance.configureNewInstance(s => {
+        s.addName("[EXTRA]");
+        s.addTags({ extra: true });
+      });
+
+      let { specs } = await Jutest.declarationCollector(instance).collect(() => {
+        extraApiInstance.test("my test", () => {});
+        apiInstance.test("my test", () => {});
+      });
+
+      t.same(specs.map(spec => spec.name), ["[API] [EXTRA] my test", "[API] my test"]);
+      t.same(specs[0].scope.tags, { api: true, extra: true });
+      t.same(specs[1].scope.tags, { api: true });
+    });
+
+    s.test("prevents configuration outside of the configuration function", t => {
+      let configuration;
+      Jutest.create().configureNewInstance(s => { configuration = s; });
+
+      t.throws(() => configuration.addName("[API]"), /can only be configured inside/);
+      t.throws(() => configuration.setup(() => {}), /can only be configured inside/);
+    });
+  });
 });
