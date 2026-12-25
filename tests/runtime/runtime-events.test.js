@@ -6,15 +6,6 @@ import { AssertionFailure, AssertionFailedError, AssertionFailureSerializer } fr
 let fileNode = TestNode.fromFile("/project/user.test.js");
 
 jutest.describe("RuntimeEvents", s => {
-  s.describe("::sourceOverrideLoaded", s => {
-    s.test("builds event with file", t => {
-      t.same(RuntimeEvents.sourceOverrideLoaded("/project/user.js"), {
-        type: RuntimeEvents.Types.sourceOverrideLoaded,
-        payload: { file: "/project/user.js" },
-      });
-    });
-  });
-
   s.describe("::fileLoadStart", s => {
     s.test("builds event with file", t => {
       t.same(RuntimeEvents.fileLoadStart("/project/user.test.js"), {

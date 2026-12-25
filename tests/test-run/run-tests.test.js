@@ -35,4 +35,13 @@ jutest.describe("runTests", { startsWorker: true }, s => {
 
     t.match(error.message, /timed out after 10ms/);
   });
+
+  s.test("runs tests with source overrides", async t => {
+    let runManifest = buildManifest('passing-and-failing.js');
+    let [testFile] = runManifest.testFiles;
+    let { testCounts, loadedSourceOverrides } = await runTests(runManifest, { sourceOverrides: { [testFile]: "" } });
+
+    t.equal(testCounts.total, 0);
+    t.same(loadedSourceOverrides, [testFile]);
+  });
 });
