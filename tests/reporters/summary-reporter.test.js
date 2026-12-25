@@ -2,12 +2,19 @@ import { jutest } from "jutest";
 import { SummaryReporter } from "#reporters/summary-reporter";
 import { OutputMock } from "#tests/support/output-mock.js";
 
-function reportSummary(runResult, { seed=null }={}) {
+function reportSummary(runResult, runManifest) {
   let output = new OutputMock();
 
   let reporter = new SummaryReporter({ output });
 
-  reporter.onRunStart({ seed });
+  reporter.onRunStart({
+    testFiles: ['first.test.js'],
+    testLines: {},
+    includeTags: {},
+    excludeTags: {},
+    seed: null,
+    ...runManifest,
+  });
   reporter.onRunEnd({
     success: true,
     duration: 0,
@@ -54,6 +61,29 @@ jutest.describe("SummaryReporter", s => {
     s.test("includes seed of randomized runs", t => {
       t.includes(reportSummary({}, { seed: 0 }), "Randomized with seed 0\n");
       t.excludes(reportSummary({}, { seed: null }), "seed");
+    });
+
+    s.test("includes active tag filters", t => {
+      let text = reportSummary({}, { includeTags: { api: true, type: ['db', 'file'] }, excludeTags: { slow: true, priority: 1 } });
+
+      t.includes(text, "Only running tags: api, type=db, type=file\n");
+      t.includes(text, "Excluding tags: slow, priority=1\n");
+    });
+
+    s.test("only includes tag filters that are set", t => {
+      let text = reportSummary({}, { excludeTags: { slow: true } });
+
+      t.excludes(text, "Only running tags");
+      t.includes(text, "Excluding tags: slow\n");
+      t.excludes(reportSummary({}), "tags");
+    });
+
+    s.test("does not include tag filters when line numbers are used for every file", t => {
+      let manifest = { testFiles: ['first.test.js', 'second.test.js'], excludeTags: { slow: true } };
+      let testLines = { 'first.test.js': [12] };
+
+      t.includes(reportSummary({}, { ...manifest, testLines }), "Excluding tags: slow");
+      t.excludes(reportSummary({}, { ...manifest, testLines: { ...testLines, 'second.test.js': [4] } }), "Excluding tags");
     });
 
     s.test("includes errors if there are any", t => {

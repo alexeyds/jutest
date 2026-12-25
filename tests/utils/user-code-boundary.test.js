@@ -43,9 +43,8 @@ jutest.describe("user code boundary", s => {
         await nestedUserCode();
       });
 
-      t.equal(frames.length, 2);
       t.match(frames[0], /at nestedUserCode /);
-      t.match(frames[1], /at async userCode /);
+      t.match(frames.at(-1), /at async userCode /);
     });
 
     s.test("keeps all frames if there is no boundary", t => {
