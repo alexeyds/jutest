@@ -85,31 +85,6 @@ jutest.describe("MutationReporter", s => {
       t.includes(text, "Total: 1, Not verified: 1");
     });
 
-    s.test("only writes failed tests of files without test names", async t => {
-      let text = await reportCases([caseResult({
-        listedTests: [{
-          file,
-          name: null,
-          results: [testResult({ name: "first", status: 'passed' }), testResult({ name: "second", status: 'failed' })],
-        }],
-      })]);
-
-      t.includes(text, "second: failed as expected");
-      t.excludes(text, "first");
-    });
-
-    s.test("writes files without test names where nothing failed", async t => {
-      let text = await reportCases([caseResult({
-        listedTests: [
-          { file, name: null, results: [testResult({ name: "first", status: 'passed' })] },
-          { file: '/project/empty.test.js', name: null, results: [] },
-        ],
-      })]);
-
-      t.includes(text, "./price.test.js: no tests failed");
-      t.includes(text, "./empty.test.js: no tests ran");
-    });
-
     s.test("writes run errors and files that were never loaded", async t => {
       let text = await reportCases([caseResult({
         errors: [{ title: "File /project/price.test.js failed to load", error: buildError("syntax error") }],

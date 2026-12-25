@@ -70,14 +70,6 @@ jutest.describe("MutationCaseResult", s => {
       t.equal(buildCaseResult({ tests, results: [failed("first"), failed("first")] }).success, true);
     });
 
-    s.test("requires any test to fail in files without test names", t => {
-      let tests = [{ file, names: [] }];
-
-      t.equal(buildCaseResult({ tests, results: [failed("first"), passed("second")] }).success, true);
-      t.equal(buildCaseResult({ tests, results: [passed("first"), passed("second")] }).success, false);
-      t.equal(buildCaseResult({ tests, results: [] }).success, false);
-    });
-
     s.test("is false if run had errors", t => {
       let tests = [{ file, names: ["first"] }];
       let errors = [{ title: "Run stopped", error: null }];
@@ -116,13 +108,6 @@ jutest.describe("MutationCaseResult", s => {
         { file, name: "missing", results: [] },
         { file: otherFile, name: "first", results: [] },
       ]);
-    });
-
-    s.test("returns all results of files without test names", t => {
-      let results = [failed("first"), passed("second")];
-      let { listedTests } = buildCaseResult({ tests: [{ file, names: [] }], results });
-
-      t.same(listedTests, [{ file, name: null, results }]);
     });
   });
 

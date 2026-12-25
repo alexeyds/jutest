@@ -9,14 +9,14 @@ function buildCaseText({ title="no tax", search="price + 10" }={}) {
   return `
 # ${title}
 
-price.js
+Mutate: price.js
 <<<<<<< SEARCH
   return ${search};
 =======
   return price;
 >>>>>>> REPLACE
 
-price-tests.js
+Test: price-tests.js
 - adds tax
 `;
 }
@@ -52,7 +52,7 @@ jutest.describe("MutationCase", s => {
       let expectedMessage = [
         'Some mutation cases are invalid:',
         '- Line 1: missing "# title" before the case',
-        '- "unfinished": case has no mutations',
+        '- "unfinished": case has no "Mutate:" blocks',
         `- "not applicable": Search text was not found in ${priceFile}`,
       ].join('\n');
 
@@ -74,7 +74,7 @@ jutest.describe("MutationCase", s => {
 
   s.describe("::listTestFiles", s => {
     s.test("returns unique test files", t => {
-      let tests = [{ file: '/a.js', names: ["one"] }, { file: '/b.js', names: [] }, { file: '/a.js', names: ["two"] }];
+      let tests = [{ file: '/a.js', names: ["one"] }, { file: '/b.js', names: ["one"] }, { file: '/a.js', names: ["two"] }];
       t.same(MutationCase.listTestFiles({ tests }), ['/a.js', '/b.js']);
     });
   });

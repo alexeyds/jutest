@@ -5,18 +5,19 @@ import { OutputMock } from "#tests/support/output-mock.js";
 
 let rootDir = path.join(import.meta.dirname, 'fixtures');
 
-function buildCase({ title="case", search="price + 10", replace="price", testFile='price-tests.js' }={}) {
+function buildCase({ title="case", search="price + 10", replace="price", testFile='price-tests.js', testName="adds tax" }={}) {
   return `
 # ${title}
 
-price.js
+Mutate: price.js
 <<<<<<< SEARCH
   return ${search};
 =======
   return ${replace};
 >>>>>>> REPLACE
 
-${testFile}
+Test: ${testFile}
+- ${testName}
 `;
 }
 
@@ -69,7 +70,7 @@ jutest.describe("MutationRunner", { startsWorker: true }, s => {
 
     s.test("does not run mutations when tests fail without them", async t => {
       let { success, baselineRunResult, mutationCaseResults } = await runCases(
-        buildCase({ testFile: 'failing-tests.js' }),
+        buildCase({ testFile: 'failing-tests.js', testName: "always fails" }),
         buildCase(),
       );
 
