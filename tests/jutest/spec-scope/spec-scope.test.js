@@ -11,17 +11,30 @@ jutest.describe("SpecScope", s => {
       t.same(scope.tags, {});
       t.same(scope.setups, []);
       t.same(scope.teardowns, []);
+      t.same(scope.beforeTestAssertions, []);
+      t.same(scope.afterTestAssertions, []);
     });
 
     s.test("assigns given fields", t => {
       let setup = () => {};
       let teardown = () => {};
-      let scope = new SpecScope({ names: ["my scope"], tags: { timeout: 100 }, setups: [setup], teardowns: [teardown] });
+      let beforeTestAssertion = () => {};
+      let afterTestAssertion = () => {};
+      let scope = new SpecScope({
+        names: ["my scope"],
+        tags: { timeout: 100 },
+        setups: [setup],
+        teardowns: [teardown],
+        beforeTestAssertions: [beforeTestAssertion],
+        afterTestAssertions: [afterTestAssertion],
+      });
 
       t.same(scope.names, ["my scope"]);
       t.same(scope.tags, { timeout: 100 });
       t.same(scope.setups, [setup]);
       t.same(scope.teardowns, [teardown]);
+      t.same(scope.beforeTestAssertions, [beforeTestAssertion]);
+      t.same(scope.afterTestAssertions, [afterTestAssertion]);
     });
   });
 
@@ -138,6 +151,17 @@ jutest.describe("SpecScope", s => {
       t.same(extended.names, ["first", "second"]);
       t.same(extended.setups, [firstSetup, secondSetup]);
       t.same(extended.teardowns, [firstTeardown, secondTeardown]);
+    });
+
+    s.test("appends before and after test assertions of other scope", t => {
+      let [firstBefore, secondBefore, firstAfter, secondAfter] = [() => {}, () => {}, () => {}, () => {}];
+      let first = new SpecScope({ beforeTestAssertions: [firstBefore], afterTestAssertions: [firstAfter] });
+      let second = new SpecScope({ beforeTestAssertions: [secondBefore], afterTestAssertions: [secondAfter] });
+
+      let extended = first.extend(second);
+
+      t.same(extended.beforeTestAssertions, [firstBefore, secondBefore]);
+      t.same(extended.afterTestAssertions, [firstAfter, secondAfter]);
     });
 
     s.test("overrides tags with tags of other scope", t => {

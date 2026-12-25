@@ -67,6 +67,28 @@ jutest.describe("scopeDeclarationApi", s => {
     });
   });
 
+  s.describe("#assertBeforeTest", s => {
+    s.test("declares scope with given before test assertion", t => {
+      let { api, declaredScopes } = createApi();
+      let assertion = () => {};
+
+      api.assertBeforeTest(assertion);
+
+      t.same(declaredScopes[0].beforeTestAssertions, [assertion]);
+    });
+  });
+
+  s.describe("#assertAfterTest", s => {
+    s.test("declares scope with given after test assertion", t => {
+      let { api, declaredScopes } = createApi();
+      let assertion = () => {};
+
+      api.assertAfterTest(assertion);
+
+      t.same(declaredScopes[0].afterTestAssertions, [assertion]);
+    });
+  });
+
   s.describe("onScope", s => {
     s.test("receives scopes in declaration order", t => {
       let { api, declaredScopes } = createApi();
@@ -86,9 +108,12 @@ jutest.describe("scopeDeclarationApi", s => {
       api.addTags({ timeout: 100 });
       api.setup(() => {});
       api.teardown(() => {});
+      api.assertBeforeTest(() => {});
+      api.assertAfterTest(() => {});
 
       let testFile = fileURLToPath(import.meta.url);
-      t.same(callSites.map(callSite => callSite.location.file), [testFile, testFile, testFile, testFile]);
+      t.equal(callSites.length, 6);
+      t.assert(callSites.every(callSite => callSite.location.file === testFile));
     });
 
     s.test("works when destructured", t => {

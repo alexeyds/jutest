@@ -19,8 +19,8 @@ function wait(milliseconds) {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
 
-function createDefinition(body, { setups, teardowns, tags }={}) {
-  return { body, scope: new SpecScope({ setups, teardowns, tags }), callSite: spec.callSite };
+function createDefinition(body, scopeParams) {
+  return { body, scope: new SpecScope(scopeParams), callSite: spec.callSite };
 }
 
 jutest.describe("runTest", s => {
@@ -68,6 +68,79 @@ jutest.describe("runTest", s => {
     }));
 
     t.same(calls, ["setup 1", "setup 2", "body", "teardown 2", "teardown 1"]);
+  });
+
+  s.test("runs before and after test assertions in order around the body", async t => {
+    let calls = [];
+
+    await runTest(node, createDefinition(() => { calls.push("body"); }, {
+      setups: [() => { calls.push("setup"); }],
+      beforeTestAssertions: [async () => { calls.push("before 1"); }, () => { calls.push("before 2"); }],
+      afterTestAssertions: [async () => { calls.push("after 1"); }, () => { calls.push("after 2"); }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.same(calls, ["setup", "before 1", "before 2", "body", "after 1", "after 2", "teardown"]);
+  });
+
+  s.test("passes the same assertions and assigns to body and before and after test assertions", async t => {
+    let received = [];
+    let receiveArguments = (assertions, assigns) => { received.push({ assertions, assigns }); };
+
+    await runTest(node, createDefinition(receiveArguments, {
+      setups: [() => ({ a: 1 })],
+      beforeTestAssertions: [receiveArguments],
+      afterTestAssertions: [receiveArguments],
+    }));
+
+    t.equal(received.length, 3);
+    t.assert(received[0].assertions instanceof Assertions);
+
+    for (let { assertions, assigns } of received) {
+      t.equal(assertions, received[0].assertions);
+      t.same(assigns, { a: 1 });
+    }
+  });
+
+  s.test("skips body and after test assertions but runs teardowns when before test assertion fails", async t => {
+    let error = new Error("before test assertion failed");
+    let calls = [];
+
+    let result = await runTest(node, createDefinition(() => { calls.push("body"); }, {
+      beforeTestAssertions: [() => { throw error; }, () => { calls.push("before 2"); }],
+      afterTestAssertions: [() => { calls.push("after"); }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
+    t.same(calls, ["teardown"]);
+  });
+
+  s.test("skips after test assertions when body fails", async t => {
+    let error = new Error("test body failed");
+    let calls = [];
+
+    let result = await runTest(node, createDefinition(() => { throw error; }, {
+      afterTestAssertions: [() => { calls.push("after"); }],
+    }));
+
+    t.same(result.errors, serialized(error));
+    t.same(calls, []);
+  });
+
+  s.test("fails when after test assertion fails and still runs teardowns", async t => {
+    let error = new Error("after test assertion failed");
+    let calls = [];
+
+    let result = await runTest(node, createDefinition(() => {}, {
+      afterTestAssertions: [() => { throw error; }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.equal(result.status, TestNodeResult.Statuses.failed);
+    t.same(result.errors, serialized(error));
+    t.same(calls, ["teardown"]);
   });
 
   s.test("passes merged setup results to setups, body and teardowns", async t => {
@@ -259,6 +332,17 @@ jutest.describe("runTest", s => {
     t.same(calls, []);
   });
 
+  s.test("includes before and after test assertions in timeout", async t => {
+    for (let assertionsName of ["beforeTestAssertions", "afterTestAssertions"]) {
+      let result = await runTest(node, createDefinition(() => {}, {
+        tags: { timeout: 10 },
+        [assertionsName]: [() => wait(50)],
+      }));
+
+      t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+    }
+  });
+
   s.test("runs teardowns and cleanups after timeout", async t => {
     let calls = [];
 
@@ -277,7 +361,7 @@ jutest.describe("runTest", s => {
     t.same(result, TestNodeResult.skipped(node));
   });
 
-  s.test("does not run setups, body, teardowns or cleanups of skipped tests", async t => {
+  s.test("does not run setups, assertions, body, teardowns or cleanups of skipped tests", async t => {
     let calls = [];
 
     await runTest(node, createDefinition(() => { calls.push("body"); }, {
@@ -286,6 +370,8 @@ jutest.describe("runTest", s => {
         calls.push("setup");
         onCleanup(() => { calls.push("cleanup"); });
       }],
+      beforeTestAssertions: [() => { calls.push("before"); }],
+      afterTestAssertions: [() => { calls.push("after"); }],
       teardowns: [() => { calls.push("teardown"); }],
     }));
 
