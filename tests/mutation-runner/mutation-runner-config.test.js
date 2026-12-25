@@ -13,6 +13,7 @@ jutest.describe("MutationRunnerConfig", s => {
       t.equal(config.casesText, '');
       t.equal(config.testTimeout, 5000);
       t.equal(config.fileLoadTimeout, 30_000);
+      t.equal(config.setupFile, null);
       t.equal(config.output instanceof Output, true);
     });
 
@@ -20,11 +21,16 @@ jutest.describe("MutationRunnerConfig", s => {
       let config = new MutationRunnerConfig({ rootDir: 'project' });
       t.equal(config.rootDir, path.join(process.cwd(), 'project'));
     });
+
+    s.test("resolves setup file from root directory", t => {
+      let config = new MutationRunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
+      t.equal(config.setupFile, '/project/tests/setup.js');
+    });
   });
 
   s.describe("#runtimeConfig", s => {
     s.test("returns params for running tests", t => {
-      let params = { testTimeout: 100, fileLoadTimeout: 200 };
+      let params = { setupFile: '/project/setup.js', testTimeout: 100, fileLoadTimeout: 200 };
       t.same(new MutationRunnerConfig(params).runtimeConfig, params);
     });
   });

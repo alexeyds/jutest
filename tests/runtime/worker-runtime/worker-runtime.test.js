@@ -99,6 +99,34 @@ jutest.describe("WorkerRuntime", { startsWorker: true }, s => {
       t.same(secondEvents.map(describeEvent), firstEvents.map(describeEvent));
     });
 
+    s.test("loads setup file before test files", async t => {
+      let events = await runFixture('after-setup.js', { setupFile: fixturePath('setup-file.js') });
+
+      t.same(events.slice(0, 2).map(describeEvent), [
+        `fileLoadStart ${fixturePath('setup-file.js')}`,
+        `fileLoadStart ${fixturePath('after-setup.js')}`,
+      ]);
+      t.equal(findTestResult(events, "setup is finished").status, 'passed');
+      t.equal(findTestResult(events, "precompiled value").status, 'passed');
+    });
+
+    s.test("does not load test files when setup file is broken", async t => {
+      let events = await runFixture('passing.js', { setupFile: fixturePath('broken-setup-file.js') });
+      let [{ title, error }] = findErrors(events);
+
+      t.same(events.map(describeEvent), [`fileLoadStart ${fixturePath('broken-setup-file.js')}`, "error"]);
+      t.equal(title, `Setup file ${fixturePath('broken-setup-file.js')} failed to load`);
+      t.equal(error.message, "setup is broken");
+    });
+
+    s.test("passes overridden sources through hooks registered by setup file", async t => {
+      let sourceOverrides = { [fixturePath('precompiled.js')]: 'export let value = "overridden SOURCE";' };
+      let { events } = await runWithOverrides('after-setup.js', { sourceOverrides, config: { setupFile: fixturePath('setup-file.js') } });
+      let { errors: [error] } = findTestResult(events, "precompiled value");
+
+      t.includes(error.assertionFailure.actual, "overridden compiled");
+    });
+
     s.test("replaces sources of overridden modules", async t => {
       let sourceOverrides = {
         [fixturePath('double.js')]: "export function double() { return 'overridden double'; }",

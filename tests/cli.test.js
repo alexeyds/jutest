@@ -159,6 +159,11 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
     t.includes(text, "Usage:");
   });
 
+  s.test("shows configured run command in usage", async t => {
+    let { text } = await runMutations({ args: ['--help'], runCommand: 'custom-mutations' });
+    t.includes(text, "custom-mutations <<'EOF'");
+  });
+
   s.test("fails and shows usage when there are no cases", async t => {
     let { exitCode, text } = await runMutations({ inputText: "\n" });
 

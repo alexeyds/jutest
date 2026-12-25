@@ -20,6 +20,7 @@ jutest.describe("RunnerConfig", s => {
       t.equal(Number.isInteger(config.seed), true);
       t.equal(config.testTimeout, 5000);
       t.equal(config.fileLoadTimeout, 30_000);
+      t.equal(config.setupFile, null);
       t.equal(config.runCommand, 'jutest');
       t.equal(config.output instanceof Output, true);
       t.equal(config.reporters, progressReporterPreset);
@@ -33,6 +34,11 @@ jutest.describe("RunnerConfig", s => {
     s.test("resolves root directory to absolute path", t => {
       let config = new RunnerConfig({ rootDir: 'project' });
       t.equal(config.rootDir, path.join(process.cwd(), 'project'));
+    });
+
+    s.test("resolves setup file from root directory", t => {
+      let config = new RunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
+      t.equal(config.setupFile, '/project/tests/setup.js');
     });
   });
 
@@ -59,7 +65,7 @@ jutest.describe("RunnerConfig", s => {
 
   s.describe("#runtimeConfig", s => {
     s.test("returns params for running tests", t => {
-      let params = { testTimeout: 100, fileLoadTimeout: 200 };
+      let params = { setupFile: '/project/setup.js', testTimeout: 100, fileLoadTimeout: 200 };
       t.same(new RunnerConfig(params).runtimeConfig, params);
     });
 
