@@ -1,3 +1,4 @@
+import sinon from "sinon";
 import { jutest } from "jutest";
 import { runTestNode } from "#runtime/run-test-node/index";
 import { RuntimeEvents } from "#runtime/runtime-events";
@@ -182,6 +183,22 @@ jutest.describe("runTestNode", s => {
     let result = await runTestNode(plan, fileNode);
 
     t.equal(result.status, TestNodeResult.Statuses.passed);
+  });
+
+  s.test("measures real duration of group nodes when fake timers are not restored", async t => {
+    let clock;
+    let plan = new TestPlan();
+    let fileNode = plan.addFile(file);
+    plan.addSpec(testSpec({ body: () => { clock = sinon.useFakeTimers(); clock.tick(60000); } }), fileNode);
+
+    try {
+      let { duration } = await runTestNode(plan, fileNode);
+
+      t.assert(duration >= 0);
+      t.assert(duration < 10000);
+    } finally {
+      clock.restore();
+    }
   });
 
   s.test("passes test timeout to tests", async t => {

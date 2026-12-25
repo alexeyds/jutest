@@ -1,3 +1,4 @@
+import sinon from "sinon";
 import { jutest } from "jutest";
 import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
@@ -353,6 +354,47 @@ jutest.describe("runTest", s => {
     }));
 
     t.same(calls, ["teardown", "cleanup"]);
+  });
+
+  s.test("times out when setup installs fake timers", async t => {
+    let result = await runTest(node, createDefinition(() => new Promise(() => {}), {
+      tags: { timeout: 10 },
+      setups: [(_, { onCleanup }) => {
+        let clock = sinon.useFakeTimers();
+        onCleanup(() => clock.restore());
+      }],
+    }));
+
+    t.same(result.errors.map(error => error.message), ["Test timed out after 10ms"]);
+  });
+
+  s.test("does not time out when fake clock is moved past the timeout", async t => {
+    let result = await runTest(node, createDefinition((_, { clock }) => { clock.tick(5000); }, {
+      tags: { timeout: 1000 },
+      setups: [(_, { onCleanup }) => {
+        let clock = sinon.useFakeTimers();
+        onCleanup(() => clock.restore());
+        return { clock };
+      }],
+    }));
+
+    t.equal(result.status, TestNodeResult.Statuses.passed);
+  });
+
+  s.test("measures real duration when fake timers are not restored", async t => {
+    let clock;
+
+    try {
+      let { duration } = await runTest(node, createDefinition(() => {
+        clock = sinon.useFakeTimers();
+        clock.tick(60000);
+      }));
+
+      t.assert(duration >= 0);
+      t.assert(duration < 10000);
+    } finally {
+      clock.restore();
+    }
   });
 
   s.test("returns skipped result when skip tag is set", async t => {
