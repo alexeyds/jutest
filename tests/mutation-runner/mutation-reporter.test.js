@@ -13,8 +13,12 @@ function testResult({ name, status, errors=[] }) {
   return { node: { id: name, fullName: name }, status, errors: errors.map(buildError) };
 }
 
-function caseResult({ title="no tax", success=false, errors=[], unloadedFiles=[], listedTests=[] }={}) {
-  return { case: { title }, success, runResult: { errors }, unloadedFiles, listedTests };
+function testFile({ listedTests, results=listedTests.flatMap(test => test.results) }) {
+  return { file, results, listedTests };
+}
+
+function caseResult({ title="no tax", success=false, errors=[], mutatedFiles=[], testFiles=[] }={}) {
+  return { case: { title }, success, runResult: { errors }, mutatedFiles, testFiles };
 }
 
 async function report(callback) {
@@ -60,7 +64,7 @@ jutest.describe("MutationReporter", s => {
       let results = [testResult({ name: "adds tax", status: 'failed', errors: ["wrong tax"] })];
       let text = await reportCases([caseResult({
         success: true,
-        listedTests: [{ file, name: "adds tax", results }],
+        testFiles: [testFile({ listedTests: [{ name: "adds tax", results, hasFailed: true }] })],
       })], { success: true });
 
       t.includes(text, "no tax: verified");
@@ -70,30 +74,73 @@ jutest.describe("MutationReporter", s => {
     });
 
     s.test("writes listed tests that did not fail", async t => {
-      let text = await reportCases([caseResult({
-        listedTests: [
-          { file, name: "first", results: [testResult({ name: "first", status: 'passed' })] },
-          { file, name: "second", results: [testResult({ name: "second", status: 'skipped' })] },
-          { file, name: "third", results: [] },
-        ],
-      })]);
+      let listedTests = [
+        { name: "first", results: [testResult({ name: "first", status: 'passed' })], hasFailed: false },
+        { name: "second", results: [testResult({ name: "second", status: 'skipped' })], hasFailed: false },
+        { name: "third", results: [], hasFailed: false },
+      ];
+      let text = await reportCases([caseResult({ testFiles: [testFile({ listedTests })] })]);
 
       t.includes(text, "no tax: not verified");
       t.includes(text, "first: still passes");
       t.includes(text, "second: skipped");
-      t.includes(text, "third: not found in ./price.test.js or did not run");
+      t.includes(text, "third: not found or did not run");
       t.includes(text, "Total: 1, Not verified: 1");
     });
 
-    s.test("writes run errors and files that were never loaded", async t => {
+    s.test("writes whether mutated files were loaded", async t => {
       let text = await reportCases([caseResult({
-        errors: [{ title: "File /project/price.test.js failed to load", error: buildError("syntax error") }],
-        unloadedFiles: ['/project/price.js'],
+        mutatedFiles: [{ file: '/project/price.js', isLoaded: true }, { file: '/project/tax.js', isLoaded: false }],
       })]);
 
+      t.includes(text, "Mutate: ./price.js (applied)");
+      t.includes(text, "Mutate: ./tax.js (never loaded)");
+    });
+
+    s.test("only writes counts for tests that are not listed", async t => {
+      let first = testResult({ name: "first", status: 'failed' });
+      let second = testResult({ name: "second", status: 'passed' });
+      let notListed = testResult({ name: "not listed", status: 'failed', errors: ["wrong discount"] });
+      let text = await reportCases([caseResult({
+        testFiles: [testFile({
+          results: [first, second, notListed],
+          listedTests: [
+            { name: "first", results: [first], hasFailed: true },
+            { name: "second", results: [second], hasFailed: false },
+          ],
+        })],
+      })]);
+
+      t.includes(text, "Test: ./price.test.js");
+      t.includes(text, "1 of 2 listed tests failed");
+      t.includes(text, "2 of 3 in total");
+      t.excludes(text, "not listed");
+      t.excludes(text, "wrong discount");
+    });
+
+    s.test("writes test files where nothing ran", async t => {
+      let listedTests = [{ name: "first", results: [], hasFailed: false }];
+      let text = await reportCases([caseResult({ testFiles: [testFile({ listedTests })] })]);
+
+      t.includes(text, "./price.test.js (no tests ran)");
+    });
+
+    s.test("writes run errors", async t => {
+      let text = await reportCases([caseResult({
+        errors: [
+          { title: "File /project/price.test.js failed to load", error: buildError("syntax error") },
+          { title: "Run stopped", error: null },
+        ],
+      })]);
+
+      t.includes(text, "Errors:");
       t.includes(text, "File ./price.test.js failed to load");
       t.includes(text, "syntax error");
-      t.includes(text, "Mutated file ./price.js was never loaded");
+      t.includes(text, "Run stopped");
+    });
+
+    s.test("doesn't write errors block when run had no errors", async t => {
+      t.excludes(await reportCases([caseResult()]), "Errors:");
     });
   });
 });

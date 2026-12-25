@@ -15,10 +15,12 @@
     "./reporters": "./lib/reporters.js",
     "./assertions": "./lib/assertions.js",
     "./bin/jutest": "./bin/jutest.js",
+    "./bin/jutest-mutations": "./bin/jutest-mutations.js",
     "./package.json": "./package.json"
   },
   "bin": {
-    "jutest": "bin/jutest.js"
+    "jutest": "bin/jutest.js",
+    "jutest-mutations": "bin/jutest-mutations.js"
   },
   "engines": {
     "node": ">=24"

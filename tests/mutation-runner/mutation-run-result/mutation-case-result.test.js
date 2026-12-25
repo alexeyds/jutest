@@ -83,38 +83,53 @@ jutest.describe("MutationCaseResult", s => {
     });
   });
 
-  s.describe("#listedTests", s => {
-    s.test("returns results of every listed test", t => {
-      let first = failed("first");
-      let second = passed("second");
-      let { listedTests } = buildCaseResult({
-        tests: [{ file, names: ["second", "first"] }],
-        results: [first, second, passed("not listed")],
-      });
-
-      t.same(listedTests, [
-        { file, name: "second", results: [second] },
-        { file, name: "first", results: [first] },
-      ]);
-    });
-
-    s.test("includes tests without results", t => {
-      let { listedTests } = buildCaseResult({
-        tests: [{ file, names: ["missing"] }, { file: otherFile, names: ["first"] }],
-        results: [failed("first")],
-      });
-
-      t.same(listedTests, [
-        { file, name: "missing", results: [] },
-        { file: otherFile, name: "first", results: [] },
-      ]);
+  s.describe("#mutatedFiles", s => {
+    s.test("returns mutated files and whether they were loaded", t => {
+      t.same(buildCaseResult({ loadedSourceOverrides: [mutatedFile] }).mutatedFiles, [{ file: mutatedFile, isLoaded: true }]);
+      t.same(buildCaseResult({ loadedSourceOverrides: [] }).mutatedFiles, [{ file: mutatedFile, isLoaded: false }]);
     });
   });
 
-  s.describe("#unloadedFiles", s => {
-    s.test("returns mutated files that were never loaded", t => {
-      t.same(buildCaseResult({ loadedSourceOverrides: [] }).unloadedFiles, [mutatedFile]);
-      t.same(buildCaseResult({ loadedSourceOverrides: [mutatedFile] }).unloadedFiles, []);
+  s.describe("#testFiles", s => {
+    s.test("returns results of the whole file and of every listed test", t => {
+      let first = failed("first");
+      let second = passed("second");
+      let notListed = passed("not listed");
+      let { testFiles } = buildCaseResult({
+        tests: [{ file, names: ["second", "first"] }],
+        results: [first, second, notListed],
+      });
+
+      t.same(testFiles, [{
+        file,
+        results: [first, second, notListed],
+        listedTests: [
+          { name: "second", results: [second], hasFailed: false },
+          { name: "first", results: [first], hasFailed: true },
+        ],
+      }]);
+    });
+
+    s.test("includes tests without results", t => {
+      let first = failed("first");
+      let { testFiles } = buildCaseResult({
+        tests: [{ file, names: ["missing"] }, { file: otherFile, names: ["first"] }],
+        results: [first],
+      });
+
+      t.same(testFiles, [
+        { file, results: [first], listedTests: [{ name: "missing", results: [], hasFailed: false }] },
+        { file: otherFile, results: [], listedTests: [{ name: "first", results: [], hasFailed: false }] },
+      ]);
+    });
+
+    s.test("combines tests listed for the same file", t => {
+      let { testFiles } = buildCaseResult({
+        tests: [{ file, names: ["first"] }, { file, names: ["second", "first"] }],
+      });
+
+      t.equal(testFiles.length, 1);
+      t.same(testFiles[0].listedTests.map(({ name }) => name), ["first", "second"]);
     });
   });
 });
