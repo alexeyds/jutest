@@ -1,13 +1,14 @@
 # Jutest
-![image](https://github.com/alexeyds/jutest/assets/13683731/54685679-8509-4862-9e30-c55f5fc2f3ba)
 
 Jutest is a JavaScript unit testing library inspired by ExUnit and RSpec. It's:
 
-- **Focused**: the sole goal of this library is to provide an API for defining and running unit tests. Everything else is up to you.
-- **Simple**: no magic, no globals, no convoluted BDD syntax. Just plain old JavaScript that's easy to compose and reuse.
-- **Test-first**: treats tests as first-class citizens of the codebase, not as standalone scripts.
+- **Focused**: it defines and runs unit tests. Everything else is up to you.
+- **Simple**: no magic, no globals, no convoluted BDD syntax. Just plain JavaScript that's easy to compose and reuse.
+- **Test-first**: tests are first-class citizens of the codebase, not standalone scripts.
 
-# Installation
+It has no dependencies, includes TypeScript types and needs Node.js 24 or newer.
+
+## Installation
 
 ```
 yarn add jutest --dev
@@ -19,180 +20,144 @@ or
 npm install jutest --save-dev
 ```
 
-# Defining tests
+## Quick start
 
-Jutest's [Core API](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md) has 4 basic concepts:
-
-1. [test](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md#suiteapitestname-tags-fn): a named function that can be used to execute a piece of code and run assertions on the results.
-2. [suite](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md#suiteapidescribename-tags-fn): (or a "describe" block) used for grouping related tests and setups under a shared name.
-3. [setup/teardown](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md#suiteapisetupfn): a function that will be executed before/after each test in this suite. Setups also allow building and passing extra data(assigns) to tests or other setups.
-4. [tags](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md#using-tags): while setups can be used to pass data to the test, tags can be used to pass data from the test to the setups. During the test run, tests can also be filtered by their tags.
-
-Jutest comes with full async support and every suite, test or setup can be defined as an async function.
-
-## Basic example
+Create `tests/cart.test.js`:
 
 ```js
 import { jutest } from "jutest";
-import { Calculator } from "calculator";
 
-jutest("Calculator", s => {
-  s.describe("add()", s => {
-    s.test("adds two numbers", t => {
-      const calculator = new Calculator();
-      t.equal(calculator.add(1, 2), 3);
+class Cart {
+  items = [];
+
+  add(item) {
+    this.items.push(item);
+  }
+
+  get total() {
+    return this.items.reduce((total, { price }) => total + price, 0);
+  }
+}
+
+jutest("Cart", s => {
+  s.setup(() => {
+    return { cart: new Cart() };
+  });
+
+  s.describe("#add", s => {
+    s.test("adds item to the cart", (t, { cart }) => {
+      cart.add({ name: "book", price: 10 });
+
+      t.same(cart.items, [{ name: "book", price: 10 }]);
+    });
+  });
+
+  s.describe("#total", s => {
+    s.test("is zero for an empty cart", (t, { cart }) => {
+      t.equal(cart.total, 0);
+    });
+
+    s.test("sums prices of all items", (t, { cart }) => {
+      cart.add({ name: "book", price: 10 });
+      cart.add({ name: "pen", price: 2 });
+
+      t.equal(cart.total, 12);
     });
   });
 });
-
 ```
 
-## With setups
-
-```js
-import { jutest } from "jutest";
-import { UsersClient } from "api/users-client";
-
-jutest("UsersClient", s => {
-  s.setup(() => {
-    return { client: new UsersClient() };
-  });
-
-  s.describe("findUser()", s => {
-    s.test("fetches user by id", async (t, { client }) => {
-      const result = await client.findUser(123);
-
-      t.equal(result.success, true);
-      t.equal(result.data.user.id, 123);
-      t.equal(client.results.length, 1);
-    });
-  });
-});
-
-```
-
-## With tags
-
-```js
-import { jutest } from "jutest";
-import { writeFileSync } from "fs";
-
-jutest("tags", s => {
-  s.setup((, tags) => {
-    if (tags.type === 'file') {
-      // "name" is a special tag and always contains the full name of the current test
-      const fileName = tags.name.split(' ').join('-');
-      const filePath = `tmp/${fileName}`;
-      writeFileSync(filePath, '');
-
-      return { filePath };
-    }
-  });
-
-  s.test("file test", { type: 'file' }, (t, { filePath }) => {
-    t.includes(filePath, "tags-file-test");
-  });
-
-  s.test("normal test", (t, { filePath }) => {
-    t.equal(filePath, undefined);
-  });
-});
-```
-
-## Extending jutest
-
-If multiple test files across your project require similar testing setup, you can use [`jutest.configureNewInstance`](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md#jutestconfigurenewinstancefn) to spawn a new jutest instance encapsulating this setup. This new instance can now be used to define tests exactly like the original `jutest`:
-
-```js
-import { jutest } from "jutest";
-
-const apiJutest = jutest.configureNewInstance(s => {
-  s.addName('[API]');
-  s.addTags({ api: true });
-
-  s.setup(() => {
-    return { apiMock: createApiMock() };
-  });
-
-  s.assertAfterTest((t, { apiMock }) => {
-    t.equal(apiMock.allMocksConsumed, true);
-  });
-});
-
-apiJutest('my api test', s => {
-  s.test('has apiMock assign', (t, { apiMock }) => {
-    t.assert(apiMock);
-  });
-});
-```
-
-# Running tests
-
-In the most basic scenario, the default `jutest` binary can be used to run tests(assuming `tests/` directory houses the test files):
+Run all tests in the directory:
 
 ```
 yarn jutest tests
 ```
+
 or
 
 ```
 npx jutest tests
 ```
 
-Most modern JavaScript projects rely on the code preprocessors(such as TypeScript or Babel) and likely will not work without them. **By design jutest does not include any preprocessor configuration so setting those up for your code is up to you.** You can consult [Preprocessor Configuration](https://github.com/alexeyds/jutest/blob/master/docs/preprocessors.md) section of the docs for examples.
-
-# Configuration
-
-You can configure jutest runtime by creating a custom runtime executable and using it in place of the default `jutest` binary.
-
-Jutest provides [Runtime API](https://github.com/alexeyds/jutest/blob/master/docs/runtime-api.md) for creating custom executable scripts.
-
-To start, create a file to serve as an executable, such as `bin/test`:
-
-```js
-#!/usr/bin/env node
-
-const { initRuntime, initCLI } = require('jutest/runtime');
-
-const cliParams = initCLI();
-
-initRuntime({
-  locationsToRun: ['tests'],
-  jutestRunCommand: 'bin/test', // make reporters aware of the custom test command we're using
-  // ... any other config params to set as defaults for the executable
-
-  // make sure CLI params always overwrite the defaults
-  ...cliParams.runtimeConfig,
-});
+When a test fails, jutest shows what was expected, the line that failed and a command to run the failed tests again:
 
 ```
+.F.
 
-Make it executable with `chmod +x bin/test` and you're good to go. Now the custom `bin/test` command can be used in place of `jutest`. This command also supports the entire [CLI API](https://github.com/alexeyds/jutest/blob/master/docs/runtime-api.md#options) of the original.
+Failures:
 
-You can also add it to the `package.json` to use `npm test` or `yarn test` instead of `bin/test`:
+  1) Cart#total sums prices of all items
 
-```json
-{
-  "scripts": {
-    "test": "./bin/test"
-  },
-}
+     expected: 13
+          got: 12
+
+     (operator: equal)
+
+     t.equal(cart.total, 13);
+       at ./tests/cart.test.js:37:9
+
+Run time: 0.04s, files took 0.00s to load
+Randomized with seed 71024
+Total: 3, Failed: 1
+
+Failed tests:
+
+yarn jutest ./tests/cart.test.js:33 # 1 failed
 ```
 
-## Types
+## The basics
 
-TypeScript definitions are included by default for every file and everything else is available via jutest/types:
+- `s` (suite) defines tests, nested suites and setups. `t` (test) has the assertions.
+- Whatever a setup returns is passed to tests as the second argument, called **assigns**.
+- Setups run before **each** test, so tests never share assigns.
+- Suites, tests, setups and teardowns can all be async.
+- Tests run in random order, one at a time.
 
-```
-import { RuntimeConfig, RunSummary, ReporterClass, ...etc } from "jutest/types";
-```
+## Coming from Jest or Vitest
+
+| Jest | Jutest |
+|---|---|
+| global `describe`, `test`, `expect` | `import { jutest } from "jutest"`, there are no globals |
+| `describe("name", () => {})` | `jutest("name", s => {})`, nested: `s.describe("name", s => {})` |
+| `it`, `test` | `s.test("name", t => {})` |
+| `beforeEach` with outer `let` variables | `s.setup(() => ({ user }))`, then `s.test("name", (t, { user }) => {})` |
+| `afterEach` | `s.teardown()`, or `onCleanup` inside a setup |
+| `beforeAll`, `afterAll` | not available |
+| `expect(a).toBe(b)` | `t.equal(a, b)` |
+| `expect(a).toEqual(b)` | `t.same(a, b)`, always strict |
+| `expect(a).toContain(b)`, `toMatchObject` | `t.includes(a, b)` |
+| `expect(a).toMatch(/b/)` | `t.match(a, /b/)`, regular expressions only |
+| `expect(fn).toThrow("message")` | `t.throws(fn, "message")` |
+| `await expect(promise).rejects.toThrow()` | `await t.async.rejects(promise)` |
+| `test.skip`, `describe.skip` | `s.test.skip`, `s.describe.skip` |
+| `test.only` | `jutest tests/cart.test.js:33` |
+| `jest.fn()`, `jest.mock()` | not included, use a library such as [Sinon](https://sinonjs.org) |
+| config file | your own [command](docs/running-tests.md#custom-command) |
 
 ## Documentation
 
-- [Core API](https://github.com/alexeyds/jutest/blob/master/docs/core-api.md)
-- [Runtime API](https://github.com/alexeyds/jutest/blob/master/docs/runtime-api.md)
-- [Using Preprocessors](https://github.com/alexeyds/jutest/blob/master/docs/preprocessors.md)
-- [Reporters API](https://github.com/alexeyds/jutest/blob/master/docs/reporters-api.md)
+- [Writing tests](docs/writing-tests.md): suites, tests, setups, tags, shared setups, TypeScript
+- [Assertions](docs/assertions.md): every assertion, how values are compared, custom assertions
+- [Running tests](docs/running-tests.md): CLI, configuration, timeouts, TypeScript and Babel
+- [Reporters](docs/reporters.md): built-in and custom reporters
+- [Mutation testing](docs/mutation-testing.md): checking that tests fail when the code is broken
+- [Migrating from 1.x](docs/migrating.md)
+
+The docs are included in the npm package, so `node_modules/jutest/docs` always matches the installed version.
+
+## Package exports
+
+| Import | Contents |
+|---|---|
+| `jutest` | `jutest` |
+| `jutest/assertions` | `ComparisonMatcher`, `ErrorMatcher`, `AssertionFailure`, `AssertionFailedError`, `AssertionArgumentError`, `predicates` |
+| `jutest/cli` | `runCli`, `runMutationsCli` |
+| `jutest/reporters` | built-in reporters, `reporterPresets` |
+| `jutest/runner` | `Runner` |
+| `jutest/mutation-runner` | `MutationRunner` |
+
+Every export has TypeScript types, including types for configs, results and reporters.
 
 ## License
+
 MIT

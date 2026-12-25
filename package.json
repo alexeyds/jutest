@@ -1,6 +1,6 @@
 {
   "name": "jutest",
-  "version": "1.0.5",
+  "version": "2.0.0-alpha.0",
   "description": "JavaScript Unit-Testing library",
   "type": "module",
   "imports": {
@@ -28,7 +28,8 @@
   "private": false,
   "files": [
     "lib",
-    "bin"
+    "bin",
+    "docs"
   ],
   "scripts": {
     "test": "./bin/test",
