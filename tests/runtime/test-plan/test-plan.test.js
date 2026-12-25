@@ -92,6 +92,20 @@ jutest.describe("TestPlan", s => {
     });
   });
 
+  s.describe("#filterTests", s => {
+    s.test("only keeps matching tests in the tree", t => {
+      let plan = new TestPlan();
+      let fileNode = plan.addFile(file);
+      let testNode = plan.addSpec(testSpec({ tags: { api: true } }), fileNode);
+      plan.addSpec(testSpec(), fileNode);
+
+      plan.filterTests(({ tags }) => tags.api);
+
+      t.same(TestTree.findRoots(plan.testTree), [fileNode]);
+      t.same(TestTree.findChildren(plan.testTree, fileNode), [testNode]);
+    });
+  });
+
   s.describe("#merge", s => {
     s.test("adds tree and definitions of another plan", t => {
       let plan = new TestPlan();

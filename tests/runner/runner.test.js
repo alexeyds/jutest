@@ -15,12 +15,13 @@ class RecordingReporter {
   }
 }
 
-async function runFixture(name) {
+async function runFixture(name, config) {
   let hookCalls = [];
   let runner = await Runner.init({
     rootDir: fixturesDir,
     locationsToRun: [name],
     reporters: [[RecordingReporter, { hookCalls }]],
+    ...config,
   });
 
   return { runResult: await runner.run(), hookCalls };
@@ -43,7 +44,7 @@ jutest.describe("Runner", { startsWorker: true }, s => {
         'onTestNodeEnd',
         'onRunEnd',
       ]);
-      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')] }]);
+      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], includeTags: {}, excludeTags: {} }]);
       t.same(planUpdate.args, [runResult.testTree]);
       t.same(fileStart.args, [fileNode, runResult.testTree]);
       t.same(testStart.args, [testNode, runResult.testTree]);
@@ -53,6 +54,13 @@ jutest.describe("Runner", { startsWorker: true }, s => {
       t.equal(runResult.success, true);
       t.equal(runResult.testCounts.passed, 1);
       t.assert(runResult.duration > 0);
+    });
+
+    s.test("only runs tests with matching tags", async t => {
+      let { runResult } = await runFixture('tagged.js', { includeTags: { api: true }, excludeTags: { slow: true } });
+
+      t.same(Object.values(runResult.testResults).map(({ node }) => node.fullName), ["api suite fast test"]);
+      t.same(runResult.testCounts, { total: 1, passed: 1, failed: 0, skipped: 0, notRun: 0 });
     });
 
     s.test("reports errors outside of tests", async t => {

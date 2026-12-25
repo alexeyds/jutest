@@ -7,12 +7,12 @@ function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixtures(names, config) {
+async function runFixtures(names, config, tags) {
   let runtime = new Runtime(config);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
-  await runtime.run({ testFiles: names.map(fixturePath) });
+  await runtime.run({ testFiles: names.map(fixturePath), ...tags });
 
   return events;
 }
@@ -62,6 +62,23 @@ jutest.describe("Runtime", s => {
         "nodeEnd second test",
         "nodeEnd suite",
         `nodeEnd ${fixturePath('nested.js')}`,
+      ]);
+    });
+
+    s.test("only loads matching tests into the test tree and runs them", async t => {
+      let events = await runFixtures(['tagged.js'], {}, { includeTags: { api: true }, excludeTags: { slow: true } });
+      let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);
+
+      t.same(Object.values(payload.testTree.nodes).map(({ name }) => name), [fixturePath('tagged.js'), "api suite", "fast test"]);
+      t.same(events.map(describeEvent), [
+        `fileLoadStart ${fixturePath('tagged.js')}`,
+        "testTreeReady",
+        `nodeStart ${fixturePath('tagged.js')}`,
+        "nodeStart api suite",
+        "nodeStart fast test",
+        "nodeEnd fast test",
+        "nodeEnd api suite",
+        `nodeEnd ${fixturePath('tagged.js')}`,
       ]);
     });
 

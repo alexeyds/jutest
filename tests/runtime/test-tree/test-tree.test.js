@@ -74,6 +74,38 @@ jutest.describe("TestTree", s => {
     });
   });
 
+  s.describe("::filterTests", s => {
+    s.test("keeps matching tests with their parents", t => {
+      let tree = buildTree([file, suite, nestedTest, test]);
+
+      t.same(TestTree.filterTests(tree, node => node.id === nestedTest.id), buildTree([file, suite, nestedTest]));
+    });
+
+    s.test("removes suites and files without matching tests", t => {
+      let emptyFile = TestNode.fromFile("/project/account.test.js");
+      let tree = buildTree([file, suite, nestedTest, test, emptyFile]);
+
+      t.same(TestTree.filterTests(tree, node => node.id === test.id), buildTree([file, test]));
+      t.same(TestTree.filterTests(tree, () => false), TestTree.empty());
+    });
+
+    s.test("only checks tests", t => {
+      let checkedNodes = [];
+      let tree = buildTree([file, suite, nestedTest, test]);
+
+      TestTree.filterTests(tree, node => checkedNodes.push(node));
+
+      t.same(checkedNodes, [nestedTest, test]);
+    });
+
+    s.test("doesn't change original tree", t => {
+      let tree = buildTree([file, suite, nestedTest, test]);
+      TestTree.filterTests(tree, () => false);
+
+      t.same(tree, buildTree([file, suite, nestedTest, test]));
+    });
+  });
+
   s.describe("::findNode", s => {
     s.test("returns node by id", t => {
       t.same(TestTree.findNode(buildTree([file, suite]), suite.id), suite);

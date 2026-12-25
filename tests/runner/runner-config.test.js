@@ -14,6 +14,8 @@ jutest.describe("RunnerConfig", s => {
       t.same(config.locationsToRun, []);
       t.same(config.includeTestFilePatterns, ['*.{test,spec}.*']);
       t.same(config.excludeTestPaths, ['node_modules']);
+      t.same(config.includeTags, {});
+      t.same(config.excludeTags, {});
       t.equal(config.testTimeout, 5000);
       t.equal(config.fileLoadTimeout, 30_000);
       t.equal(config.runCommand, 'jutest');
@@ -33,12 +35,14 @@ jutest.describe("RunnerConfig", s => {
   });
 
   s.describe("#runManifestConfig", s => {
-    s.test("returns params for discovering test files", t => {
+    s.test("returns params for choosing tests to run", t => {
       let params = {
         rootDir: '/project',
         locationsToRun: ['tests'],
         includeTestFilePatterns: ['*.check.js'],
         excludeTestPaths: ['fixtures'],
+        includeTags: { api: true },
+        excludeTags: { slow: true },
       };
 
       t.same(new RunnerConfig(params).runManifestConfig, params);

@@ -50,6 +50,18 @@ jutest.describe("RunManifest", s => {
       t.same(manifest.testFiles, []);
     });
 
+    s.test("keeps given tags", async t => {
+      let manifest = await initManifest({ locationsToRun: [], includeTags: { api: true }, excludeTags: { slow: true } });
+
+      t.same(manifest, { testFiles: [], includeTags: { api: true }, excludeTags: { slow: true } });
+    });
+
+    s.test("defaults to empty tags", async t => {
+      let manifest = await initManifest({ locationsToRun: [] });
+
+      t.same(manifest, { testFiles: [], includeTags: {}, excludeTags: {} });
+    });
+
     s.test("rejects when location does not exist", async t => {
       await t.async.rejects(initManifest({ locationsToRun: ['missing.test.js'] }), /ENOENT/);
     });
