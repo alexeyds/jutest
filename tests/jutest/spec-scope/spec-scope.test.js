@@ -55,6 +55,11 @@ jutest.describe("SpecScope", s => {
       t.same(scope.tags, { timeout: 100 });
     });
 
+    s.test("creates scope without names when name is missing", t => {
+      t.same(SpecScope.named(undefined, { timeout: 100 }), new SpecScope({ tags: { timeout: 100 } }));
+      t.same(SpecScope.named(""), new SpecScope());
+    });
+
     s.test("defaults to empty tags", t => {
       let scope = SpecScope.named("my scope");
 

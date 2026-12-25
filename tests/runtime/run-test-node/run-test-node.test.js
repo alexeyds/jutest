@@ -154,10 +154,32 @@ jutest.describe("runTestNode", s => {
     t.equal(result.status, TestNodeResult.Statuses.passed);
   });
 
-  s.test("passes group nodes without children", async t => {
+  s.test("skips group nodes without children", async t => {
     let plan = new TestPlan();
 
     let result = await runTestNode(plan, plan.addFile(file));
+
+    t.equal(result.status, TestNodeResult.Statuses.skipped);
+  });
+
+  s.test("skips group nodes when all children are either skipped or empty", async t => {
+    let plan = new TestPlan();
+    let fileNode = plan.addFile(file);
+    plan.addSpec(testSpec({ tags: { skip: true } }), fileNode);
+    plan.addSpec(suiteSpec({ body: null }), fileNode);
+
+    let result = await runTestNode(plan, fileNode);
+
+    t.equal(result.status, TestNodeResult.Statuses.skipped);
+  });
+
+  s.test("passes group nodes when some children are empty and others pass", async t => {
+    let plan = new TestPlan();
+    let fileNode = plan.addFile(file);
+    plan.addSpec(testSpec(), fileNode);
+    plan.addSpec(suiteSpec({ body: null }), fileNode);
+
+    let result = await runTestNode(plan, fileNode);
 
     t.equal(result.status, TestNodeResult.Statuses.passed);
   });

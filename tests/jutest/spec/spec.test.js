@@ -46,6 +46,23 @@ jutest.describe("Spec", s => {
     });
   });
 
+  s.describe("missing name and body", s => {
+    s.test("gives unnamed tests a default name", t => {
+      t.same(Spec.test({}).scope.names, ["(unnamed)"]);
+      t.same(Spec.test({ name: "" }).scope.names, ["(unnamed)"]);
+    });
+
+    s.test("leaves unnamed suites without a name", t => {
+      t.same(Spec.suite({}).scope.names, []);
+      t.equal(Spec.suite({}).name, "");
+    });
+
+    s.test("defaults body to null", t => {
+      t.equal(Spec.test({ name: "my test" }).body, null);
+      t.equal(Spec.suite({ name: "my suite" }).body, null);
+    });
+  });
+
   s.describe("::suite", s => {
     s.test("declares suite with given fields", t => {
       let body = () => {};

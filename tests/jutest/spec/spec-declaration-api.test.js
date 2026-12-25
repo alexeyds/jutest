@@ -116,6 +116,51 @@ jutest.describe("specDeclarationApi", s => {
     });
   });
 
+  s.describe("arguments", s => {
+    s.test("can be omitted in any combination", t => {
+      let { api, specs } = createApi();
+      let body = () => {};
+      let tags = { timeout: 100 };
+      let cases = [
+        { args: [], expected: { names: [], tags: {}, body: null } },
+        { args: [body], expected: { names: [], tags: {}, body } },
+        { args: [tags], expected: { names: [], tags, body: null } },
+        { args: [tags, body], expected: { names: [], tags, body } },
+        { args: ["my suite"], expected: { names: ["my suite"], tags: {}, body: null } },
+        { args: ["my suite", body], expected: { names: ["my suite"], tags: {}, body } },
+        { args: ["my suite", tags], expected: { names: ["my suite"], tags, body: null } },
+        { args: ["my suite", tags, body], expected: { names: ["my suite"], tags, body } },
+      ];
+
+      for (let { args, expected } of cases) {
+        api.describe(...args);
+        let { scope, body: specBody } = specs.pop();
+
+        t.same(scope.names, expected.names);
+        t.same(scope.tags, expected.tags);
+        t.equal(specBody, expected.body);
+      }
+    });
+
+    s.test("declare unnamed test without name and body", t => {
+      let { api, specs } = createApi();
+
+      api.test();
+
+      t.equal(specs[0].name, "(unnamed)");
+      t.equal(specs[0].body, null);
+      t.same(specs[0].scope.tags, {});
+    });
+
+    s.test("throw when body is not a function", t => {
+      let { api, specs } = createApi();
+
+      t.throws(() => api.test("my test", {}, "body"), /Body must be a function, got string/);
+      t.throws(() => api.describe("my suite", {}, {}), /Body must be a function, got Object/);
+      t.equal(specs.length, 0);
+    });
+  });
+
   s.describe("preset tag methods", s => {
     s.test("declare specs of the same type with their tag", t => {
       let { api, specs } = createApi();

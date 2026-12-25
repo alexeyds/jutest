@@ -361,6 +361,19 @@ jutest.describe("runTest", s => {
     t.same(result, TestNodeResult.skipped(node));
   });
 
+  s.test("skips tests without a body and does not run their setups and teardowns", async t => {
+    let calls = [];
+
+    let result = await runTest(node, createDefinition(null, {
+      tags: { skip: false },
+      setups: [() => { calls.push("setup"); }],
+      teardowns: [() => { calls.push("teardown"); }],
+    }));
+
+    t.same(result, TestNodeResult.skipped(node));
+    t.same(calls, []);
+  });
+
   s.test("does not run setups, assertions, body, teardowns or cleanups of skipped tests", async t => {
     let calls = [];
 
