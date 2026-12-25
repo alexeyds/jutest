@@ -136,6 +136,15 @@ jutest.describe("TestTree", s => {
     });
   });
 
+  s.describe("::findDescendants", s => {
+    s.test("returns all nested nodes in order", t => {
+      let tree = buildTree([file, suite, nestedTest, test]);
+
+      t.same(TestTree.findDescendants(tree, file), [suite, nestedTest, test]);
+      t.same(TestTree.findDescendants(tree, test), []);
+    });
+  });
+
   s.describe("::findParent", s => {
     s.test("returns parent node", t => {
       t.same(TestTree.findParent(buildTree([file, suite, nestedTest]), nestedTest), suite);

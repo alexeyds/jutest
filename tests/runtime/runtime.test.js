@@ -1,18 +1,18 @@
 import path from "path";
 import { jutest } from "jutest";
 import { Runtime, RuntimeEvents } from "#runtime/index";
-import { TestTree } from "#runtime/test-tree/index";
+import { TestNode, TestTree } from "#runtime/test-tree/index";
 
 function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
 }
 
-async function runFixtures(names, config, tags) {
+async function runFixtures(names, config, manifestParams) {
   let runtime = new Runtime(config);
   let events = [];
   runtime.onEvent(event => events.push(event));
 
-  await runtime.run({ testFiles: names.map(fixturePath), ...tags });
+  await runtime.run({ testFiles: names.map(fixturePath), ...manifestParams });
 
   return events;
 }
@@ -80,6 +80,16 @@ jutest.describe("Runtime", s => {
         "nodeEnd api suite",
         `nodeEnd ${fixturePath('tagged.js')}`,
       ]);
+    });
+
+    s.test("prefers line numbers over tags in files that have them", async t => {
+      let events = await runFixtures(['line-numbers.js', 'other-line-numbers.js'], {}, {
+        testLines: { [fixturePath('line-numbers.js')]: [6] },
+        excludeTags: { slow: true },
+      });
+      let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);
+
+      t.same(Object.values(payload.testTree.nodes).filter(TestNode.isTest).map(({ name }) => name), ["slow test", "other fast test"]);
     });
 
     s.test("emits test results with serialized errors", async t => {

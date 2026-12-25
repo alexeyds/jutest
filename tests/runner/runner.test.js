@@ -44,7 +44,7 @@ jutest.describe("Runner", { startsWorker: true }, s => {
         'onTestNodeEnd',
         'onRunEnd',
       ]);
-      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], includeTags: {}, excludeTags: {} }]);
+      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], testLines: {}, includeTags: {}, excludeTags: {} }]);
       t.same(planUpdate.args, [runResult.testTree]);
       t.same(fileStart.args, [fileNode, runResult.testTree]);
       t.same(testStart.args, [testNode, runResult.testTree]);
@@ -61,6 +61,12 @@ jutest.describe("Runner", { startsWorker: true }, s => {
 
       t.same(Object.values(runResult.testResults).map(({ node }) => node.fullName), ["api suite fast test"]);
       t.same(runResult.testCounts, { total: 1, passed: 1, failed: 0, skipped: 0, notRun: 0 });
+    });
+
+    s.test("only runs tests at given lines", async t => {
+      let { runResult } = await runFixture('tagged.js:5');
+
+      t.same(Object.values(runResult.testResults).map(({ node }) => node.fullName), ["api suite slow test"]);
     });
 
     s.test("reports errors outside of tests", async t => {

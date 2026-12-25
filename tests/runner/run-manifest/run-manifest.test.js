@@ -50,16 +50,43 @@ jutest.describe("RunManifest", s => {
       t.same(manifest.testFiles, []);
     });
 
+    s.test("parses line numbers of file locations", async t => {
+      let manifest = await initManifest({ locationsToRun: ['first.test.js:4,12', 'nested'] });
+
+      t.same(manifest.testFiles, [firstTestFile, nestedTestFile]);
+      t.same(manifest.testLines, { [firstTestFile]: [4, 12] });
+    });
+
+    s.test("combines line numbers of the same file", async t => {
+      let manifest = await initManifest({ locationsToRun: ['first.test.js:4', `${firstTestFile}:12`] });
+
+      t.same(manifest.testFiles, [firstTestFile]);
+      t.same(manifest.testLines, { [firstTestFile]: [4, 12] });
+    });
+
+    s.test("ignores line numbers when the whole file is also included", async t => {
+      for (let locationsToRun of [['first.test.js:4', testFilesDir], ['first.test.js', 'first.test.js:4']]) {
+        let manifest = await initManifest({ locationsToRun });
+        t.same(manifest.testLines, {});
+      }
+    });
+
+    s.test("rejects line numbers of directories", async t => {
+      await t.async.rejects(initManifest({ locationsToRun: ['nested:4'] }), /can only be used with files/);
+    });
+
     s.test("keeps given tags", async t => {
       let manifest = await initManifest({ locationsToRun: [], includeTags: { api: true }, excludeTags: { slow: true } });
 
-      t.same(manifest, { testFiles: [], includeTags: { api: true }, excludeTags: { slow: true } });
+      t.same(manifest.includeTags, { api: true });
+      t.same(manifest.excludeTags, { slow: true });
     });
 
     s.test("defaults to empty tags", async t => {
       let manifest = await initManifest({ locationsToRun: [] });
 
-      t.same(manifest, { testFiles: [], includeTags: {}, excludeTags: {} });
+      t.same(manifest.includeTags, {});
+      t.same(manifest.excludeTags, {});
     });
 
     s.test("rejects when location does not exist", async t => {

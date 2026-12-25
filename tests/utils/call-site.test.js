@@ -67,6 +67,25 @@ jutest.describe("CallSite", s => {
     });
   });
 
+  s.describe("#linesIn", s => {
+    let ownFile = fileURLToPath(import.meta.url);
+
+    s.test("returns lines of all frames in the given file starting from the caller", t => {
+      function captureInHelper() {
+        return new CallSite();
+      }
+
+      let callSite = captureInHelper();
+      let currentLine = new CallSite().location.line;
+
+      t.same(callSite.linesIn(ownFile), [callSite.location.line, currentLine - 1]);
+    });
+
+    s.test("returns no lines for files that are not in the stack", t => {
+      t.same(new CallSite().linesIn('/project/other.js'), []);
+    });
+  });
+
   s.describe("#attachTo", s => {
     function attachInCaller(throwable) {
       return new CallSite().attachTo(throwable);
