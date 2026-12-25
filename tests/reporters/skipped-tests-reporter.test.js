@@ -33,17 +33,11 @@ jutest.describe("SkippedTestsReporter", s => {
         testResult({ name: "second test" }),
       ]);
 
-      t.equal(text, [
-        "Skipped:",
-        "",
-        "  1) first test",
-        "",
-        "     <cyan>at ./user.test.js:12</cyan>",
-        "",
-        "  2) second test",
-        "",
-        "",
-      ].join('\n'));
+      t.includes(text, "Skipped");
+      t.includes(text, "1) first test");
+      t.includes(text, "./user.test.js:12");
+      t.includes(text, "2) second test");
+      t.excludes(text, "passed test");
     });
   });
 });

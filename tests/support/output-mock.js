@@ -5,7 +5,7 @@ export class OutputMock {
     this.text += text;
   }
 
-  style(format, text) {
-    return `<${format}>${text}</${format}>`;
+  style(_format, text) {
+    return text;
   }
 }

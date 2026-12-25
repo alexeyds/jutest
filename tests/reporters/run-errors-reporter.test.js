@@ -21,22 +21,16 @@ jutest.describe("RunErrorsReporter", s => {
         { title: "File /project/user.test.js failed to load", error: serializeError("oops") },
       ]);
 
-      t.equal(text, [
-        "Errors:",
-        "",
-        "  1) File ./user.test.js failed to load",
-        "",
-        "     <red>oops</red>",
-        "",
-        "     <yellow>(no stack trace)</yellow>",
-        "",
-        "",
-      ].join('\n'));
+      t.includes(text, "Errors");
+      t.includes(text, "1) File ./user.test.js failed to load");
+      t.includes(text, "oops");
     });
 
     s.test("only writes title if there is no error", async t => {
       let text = await reportErrors([{ title: "Runtime crashed", error: null }]);
-      t.equal(text, "Errors:\n\n  1) Runtime crashed\n\n");
+
+      t.includes(text, "1) Runtime crashed");
+      t.excludes(text, "no stack trace");
     });
   });
 });

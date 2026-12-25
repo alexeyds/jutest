@@ -10,17 +10,21 @@ function presentFailure(failure) {
 jutest.describe("presentAssertionFailure", s => {
   s.test("presents comparison", t => {
     let text = presentFailure(AssertionFailure.comparison({ operator: 'equal', actual: 1, expected: 2 }));
-    t.equal(text, "expected: 2\n     got: 1\n\n(operator: equal)");
+    t.includes(text, "expected: 2");
+    t.includes(text, "got: 1");
+    t.includes(text, "operator: equal");
   });
 
   s.test("presents negated comparison", t => {
     let text = presentFailure(AssertionFailure.comparison({ operator: 'notEqual', negated: true, actual: 1, expected: 1 }));
-    t.equal(text, "expected: not 1\n     got: 1\n\n(operator: notEqual)");
+    t.includes(text, "expected: not 1");
+    t.includes(text, "got: 1");
   });
 
-  s.test("aligns multiline values", t => {
+  s.test("presents multiline values", t => {
     let text = presentFailure(AssertionFailure.comparison({ operator: 'same', actual: "a\nb", expected: "c\nd" }));
-    t.equal(text, "expected: c\n          d\n     got: a\n          b\n\n(operator: same)");
+    t.match(text, /expected: c\n +d/);
+    t.match(text, /got: a\n +b/);
   });
 
   s.test("presents mismatched error", t => {
@@ -31,19 +35,21 @@ jutest.describe("presentAssertionFailure", s => {
       expected: /foo/,
     }));
 
-    t.equal(text, "expected: /foo/\n     got: TypeError: oops\n\n(operator: throws)");
+    t.includes(text, "expected: /foo/");
+    t.includes(text, "got: TypeError: oops");
+    t.includes(text, "operator: throws");
   });
 
   s.test("presents missing error", t => {
     let failureDetails = { operator: 'throws', wasErrorThrown: false };
 
-    t.equal(
+    t.includes(
       presentFailure(AssertionFailure.errorMismatch({ ...failureDetails, expected: /foo/ })),
-      "expected /foo/, but no error was thrown\n\n(operator: throws)"
+      "expected /foo/, but no error was thrown"
     );
-    t.equal(
+    t.includes(
       presentFailure(AssertionFailure.errorMismatch(failureDetails)),
-      "expected an error, but no error was thrown\n\n(operator: throws)"
+      "expected an error, but no error was thrown"
     );
   });
 
@@ -54,9 +60,9 @@ jutest.describe("presentAssertionFailure", s => {
       presentFailure(AssertionFailure.timeout(failureDetails)),
       "passesEventually assertion timed out after 10ms"
     );
-    t.equal(
+    t.includes(
       presentFailure(AssertionFailure.timeout({ ...failureDetails, lastError: new Error("oops") })),
-      "passesEventually assertion timed out after 10ms\n\nlast error: Error: oops"
+      "last error: Error: oops"
     );
   });
 

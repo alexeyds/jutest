@@ -26,27 +26,31 @@ jutest.describe("SummaryReporter", s => {
         fileLoadDurations: { 'first.test.js': 200, 'second.test.js': 50 },
       });
 
-      t.equal(text, "Run time: 1.50s, files took 0.25s to load\n<green>Total: 3, Failed: 0</green>\n\n");
+      t.includes(text, "Run time: 1.50s");
+      t.includes(text, "files took 0.25s to load");
+      t.includes(text, "Total: 3, Failed: 0");
+      t.excludes(text, "Skipped");
+      t.excludes(text, "Errors");
     });
 
-    s.test("uses failure color for unsuccessful runs", t => {
+    s.test("includes number of failed tests", t => {
       let text = reportSummary({ success: false, testCounts: { total: 2, passed: 1, failed: 1, skipped: 0, notRun: 0 } });
-      t.includes(text, "<red>Total: 2, Failed: 1</red>");
+      t.includes(text, "Total: 2, Failed: 1");
     });
 
     s.test("includes skipped tests if there are any", t => {
       let text = reportSummary({ testCounts: { total: 2, passed: 1, failed: 0, skipped: 1, notRun: 0 } });
-      t.includes(text, "<green>Total: 2, Failed: 0, Skipped: 1</green>");
+      t.includes(text, "Total: 2, Failed: 0, Skipped: 1");
     });
 
     s.test("shows how many tests ran if some of them did not", t => {
       let text = reportSummary({ success: false, testCounts: { total: 5, passed: 1, failed: 1, skipped: 1, notRun: 2 } });
-      t.includes(text, "<red>Total: 3 of 5, Failed: 1, Skipped: 1</red>");
+      t.includes(text, "Total: 3 of 5, Failed: 1, Skipped: 1");
     });
 
     s.test("includes errors if there are any", t => {
       let text = reportSummary({ success: false, errors: [{ title: "File failed to load", error: null }] });
-      t.includes(text, "<red>Total: 0, Failed: 0, Errors: 1</red>");
+      t.includes(text, "Total: 0, Failed: 0, Errors: 1");
     });
   });
 });

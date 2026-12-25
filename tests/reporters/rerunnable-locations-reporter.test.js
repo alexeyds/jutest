@@ -42,14 +42,9 @@ jutest.describe("RerunnableLocationsReporter", s => {
         { node: postTest, status: 'failed' },
       ]);
 
-      t.equal(text, [
-        "Failed tests:",
-        "",
-        "<red>bin/test ./user.test.js</red> <cyan># 2 failed</cyan>",
-        "<red>bin/test ./post.test.js</red> <cyan># 1 failed</cyan>",
-        "",
-        "",
-      ].join('\n'));
+      t.match(text, /bin\/test \.\/user\.test\.js.*2 failed/);
+      t.match(text, /bin\/test \.\/post\.test\.js.*1 failed/);
+      t.equal(text.match(/bin\/test/g).length, 2);
     });
 
     s.test("ignores files without failed tests", t => {

@@ -1,6 +1,7 @@
 import path from "path";
 import { jutest } from "jutest";
 import { MutationRunner } from "#mutation-runner/index";
+import { OutputMock } from "#tests/support/output-mock.js";
 
 let rootDir = path.join(import.meta.dirname, 'fixtures');
 
@@ -20,8 +21,15 @@ ${testFile}
 }
 
 async function runCases(...cases) {
-  let runner = await MutationRunner.init({ rootDir, casesText: cases.join('\n') });
-  return runner.run();
+  let { result } = await runAndReportCases(...cases);
+  return result;
+}
+
+async function runAndReportCases(...cases) {
+  let output = new OutputMock();
+  let runner = await MutationRunner.init({ rootDir, output, casesText: cases.join('\n') });
+
+  return { result: await runner.run(), text: output.text };
 }
 
 jutest.describe("MutationRunner", { startsWorker: true }, s => {
@@ -45,6 +53,18 @@ jutest.describe("MutationRunner", { startsWorker: true }, s => {
 
     s.test("is not successful when any case is invalid", async t => {
       t.same(await runCases(buildCase(), buildCase({ search: "missing" })), { success: false });
+    });
+
+    s.test("reports run results", async t => {
+      let { text } = await runAndReportCases(buildCase({ title: "no tax" }));
+
+      t.includes(text, "no tax: verified");
+      t.includes(text, "adds tax: failed as expected");
+    });
+
+    s.test("reports invalid cases", async t => {
+      let { text } = await runAndReportCases(buildCase({ title: "invalid", search: "missing" }));
+      t.includes(text, '"invalid": Search text was not found in ./price.js');
     });
 
     s.test("does not run mutations when tests fail without them", async t => {

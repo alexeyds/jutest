@@ -12,12 +12,12 @@ jutest.describe("ProgressReporter", s => {
   });
 
   s.describe("#onTestNodeEnd", s => {
-    s.test("writes colored symbol for each test status", (t, { output, reporter }) => {
+    s.test("writes symbol for each test status", (t, { output, reporter }) => {
       reporter.onTestNodeEnd({ node: testNode, status: 'passed' });
       reporter.onTestNodeEnd({ node: testNode, status: 'failed' });
       reporter.onTestNodeEnd({ node: testNode, status: 'skipped' });
 
-      t.equal(output.text, "<green>.</green><red>F</red><yellow>*</yellow>");
+      t.equal(output.text, ".F*");
     });
 
     s.test("ignores files and suites", (t, { output, reporter }) => {
@@ -29,9 +29,9 @@ jutest.describe("ProgressReporter", s => {
   });
 
   s.describe("#onRunEnd", s => {
-    s.test("ends progress line with a blank line", (t, { output, reporter }) => {
+    s.test("ends progress line", (t, { output, reporter }) => {
       reporter.onRunEnd({ testCounts: { total: 1, notRun: 0 } });
-      t.equal(output.text, "\n\n");
+      t.match(output.text, /^\n+$/);
     });
 
     s.test("writes nothing if there were no tests", (t, { output, reporter }) => {

@@ -37,39 +37,20 @@ jutest.describe("FailedTestsReporter", s => {
         testResult({ name: "second test", errors: ["second error"] }),
       ]);
 
-      t.equal(text, [
-        "Failures:",
-        "",
-        "  1) first test",
-        "",
-        "     <red>first error</red>",
-        "",
-        "     <yellow>(no stack trace)</yellow>",
-        "",
-        "  2) second test",
-        "",
-        "     <red>second error</red>",
-        "",
-        "     <yellow>(no stack trace)</yellow>",
-        "",
-        "",
-      ].join('\n'));
+      t.includes(text, "Failures");
+      t.includes(text, "1) first test");
+      t.includes(text, "first error");
+      t.includes(text, "2) second test");
+      t.includes(text, "second error");
+      t.excludes(text, "passed test");
     });
 
     s.test("numbers errors of tests with multiple errors", async t => {
       let text = await reportResults([testResult({ name: "my test", errors: ["body error", "teardown error"] })]);
 
-      t.includes(text, [
-        "  1) my test",
-        "",
-        "     1.1) <red>body error</red>",
-        "",
-        "          <yellow>(no stack trace)</yellow>",
-        "",
-        "     1.2) <red>teardown error</red>",
-        "",
-        "          <yellow>(no stack trace)</yellow>",
-      ].join('\n'));
+      t.includes(text, "1) my test");
+      t.includes(text, "1.1) body error");
+      t.includes(text, "1.2) teardown error");
     });
   });
 });

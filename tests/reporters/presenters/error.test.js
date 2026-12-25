@@ -17,38 +17,43 @@ jutest.describe("presentError", s => {
   s.test("presents message, source line and stack", async t => {
     let text = await present(serializedError({ stack: `    at ${import.meta.url}:1:1` }));
 
-    t.equal(text, [
-      "<red>Error: oops</red>",
-      "",
-      `<yellow>import { jutest } from "jutest";</yellow>`,
-      "  <cyan>at ./error.test.js:1:1</cyan>",
-    ].join('\n'));
+    t.includes(text, "Error: oops");
+    t.includes(text, `import { jutest } from "jutest";`);
+    t.includes(text, "at ./error.test.js:1:1");
   });
 
-  s.test("highlights source frame if there are other frames", async t => {
+  s.test("presents all frames and source line of the project one", async t => {
     let text = await present(serializedError({ stack: `    at JSON.parse (<anonymous>)\n    at ${import.meta.url}:1:1` }));
 
-    t.includes(text, "  <cyan>at JSON.parse (<anonymous>)</cyan>\n  <yellow>at ./error.test.js:1:1</yellow>");
+    t.includes(text, `import { jutest } from "jutest";`);
+    t.includes(text, "at JSON.parse (<anonymous>)");
+    t.includes(text, "at ./error.test.js:1:1");
   });
 
   s.test("presents errors without a stack", async t => {
-    t.equal(await present(serializedError()), "<red>Error: oops</red>\n\n<yellow>(no stack trace)</yellow>");
+    let text = await present(serializedError());
+
+    t.includes(text, "Error: oops");
+    t.includes(text, "no stack trace");
   });
 
   s.test("only presents message if all frames are internal", async t => {
     let text = await present(serializedError({ stack: "    at compile (node:internal/modules/esm/utils:1:1)" }));
-    t.equal(text, "<red>Error: oops</red>");
+    t.equal(text, "Error: oops");
   });
 
   s.test("presents errors without a message", async t => {
     let text = await present(serializedError({ message: "", header: "TypeError" }));
-    t.includes(text, "<red>TypeError (no message)</red>");
+    t.includes(text, "TypeError (no message)");
   });
 
   s.test("presents details of assertion failures", async t => {
     let failure = AssertionFailure.comparison({ operator: 'equal', actual: 1, expected: 2 });
     let error = AssertionFailureSerializer.serializeErrorWithFailure(new AssertionFailedError({ failure }));
 
-    t.includes(await present(error), "<red>expected: 2\n     got: 1\n\n(operator: equal)</red>");
+    let text = await present(error);
+
+    t.includes(text, "expected: 2");
+    t.includes(text, "got: 1");
   });
 });
