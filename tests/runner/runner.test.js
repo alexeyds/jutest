@@ -20,6 +20,7 @@ async function runFixture(name, config) {
   let runner = await Runner.init({
     rootDir: fixturesDir,
     locationsToRun: [name],
+    order: 'defined',
     reporters: [[RecordingReporter, { hookCalls }]],
     ...config,
   });
@@ -44,7 +45,7 @@ jutest.describe("Runner", { startsWorker: true }, s => {
         'onTestNodeEnd',
         'onRunEnd',
       ]);
-      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], testLines: {}, includeTags: {}, excludeTags: {} }]);
+      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], testLines: {}, includeTags: {}, excludeTags: {}, seed: null }]);
       t.same(planUpdate.args, [runResult.testTree]);
       t.same(fileStart.args, [fileNode, runResult.testTree]);
       t.same(testStart.args, [testNode, runResult.testTree]);

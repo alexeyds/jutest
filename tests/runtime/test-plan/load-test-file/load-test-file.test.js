@@ -55,8 +55,8 @@ jutest.describe("loadTestFile", s => {
   });
 
   s.test("prevents declarations after unnamed suite is loaded", async t => {
-    await loadFixture('incomplete-specs.js');
-    let { leakedApi } = await import("./fixtures/incomplete-specs.js");
+    await loadFixture('leaked-unnamed-suite-api.js');
+    let { leakedApi } = await import("./fixtures/leaked-unnamed-suite-api.js");
 
     t.throws(() => leakedApi.test("late test", () => {}), /Unnamed suite has already been loaded/);
   });

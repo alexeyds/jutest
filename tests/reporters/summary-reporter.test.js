@@ -2,10 +2,13 @@ import { jutest } from "jutest";
 import { SummaryReporter } from "#reporters/summary-reporter";
 import { OutputMock } from "#tests/support/output-mock.js";
 
-function reportSummary(runResult) {
+function reportSummary(runResult, { seed=null }={}) {
   let output = new OutputMock();
 
-  new SummaryReporter({ output }).onRunEnd({
+  let reporter = new SummaryReporter({ output });
+
+  reporter.onRunStart({ seed });
+  reporter.onRunEnd({
     success: true,
     duration: 0,
     testCounts: { total: 0, passed: 0, failed: 0, skipped: 0, notRun: 0 },
@@ -46,6 +49,11 @@ jutest.describe("SummaryReporter", s => {
     s.test("shows how many tests ran if some of them did not", t => {
       let text = reportSummary({ success: false, testCounts: { total: 5, passed: 1, failed: 1, skipped: 1, notRun: 2 } });
       t.includes(text, "Total: 3 of 5, Failed: 1, Skipped: 1");
+    });
+
+    s.test("includes seed of randomized runs", t => {
+      t.includes(reportSummary({}, { seed: 0 }), "Randomized with seed 0\n");
+      t.excludes(reportSummary({}, { seed: null }), "seed");
     });
 
     s.test("includes errors if there are any", t => {

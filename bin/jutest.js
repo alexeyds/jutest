@@ -2,4 +2,4 @@
 
 import { runCli } from "#cli";
 
-await runCli({ locationsToRun: process.argv.slice(2) });
+await runCli();

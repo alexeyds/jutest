@@ -2,6 +2,7 @@ import path from "path";
 import { jutest } from "jutest";
 import { Runtime, RuntimeEvents } from "#runtime/index";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
+import { shuffleBySeed } from "#utils/shuffle-by-seed";
 
 function fixturePath(name) {
   return path.join(import.meta.dirname, 'fixtures', name);
@@ -90,6 +91,17 @@ jutest.describe("Runtime", s => {
       let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);
 
       t.same(Object.values(payload.testTree.nodes).filter(TestNode.isTest).map(({ name }) => name), ["slow test", "other fast test"]);
+    });
+
+    s.test("runs tests in the order defined by seed", async t => {
+      let events = await runFixtures(['shuffled.js'], {}, { seed: 1 });
+      let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);
+      let [fileNode] = TestTree.findRoots(payload.testTree);
+      let names = TestTree.findChildren(payload.testTree, fileNode).map(({ name }) => name);
+      let startedNames = events.filter(({ type }) => type === RuntimeEvents.Types.nodeStart).map(({ payload }) => payload.node.name);
+
+      t.same(names, shuffleBySeed(["alpha", "bravo", "delta", "gamma", "omega"], { seed: 1, getKey: name => name }));
+      t.same(startedNames.slice(1), names);
     });
 
     s.test("emits test results with serialized errors", async t => {

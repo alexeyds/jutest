@@ -40,7 +40,27 @@ async function captureExitCode(callback) {
 }
 
 function captureRunExitCode(config) {
-  return captureExitCode(() => runCli({ rootDir: fixturesDir, reporters: [], ...config }));
+  return captureExitCode(() => runCli({ rootDir: fixturesDir, args: [], reporters: [], ...config }));
+}
+
+async function captureRunOutput(args) {
+  let output = new OutputMock();
+  let exitCode = await captureRunExitCode({ args, output });
+
+  return { exitCode, text: output.text };
+}
+
+async function captureRunManifest(config) {
+  let runManifest;
+
+  class ManifestReporter {
+    onRunStart(manifest) {
+      runManifest = manifest;
+    }
+  }
+
+  await captureRunExitCode({ reporters: [ManifestReporter], ...config });
+  return runManifest;
 }
 
 async function runMutations({ inputText='', ...config }={}) {
@@ -62,7 +82,7 @@ async function captureRunCommand(config) {
     }
   }
 
-  await runCli({ rootDir: fixturesDir, locationsToRun: [], reporters: [ContextReporter], ...config });
+  await runCli({ rootDir: fixturesDir, args: [], locationsToRun: [], reporters: [ContextReporter], ...config });
   return runCommand;
 }
 
@@ -78,6 +98,37 @@ jutest.describe("runCli", { startsWorker: true }, s => {
   s.test("detects run command unless it is configured", async t => {
     t.equal(await captureRunCommand(), detectRunCommand());
     t.equal(await captureRunCommand({ runCommand: 'custom' }), 'custom');
+  });
+});
+
+jutest.describe("runCli arguments", { startsWorker: true }, s => {
+  s.test("override configured params", async t => {
+    let runManifest = await captureRunManifest({
+      args: ['tagged.js', '--tags', 'api', '--seed', '5'],
+      locationsToRun: ['passing.js'],
+      excludeTags: { slow: true },
+      seed: 1,
+    });
+
+    t.same(runManifest.testFiles, [path.join(fixturesDir, 'tagged.js')]);
+    t.same(runManifest.includeTags, { api: true });
+    t.same(runManifest.excludeTags, { slow: true });
+    t.equal(runManifest.seed, 5);
+  });
+
+  s.test("show usage when asked for help", async t => {
+    let { exitCode, text } = await captureRunOutput(['--help']);
+
+    t.equal(exitCode, undefined);
+    t.includes(text, "Usage:");
+  });
+
+  s.test("fail and show usage when they are invalid", async t => {
+    let { exitCode, text } = await captureRunOutput(['--missing']);
+
+    t.equal(exitCode, 1);
+    t.includes(text, "Unknown option '--missing'");
+    t.includes(text, "Usage:");
   });
 });
 

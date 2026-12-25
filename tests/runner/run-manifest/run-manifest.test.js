@@ -82,6 +82,27 @@ jutest.describe("RunManifest", s => {
       t.same(manifest.excludeTags, { slow: true });
     });
 
+    s.test("shuffles files by seed", async t => {
+      let orders = [];
+
+      for (let seed = 0; seed < 50; seed++) {
+        let manifest = await initManifest({ locationsToRun: [testFilesDir], seed });
+
+        t.equal(manifest.seed, seed);
+        t.same(manifest.testFiles.toSorted(), [firstTestFile, ignoredTestFile, nestedTestFile]);
+        orders.push(manifest.testFiles.join());
+      }
+
+      t.equal(new Set(orders).size, 6);
+    });
+
+    s.test("doesn't shuffle files by default", async t => {
+      let manifest = await initManifest({ locationsToRun: [testFilesDir] });
+
+      t.equal(manifest.seed, null);
+      t.same(manifest.testFiles, [firstTestFile, ignoredTestFile, nestedTestFile]);
+    });
+
     s.test("defaults to empty tags", async t => {
       let manifest = await initManifest({ locationsToRun: [] });
 

@@ -2,6 +2,7 @@ import { jutest } from "jutest";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { Spec } from "#jutest/spec/index";
 import { CallSite } from "#utils/call-site";
+import { shuffleBySeed } from "#utils/shuffle-by-seed";
 
 let file = TestNode.fromFile("/project/user.test.js");
 let suite = suiteNode({ id: `${file.id}#0`, parentId: file.id });
@@ -103,6 +104,27 @@ jutest.describe("TestTree", s => {
       TestTree.filterTests(tree, () => false);
 
       t.same(tree, buildTree([file, suite, nestedTest, test]));
+    });
+  });
+
+  s.describe("::shuffleChildren", s => {
+    s.test("shuffles children of every node without moving them to other parents", t => {
+      let names = ["alpha", "bravo", "delta", "gamma", "omega"];
+      let buildTests = parent => names.map((name, index) => ({ ...testNode({ id: `${parent.id}#${index}`, parentId: parent.id }), fullName: name }));
+      let otherSuite = suiteNode({ id: `${file.id}#other`, parentId: file.id });
+      let tree = buildTree([file, suite, otherSuite, ...buildTests(suite), ...buildTests(otherSuite)]);
+      let shuffled = TestTree.shuffleChildren(tree, { seed: 1 });
+      let expectedNames = shuffleBySeed(names, { seed: 1, getKey: name => name });
+
+      t.same(shuffled.nodes, tree.nodes);
+      t.same(shuffled.rootIds, tree.rootIds);
+
+      for (let parent of [suite, otherSuite]) {
+        let children = TestTree.findChildren(shuffled, parent);
+
+        t.same(children.map(({ fullName }) => fullName), expectedNames);
+        t.assert(children.every(({ parentId }) => parentId === parent.id));
+      }
     });
   });
 

@@ -106,6 +106,19 @@ jutest.describe("TestPlan", s => {
     });
   });
 
+  s.describe("#shuffle", s => {
+    s.test("shuffles tests in the tree", t => {
+      let plan = new TestPlan();
+      let fileNode = plan.addFile(file);
+      ["alpha", "bravo", "delta", "gamma", "omega"].forEach(name => plan.addSpec(testSpec({ name }), fileNode));
+      let shuffledTree = TestTree.shuffleChildren(plan.testTree, { seed: 1 });
+
+      plan.shuffle({ seed: 1 });
+
+      t.same(plan.testTree, shuffledTree);
+    });
+  });
+
   s.describe("#merge", s => {
     s.test("adds tree and definitions of another plan", t => {
       let plan = new TestPlan();

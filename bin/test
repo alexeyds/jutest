@@ -2,9 +2,4 @@
 
 import { runCli } from "#cli";
 
-let locationsToRun = process.argv.slice(2);
-
-await runCli({
-  locationsToRun: locationsToRun.length > 0 ? locationsToRun : ['tests'],
-  excludeTags: { startsWorker: true }
-});
+await runCli({ locationsToRun: ['tests'], excludeTags: { startsWorker: true } });

@@ -16,6 +16,8 @@ jutest.describe("RunnerConfig", s => {
       t.same(config.excludeTestPaths, ['node_modules']);
       t.same(config.includeTags, {});
       t.same(config.excludeTags, {});
+      t.equal(config.order, 'random');
+      t.equal(Number.isInteger(config.seed), true);
       t.equal(config.testTimeout, 5000);
       t.equal(config.fileLoadTimeout, 30_000);
       t.equal(config.runCommand, 'jutest');
@@ -43,9 +45,15 @@ jutest.describe("RunnerConfig", s => {
         excludeTestPaths: ['fixtures'],
         includeTags: { api: true },
         excludeTags: { slow: true },
+        seed: 123,
       };
 
       t.same(new RunnerConfig(params).runManifestConfig, params);
+    });
+
+    s.test("has no seed when tests run in defined order", t => {
+      let { runManifestConfig } = new RunnerConfig({ order: 'defined', seed: 123 });
+      t.equal(runManifestConfig.seed, null);
     });
   });
 
