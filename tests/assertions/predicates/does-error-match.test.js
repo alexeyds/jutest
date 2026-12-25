@@ -30,6 +30,14 @@ jutest.describe("doesErrorMatch", s => {
     t.equal(doesErrorMatch(new Error('wrong type'), /missing/), false);
   });
 
+  s.test("does not change regexp state", t => {
+    let pattern = /wrong/g;
+
+    t.equal(doesErrorMatch(new Error('wrong type'), pattern), true);
+    t.equal(doesErrorMatch(new Error('wrong type'), pattern), true);
+    t.equal(pattern.lastIndex, 0);
+  });
+
   s.test("does not match error name by regexp", t => {
     t.equal(doesErrorMatch(new TypeError('wrong type'), /TypeError/), false);
   });

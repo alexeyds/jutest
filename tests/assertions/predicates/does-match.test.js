@@ -17,7 +17,13 @@ jutest.describe("doesMatch", s => {
   });
 
   s.test("throws when pattern is not a regexp", t => {
+    t.throws(() => doesMatch('a.b', null), AssertionArgumentError);
+    t.throws(() => doesMatch('a.b', null), /Expected a RegExp pattern, got null/);
+  });
+
+  s.test("suggests other assertions when pattern is a string", t => {
     t.throws(() => doesMatch('a.b', 'a.b'), AssertionArgumentError);
+    t.throws(() => doesMatch('a.b', 'a.b'), /Use `includes`\/`excludes`/);
   });
 
   s.test("throws when actual is not a string", t => {
