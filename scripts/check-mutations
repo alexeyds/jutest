@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { runMutationsCli } from "#cli";
+import { runMutationsCli } from "jutest-stable/cli";
 
 await runMutationsCli();

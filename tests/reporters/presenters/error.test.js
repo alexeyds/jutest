@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { AssertionFailedError, AssertionFailure, AssertionFailureSerializer } from "#assertions/failures/index";
 import { presentError } from "#reporters/presenters/error";
 import { OutputMock } from "#tests/support/output-mock.js";
@@ -18,14 +18,14 @@ jutest.describe("presentError", s => {
     let text = await present(serializedError({ stack: `    at ${import.meta.url}:1:1` }));
 
     t.includes(text, "Error: oops");
-    t.includes(text, `import { jutest } from "jutest";`);
+    t.includes(text, `import { jutest } from "jutest-stable";`);
     t.includes(text, "at ./error.test.js:1:1");
   });
 
   s.test("presents all frames and source line of the project one", async t => {
     let text = await present(serializedError({ stack: `    at JSON.parse (<anonymous>)\n    at ${import.meta.url}:1:1` }));
 
-    t.includes(text, `import { jutest } from "jutest";`);
+    t.includes(text, `import { jutest } from "jutest-stable";`);
     t.includes(text, "at JSON.parse (<anonymous>)");
     t.includes(text, "at ./error.test.js:1:1");
   });

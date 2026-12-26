@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RunArgsError, parseRunArgs } from "#cli/parse-run-args";
 
 jutest.describe("parseRunArgs", s => {

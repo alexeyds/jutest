@@ -1,6 +1,6 @@
 import path from "path";
 import { PassThrough } from "stream";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Output } from "#reporters/output";
 import { progressReporterPreset } from "#reporters/presets";
 import { RunnerConfig } from "#runner/runner-config";

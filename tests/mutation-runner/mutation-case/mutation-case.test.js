@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { CaseValidationError, MutationCase } from "#mutation-runner/mutation-case/index";
 import { buildTestTree } from "#tests/support/build-test-tree.js";
 

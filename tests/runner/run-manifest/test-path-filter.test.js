@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { TestPathFilter } from "#runner/run-manifest/test-path-filter";
 
 let rootDir = '/project';

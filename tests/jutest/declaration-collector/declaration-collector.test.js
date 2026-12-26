@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { DeclarationCollector } from "#jutest/declaration-collector/index";
 import { Spec } from "#jutest/spec/index";
 import { SpecScope } from "#jutest/spec-scope/index";

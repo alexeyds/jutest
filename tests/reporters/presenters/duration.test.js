@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { presentDuration } from "#reporters/presenters/duration";
 
 jutest.describe("presentDuration", s => {

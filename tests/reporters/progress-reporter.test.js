@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { ProgressReporter } from "#reporters/progress-reporter";
 import { TestNode } from "#runtime/test-tree/index";
 import { OutputMock } from "#tests/support/output-mock.js";

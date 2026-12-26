@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RunErrorsReporter } from "#reporters/run-errors-reporter";
 import { serializeError } from "#utils/serialize-error";
 import { OutputMock } from "#tests/support/output-mock.js";

@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { MutationReporter } from "#mutation-runner/mutation-reporter";
 import { OutputMock } from "#tests/support/output-mock.js";
 

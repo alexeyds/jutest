@@ -1,5 +1,5 @@
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { runTestNode } from "#runtime/run-test-node/index";
 import { RuntimeEvents } from "#runtime/runtime-events";
 import { TestNodeResult } from "#runtime/test-node-result";

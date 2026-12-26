@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { ErrorMatcher } from "#assertions/matcher-types/index";
 import { AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 

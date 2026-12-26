@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { parseLocation } from "#runner/run-manifest/parse-location";
 
 jutest.describe("parseLocation", s => {

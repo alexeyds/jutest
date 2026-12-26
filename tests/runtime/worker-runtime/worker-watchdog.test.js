@@ -1,6 +1,6 @@
 import inspector from "node:inspector";
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RuntimeEvents } from "#runtime/runtime-events";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { Heartbeat } from "#runtime/worker-runtime/heartbeat";

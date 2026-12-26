@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { MutationRunner } from "#mutation-runner/index";
 import { OutputMock } from "#tests/support/output-mock.js";
 

@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { MutationRunResult } from "#mutation-runner/mutation-run-result/index";
 
 let mutationCase = { title: "case", mutations: [], tests: [], sourceOverrides: {} };

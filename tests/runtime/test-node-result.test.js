@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { TestNodeResult } from "#runtime/test-node-result";
 import { TestNode } from "#runtime/test-tree/index";
 import { AssertionFailure, AssertionFailedError, AssertionFailureSerializer } from "#assertions/failures/index";

@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { AssertionFailedError, AssertionFailure, AssertionFailureSerializer } from "#assertions/failures/index";
 import { presentAssertionFailure } from "#reporters/presenters/assertion-failure";
 

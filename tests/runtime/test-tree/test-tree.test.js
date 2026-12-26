@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { Spec } from "#jutest/spec/index";
 import { CallSite } from "#utils/call-site";

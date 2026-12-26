@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { includes, excludes } from "#assertions/matchers/includes";
 import { AssertionFailure, AssertionArgumentError } from "#assertions/failures/index";
 

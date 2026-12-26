@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { FailedTestsReporter } from "#reporters/failed-tests-reporter";
 import { OutputMock } from "#tests/support/output-mock.js";
 

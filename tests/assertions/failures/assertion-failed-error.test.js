@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { AssertionFailedError, AssertionFailure } from "#assertions/failures/index";
 
 jutest.describe("AssertionFailedError", s => {

@@ -1,7 +1,7 @@
 import sinon from "sinon";
 import { PassThrough } from "stream";
 import { styleText } from "util";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Output } from "#reporters/output";
 
 function createStream(attributes) {

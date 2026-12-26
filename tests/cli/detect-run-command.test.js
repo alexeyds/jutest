@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { detectRunCommand } from "#cli/detect-run-command";
 
 function detect(scriptPath, packageManager) {

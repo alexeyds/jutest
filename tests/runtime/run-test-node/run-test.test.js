@@ -1,5 +1,5 @@
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Assertions } from "#assertions/index";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { runTest } from "#runtime/run-test-node/index";

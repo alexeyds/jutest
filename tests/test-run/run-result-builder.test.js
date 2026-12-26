@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RunResultBuilder } from "#test-run/run-result-builder";
 import { Spec } from "#jutest/spec/index";
 import { RuntimeEvents } from "#runtime/runtime-events";

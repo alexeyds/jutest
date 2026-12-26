@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { loadTestFile } from "#runtime/test-plan/load-test-file";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { declarationCollector } from "./fixtures/fixture-jutest.js";

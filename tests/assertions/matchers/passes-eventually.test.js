@@ -1,5 +1,5 @@
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { passesEventually } from "#assertions/matchers/passes-eventually";
 import { AssertionArgumentError, AssertionFailure } from "#assertions/failures/index";
 

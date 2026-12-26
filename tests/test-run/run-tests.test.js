@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RuntimeEvents } from "#runtime/index";
 import { TestTree } from "#runtime/test-tree/index";
 import { runTests } from "#test-run/index";

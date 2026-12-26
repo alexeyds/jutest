@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import * as reporters from "jutest/reporters";
 
 jutest.describe("jutest/reporters", s => {

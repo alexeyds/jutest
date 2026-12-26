@@ -1,7 +1,7 @@
 import path from "path";
 import { readFile } from "fs/promises";
 import { pathToFileURL } from "url";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 
 let rootDir = path.resolve(import.meta.dirname, '..');
 let packageJson = JSON.parse(await readFile(path.join(rootDir, 'package.json'), 'utf8'));

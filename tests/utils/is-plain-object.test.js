@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { isPlainObject } from "#utils/is-plain-object";
 
 jutest.describe("isPlainObject", s => {

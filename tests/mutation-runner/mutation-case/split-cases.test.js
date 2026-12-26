@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { splitCases } from "#mutation-runner/mutation-case/split-cases";
 
 jutest.describe("splitCases", s => {

@@ -1,6 +1,6 @@
 import path from "path";
 import { Readable } from "stream";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { runCli, runMutationsCli } from "#cli";
 import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";

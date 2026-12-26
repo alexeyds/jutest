@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { parseFrameLocation } from "#utils/parse-frame-location";
 
 jutest.describe("parseFrameLocation", s => {

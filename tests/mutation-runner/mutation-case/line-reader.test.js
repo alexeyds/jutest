@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { LineReader } from "#mutation-runner/mutation-case/line-reader";
 import { Markers } from "#mutation-runner/mutation-case/markers";
 

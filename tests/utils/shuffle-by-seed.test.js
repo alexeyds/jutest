@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { shuffleBySeed } from "#utils/shuffle-by-seed";
 
 let names = ["alpha", "bravo", "delta", "gamma", "omega"];

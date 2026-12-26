@@ -1,5 +1,5 @@
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { TypeComparator } from "#assertions/predicates/is-same/type-comparator";
 import { ComparisonPair } from "#assertions/predicates/is-same/comparison-pair";
 

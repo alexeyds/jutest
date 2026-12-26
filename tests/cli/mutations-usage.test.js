@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { presentMutationsUsage } from "#cli/mutations-usage";
 import { parseCase } from "#mutation-runner/mutation-case/parse-case";
 import { splitCases } from "#mutation-runner/mutation-case/split-cases";

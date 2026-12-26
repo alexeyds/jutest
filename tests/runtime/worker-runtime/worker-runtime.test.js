@@ -1,6 +1,6 @@
 import path from "path";
 import sinon from "sinon";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RuntimeEvents, WorkerRuntime } from "#runtime/index";
 
 function fixturePath(name) {

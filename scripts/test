@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { runCli } from "#cli";
+import { runCli } from "jutest-stable/cli";
 
 await runCli({ locationsToRun: ['tests'], runCommand: 'yarn test' });

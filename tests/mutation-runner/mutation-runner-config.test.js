@@ -1,6 +1,6 @@
 import path from "path";
 import { PassThrough } from "stream";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Output } from "#reporters/output";
 import { MutationRunnerConfig } from "#mutation-runner/mutation-runner-config";
 

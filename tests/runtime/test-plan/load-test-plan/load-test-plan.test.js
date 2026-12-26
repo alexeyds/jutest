@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { loadTestPlan } from "#runtime/test-plan/index";
 import { TestTree } from "#runtime/test-tree/index";
 import { serializeError } from "#utils/serialize-error";

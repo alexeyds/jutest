@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { EventFeed, EventFeedMixin } from "#utils/event-feed";
 
 function recordingListener() {

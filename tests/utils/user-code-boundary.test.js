@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { runJutestUserCode, trimStackFrames } from "#utils/user-code-boundary";
 
 async function captureTrimmedFrames(userFunction) {

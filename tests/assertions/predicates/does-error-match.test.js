@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { doesErrorMatch } from "#assertions/predicates/index";
 
 jutest.describe("doesErrorMatch", s => {

@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Heartbeat } from "#runtime/worker-runtime/heartbeat";
 
 jutest.describe("Heartbeat", s => {

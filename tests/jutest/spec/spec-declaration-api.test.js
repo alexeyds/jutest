@@ -1,5 +1,5 @@
 import { fileURLToPath } from "url";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Spec, specDeclarationApi } from "#jutest/spec/index";
 
 function createApi() {

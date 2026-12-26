@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Runtime, RuntimeEvents } from "#runtime/index";
 import { TestNode, TestTree } from "#runtime/test-tree/index";
 import { shuffleBySeed } from "#utils/shuffle-by-seed";

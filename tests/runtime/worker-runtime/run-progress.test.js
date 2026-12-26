@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RuntimeEvents } from "#runtime/runtime-events";
 import { TestNodeResult } from "#runtime/test-node-result";
 import { TestNode, TestTree } from "#runtime/test-tree/index";

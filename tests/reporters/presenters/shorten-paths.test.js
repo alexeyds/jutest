@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { shortenPaths } from "#reporters/presenters/shorten-paths";
 
 let rootDir = '/project';

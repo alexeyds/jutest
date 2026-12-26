@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { resolveTestNames } from "#mutation-runner/mutation-case/resolve-test-names";
 import { TestTree } from "#runtime/test-tree/index";
 import { buildTestTree } from "#tests/support/build-test-tree.js";

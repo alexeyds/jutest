@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { indentText, prefixText } from "#reporters/presenters/text-layout";
 
 jutest.describe("text layout", s => {

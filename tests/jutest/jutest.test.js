@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Jutest } from "#jutest/index";
 
 jutest.describe("Jutest", s => {

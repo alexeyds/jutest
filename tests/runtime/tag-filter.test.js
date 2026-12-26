@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { TagFilter } from "#runtime/tag-filter";
 
 jutest.describe("TagFilter", s => {

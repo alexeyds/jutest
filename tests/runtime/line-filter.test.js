@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Spec } from "#jutest/spec/index";
 import { LineFilter } from "#runtime/line-filter";
 import { TestPlan } from "#runtime/test-plan/index";

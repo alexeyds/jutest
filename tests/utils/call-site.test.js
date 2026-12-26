@@ -1,5 +1,5 @@
 import { fileURLToPath } from "url";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { CallSite } from "#utils/call-site";
 
 jutest.describe("CallSite", s => {

@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { presentRunUsage } from "#cli/run-usage";
 
 jutest.describe("presentRunUsage", s => {

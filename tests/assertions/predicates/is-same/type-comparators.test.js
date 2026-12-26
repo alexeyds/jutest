@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { ComparisonPair } from "#assertions/predicates/is-same/comparison-pair";
 import {
   arrayComparator,

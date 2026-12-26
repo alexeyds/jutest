@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { PairsInProgress } from "#assertions/predicates/is-same/pairs-in-progress";
 
 jutest.describe("PairsInProgress", s => {

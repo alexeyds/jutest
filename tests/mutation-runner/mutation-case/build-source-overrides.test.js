@@ -1,7 +1,7 @@
 import path from "path";
 import { mkdtemp, realpath, rm, symlink, writeFile } from "fs/promises";
 import { tmpdir } from "os";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { buildSourceOverrides } from "#mutation-runner/mutation-case/build-source-overrides";
 import { CaseValidationError } from "#mutation-runner/mutation-case/index";
 

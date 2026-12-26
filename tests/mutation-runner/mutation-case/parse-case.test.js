@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { CaseValidationError } from "#mutation-runner/mutation-case/index";
 import { parseCase } from "#mutation-runner/mutation-case/parse-case";
 

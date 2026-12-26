@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { Spec } from "#jutest/spec/index";
 import { MutationCaseResult } from "#mutation-runner/mutation-run-result/mutation-case-result";
 import { TestNodeResult } from "#runtime/test-node-result";

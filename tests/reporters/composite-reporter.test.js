@@ -1,6 +1,6 @@
 import sinon from "sinon";
 import { setImmediate } from "timers/promises";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { CompositeReporter } from "#reporters/composite-reporter";
 
 function reporterWithHooks(hooks) {

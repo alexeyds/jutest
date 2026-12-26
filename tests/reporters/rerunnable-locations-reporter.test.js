@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { RerunnableLocationsReporter } from "#reporters/rerunnable-locations-reporter";
 import { TestTree } from "#runtime/test-tree/index";
 import { OutputMock } from "#tests/support/output-mock.js";

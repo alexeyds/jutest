@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { CallSite } from "#utils/call-site";
 

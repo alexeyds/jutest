@@ -1,5 +1,5 @@
 import path from "path";
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { runBin } from "#tests/support/run-bin.js";
 
 let fixturesDir = path.resolve(import.meta.dirname, '../mutation-runner/fixtures');

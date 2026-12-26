@@ -1,4 +1,4 @@
-import { jutest } from "jutest";
+import { jutest } from "jutest-stable";
 import { presentNumberedList } from "#reporters/presenters/numbered-list";
 
 jutest.describe("presentNumberedList", s => {
