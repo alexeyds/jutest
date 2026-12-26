@@ -143,6 +143,13 @@ yarn jutest ./tests/cart.test.js:33 # 1 failed
 - [Mutation testing](docs/mutation-testing.md): checking that tests fail when the code is broken
 - [Migrating from 1.x](docs/migrating.md)
 
+For coding agents:
+
+- [Writing jutest tests](docs/agents/writing-tests.md): concise API reference
+- [Verifying tests with mutations](docs/agents/verifying-tests.md): workflow for proving that tests catch bugs
+
+Link to them from your project's instructions or skills as `node_modules/jutest/docs/agents/writing-tests.md` and `node_modules/jutest/docs/agents/verifying-tests.md`, and add your own commands and test style there.
+
 The docs are included in the npm package, so `node_modules/jutest/docs` always matches the installed version.
 
 ## Package exports
