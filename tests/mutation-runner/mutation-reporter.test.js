@@ -84,7 +84,7 @@ jutest.describe("MutationReporter", s => {
       t.includes(text, "no tax: not verified");
       t.includes(text, "first: still passes");
       t.includes(text, "second: skipped");
-      t.includes(text, "third: not found or did not run");
+      t.includes(text, "third: did not run");
       t.includes(text, "Total: 1, Not verified: 1");
     });
 

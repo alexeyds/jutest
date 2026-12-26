@@ -1,6 +1,7 @@
 import path from "path";
 import { jutest } from "jutest";
 import { CaseValidationError, MutationCase } from "#mutation-runner/mutation-case/index";
+import { buildTestTree } from "#tests/support/build-test-tree.js";
 
 let rootDir = path.resolve(import.meta.dirname, '../fixtures');
 let priceFile = path.join(rootDir, 'price.js');
@@ -69,6 +70,38 @@ jutest.describe("MutationCase", s => {
 
     s.test("rejects when there are no cases", async t => {
       await t.async.rejects(MutationCase.init("", { rootDir }), "No mutation cases were given");
+    });
+  });
+
+  s.describe("::resolveTestNames", s => {
+    let file = '/project/cart.test.js';
+    let testTree = buildTestTree(file, [["Cart", "#total", "adds tax"], ["Cart", "is empty"], ["User", "is empty"]]);
+
+    s.test("returns cases with full names of their tests", t => {
+      let mutationCase = { title: "no tax", mutations: [], tests: [{ file, names: ["adds tax"] }], sourceOverrides: {} };
+
+      t.same(MutationCase.resolveTestNames([mutationCase], { testTree }), [
+        { ...mutationCase, tests: [{ file, names: ["Cart#total adds tax"] }] },
+      ]);
+    });
+
+    s.test("throws validation error with wrong names of all cases", t => {
+      let cases = [
+        { title: "first", tests: [{ file, names: ["missing", "adds tax", "is empty"] }] },
+        { title: "second", tests: [{ file, names: ["unknown"] }] },
+      ];
+
+      let expectedMessage = [
+        'Some mutation cases are invalid:',
+        `- "first": "missing" was not found in ${file}`,
+        `- "first": "is empty" matches 2 tests in ${file}, use a longer name:`,
+        '    Cart is empty',
+        '    User is empty',
+        `- "second": "unknown" was not found in ${file}`,
+      ].join('\n');
+
+      t.throws(() => MutationCase.resolveTestNames(cases, { testTree }), CaseValidationError);
+      t.throws(() => MutationCase.resolveTestNames(cases, { testTree }), error => error.message === expectedMessage);
     });
   });
 

@@ -58,7 +58,7 @@ jutest.describe("MutationCaseResult", s => {
       t.equal(buildCaseResult({ tests, results: [failed("first"), skipped("second")] }).success, false);
     });
 
-    s.test("is false if listed test was not found", t => {
+    s.test("is false if listed test did not run", t => {
       let tests = [{ file, names: ["first", "missing"] }];
       t.equal(buildCaseResult({ tests, results: [failed("first")] }).success, false);
     });

@@ -175,7 +175,7 @@ These are the most useful properties. Everything is plain data, paths are absolu
 | `runResult` | `success`, `duration`, `testCounts`, `testResults` (results of tests by id), `errors` (errors outside of tests), `testTree` |
 | `runResult.testCounts` | `total`, `passed`, `failed`, `skipped`, `notRun` |
 | `nodeResult` | `node`, `status` (`"passed"`, `"failed"` or `"skipped"`), `errors`, `duration` |
-| `node` | `type` (`"file"`, `"suite"` or `"test"`), `id`, `parentId`, `name`, `fullName`, `tags`, `location` (`{ file, line, column }` or `null`) |
+| `node` | `type` (`"file"`, `"suite"` or `"test"`), `id`, `parentId`, `name`, `fullName`, `names` (parts of the full name), `tags`, `location` (`{ file, line, column }` or `null`) |
 | `testTree` | `rootIds` (ids of files), `childIds` (by parent id), `nodes` (by id) |
 | `runManifest` | `testFiles`, `testLines`, `includeTags`, `excludeTags`, `seed` |
 | `error` | `message`, `header` (name and message), `stack`, `assertionFailure` (`null` for other errors) |

@@ -26,6 +26,7 @@ jutest.describe("TestNode", s => {
         id: file,
         parentId: null,
         name: file,
+        names: [file],
         fullName: file,
         tags: {},
         location: null,
@@ -43,6 +44,7 @@ jutest.describe("TestNode", s => {
         id: `${file}#0`,
         parentId: file,
         name: "saves user",
+        names: ["saves user"],
         fullName: "saves user",
         tags: { timeout: 100 },
         location: spec.callSite.location,
@@ -62,6 +64,7 @@ jutest.describe("TestNode", s => {
 
       t.equal(node.name, "#save");
       t.equal(node.fullName, "User#save");
+      t.same(node.names, ["User", "#save"]);
       t.same(node.tags, { timeout: 200, speed: "slow" });
     });
 

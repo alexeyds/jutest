@@ -18,7 +18,7 @@ Mutate: lib/price.js
 >>>>>>> REPLACE
 
 Test: tests/price.test.js
-- addTax() adds tax to the price
+- adds tax to the price
 EOF
 ```
 
@@ -55,9 +55,9 @@ Input can have any number of cases. Each one is a `# title` followed by at least
 - An empty replacement deletes the code.
 - Blocks for the same file are applied in order, each one to the result of the previous one.
 
-**`Test: <file>`** is followed by one or more full test names, each on its own line starting with `- `.
+**`Test: <file>`** is followed by one or more test names, each on its own line starting with `- `.
 
-A full name is made of the names of all parent suites and the test, joined with spaces. Names that start with `.`, `#` or `:` are joined without a space:
+Use the test's own name. If several tests in the file have it, add the name of its suite:
 
 ```js
 jutest("Cart", s => {
@@ -67,7 +67,14 @@ jutest("Cart", s => {
 });
 ```
 
-This test is `Cart#total includes discount`. `s.addName` and [shared instances](guide.md#sharing-hooks-between-files) can add to the name as well. Failed tests are always printed with their full names.
+| Name | Matches |
+|---|---|
+| `includes discount` | yes, unless another test in the file has the same name |
+| `#total includes discount` | yes |
+| `Cart#total includes discount` | yes, this is the full name that is printed in results |
+| `includes` or `Cart includes discount` | no, names can't be shortened or left out in the middle |
+
+Names are joined with spaces, except before `.`, `#` and `:`. If tests have the same full name, all of them have to fail.
 
 A case can mutate multiple files and list tests from multiple files. All of its mutations are applied together:
 
@@ -88,17 +95,18 @@ Mutate: lib/cart.js
 >>>>>>> REPLACE
 
 Test: tests/price.test.js
-- withDiscount() subtracts discount
+- subtracts discount
 
 Test: tests/cart.test.js
-- Cart#total includes discount
+- #total includes discount
 ```
 
 ## Results
 
-1. All cases are validated. If any of them is invalid, nothing is run.
+1. The format and mutations of all cases are checked. If any case is invalid, nothing is run.
 2. All listed test files are run without mutations. If anything fails, mutations are not run.
-3. The test files of each case are run with its mutations, separately from other cases.
+3. Test names are checked. If any of them isn't found or matches several tests, mutations are not run.
+4. The test files of each case are run with its mutations, separately from other cases.
 
 Test files are always run as a whole, and tests that aren't listed can either pass or fail. A case is **verified** if every listed test failed, every mutated file was loaded and there were no errors outside of tests.
 
@@ -106,11 +114,11 @@ Test files are always run as a whole, and tests that aren't listed can either pa
 |---|---|
 | `failed as expected` | the test failed, its error is printed below |
 | `still passes` | the test doesn't notice the mutation, or the mutation doesn't change behavior |
-| `not found or did not run` | no test in this file has exactly this full name, or the run stopped before it |
+| `did not run` | the test was missing from the run with mutations, usually because the run stopped early or the file couldn't be loaded |
 | `skipped` | the test is skipped |
 | `never loaded` | none of the case's test files import the mutated file |
 | `Errors:` | an error outside of tests, for example mutated code with a syntax error |
-| `Some mutation cases are invalid` | cases with a wrong format, file path or search text are listed with the reason |
+| `Some mutation cases are invalid` | cases with a wrong format, file path, search text or test name are listed with the reason. Wrong test names are listed with similar or matching full names |
 | `Mutations were not run` | tests fail without mutations, their failures are printed above |
 
 `failed as expected` doesn't mean that the test failed for the right reason. Any error counts, including a timeout or a `TypeError` from code that the mutation broke. The printed error shows whether it was the test's own assertion.

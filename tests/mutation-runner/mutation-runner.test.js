@@ -68,6 +68,13 @@ jutest.describe("MutationRunner", { startsWorker: true }, s => {
       t.includes(text, '"invalid": Search text was not found in ./price.js');
     });
 
+    s.test("reports wrong test names without running mutations", async t => {
+      let { result, text } = await runAndReportCases(buildCase({ title: "invalid", testName: "adds taxes" }), buildCase());
+
+      t.same(result, { success: false });
+      t.includes(text, '"invalid": "adds taxes" was not found in ./price-tests.js, similar tests:\n    adds tax');
+    });
+
     s.test("does not run mutations when tests fail without them", async t => {
       let { success, baselineRunResult, mutationCaseResults } = await runCases(
         buildCase({ testFile: 'failing-tests.js', testName: "always fails" }),

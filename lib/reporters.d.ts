@@ -100,6 +100,7 @@ export interface TestNode {
   id: string;
   parentId: string | null;
   name: string;
+  names: string[];
   fullName: string;
   tags: Tags;
   location: SourceLocation | null;
