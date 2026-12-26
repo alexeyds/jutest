@@ -33,6 +33,16 @@ jutest.describe("runTest", s => {
     t.assert(receivedAssertions instanceof Assertions);
   });
 
+  s.test("adds matchers from scope to default assertions", async t => {
+    let receivedAssertions;
+    let matcher = { name: "isValid", isAsync: false, run: () => ({ passed: true, failure: null }) };
+
+    await runTest(node, createDefinition(assertions => { receivedAssertions = assertions; }, { matchers: [matcher] }));
+
+    t.equal(typeof receivedAssertions.isValid, "function");
+    t.equal(typeof receivedAssertions.equal, "function");
+  });
+
   s.test("returns passed result when body succeeds", async t => {
     let result = await runTest(node, createDefinition(() => {}));
 

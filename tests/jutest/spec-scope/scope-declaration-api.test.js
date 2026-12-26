@@ -45,6 +45,24 @@ jutest.describe("scopeDeclarationApi", s => {
     });
   });
 
+  s.describe("#extendAssertions", s => {
+    s.test("declares scope with given matchers", t => {
+      let { api, declaredScopes } = createApi();
+      let matcher = { name: "isValid", isAsync: false, run: () => {} };
+
+      api.extendAssertions([matcher]);
+
+      t.same(declaredScopes[0].matchers, [matcher]);
+    });
+
+    s.test("throws on invalid matchers", t => {
+      let { api, declaredScopes } = createApi();
+
+      t.throws(() => api.extendAssertions([null]), /Matcher must be an object/);
+      t.equal(declaredScopes.length, 0);
+    });
+  });
+
   s.describe("#setup", s => {
     s.test("declares scope with given setup", t => {
       let { api, declaredScopes } = createApi();
@@ -106,13 +124,14 @@ jutest.describe("scopeDeclarationApi", s => {
 
       api.addName("my scope");
       api.addTags({ timeout: 100 });
+      api.extendAssertions([]);
       api.setup(() => {});
       api.teardown(() => {});
       api.assertBeforeTest(() => {});
       api.assertAfterTest(() => {});
 
       let testFile = fileURLToPath(import.meta.url);
-      t.equal(callSites.length, 6);
+      t.equal(callSites.length, 7);
       t.assert(callSites.every(callSite => callSite.location.file === testFile));
     });
 

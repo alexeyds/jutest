@@ -20,6 +20,7 @@ export interface SpecDeclarationAPI<Assigns = any> {
 export interface ScopeDeclarationAPI<Assigns = any> {
   addName: (name: string) => void;
   addTags: (tags: Tags) => void;
+  extendAssertions: (matchers: readonly Matcher[]) => void;
   setup: (setupFunction: SetupFunction<Assigns>) => void;
   teardown: (teardownFunction: TeardownFunction<Assigns>) => void;
   assertBeforeTest: (assertion: TestBody<Assigns>) => void;

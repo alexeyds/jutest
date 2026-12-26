@@ -60,6 +60,15 @@ jutest.describe("Assertions", s => {
       t.equal(typeof extended.isReady, 'function');
       t.equal(assertions.isReady, undefined);
     });
+
+    s.test("replaces assertions with the same name", t => {
+      let run = sinon.stub().returns({ passed: true, failure: null });
+      let extended = new Assertions().extend([createMatcher({ name: 'equal', run })]);
+
+      extended.equal(1, 2);
+
+      t.assert(run.calledOnceWithExactly(1, 2));
+    });
   });
 
   s.describe("#[assertion]", s => {

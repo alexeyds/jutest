@@ -73,10 +73,12 @@ jutest.describe("Jutest", s => {
       let instance = Jutest.create();
       let setup = () => {};
       let teardown = () => {};
+      let matcher = { name: "isValid", isAsync: false, run: () => {} };
 
       let configuredInstance = instance.configureNewInstance(s => {
         s.addName("[API]");
         s.addTags({ api: true, timeout: 100 });
+        s.extendAssertions([matcher]);
         s.setup(setup);
         s.teardown(teardown);
       });
@@ -91,6 +93,7 @@ jutest.describe("Jutest", s => {
       t.same(specs[1].scope.tags, { api: true, timeout: 100 });
 
       for (let { scope } of specs) {
+        t.same(scope.matchers, [matcher]);
         t.equal(scope.setups.length, 1);
         t.equal(scope.setups[0], setup);
         t.equal(scope.teardowns.length, 1);

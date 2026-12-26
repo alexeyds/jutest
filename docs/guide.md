@@ -204,7 +204,7 @@ apiJutest("users", s => {
 });
 ```
 
-`addName` and `addTags` add to the names and [tags](#tags) of all its tests, and also work inside suites. The function passed to `configureNewInstance` can't be async, but its hooks can. Instances can be extended further with `apiJutest.configureNewInstance`.
+`addName` and `addTags` add to the names and [tags](#tags) of all its tests, and also work inside suites. So does `extendAssertions`, which adds [custom assertions](extending.md#matchers) to `t`. The function passed to `configureNewInstance` can't be async, but its hooks can. Instances can be extended further with `apiJutest.configureNewInstance`.
 
 ## Tags
 

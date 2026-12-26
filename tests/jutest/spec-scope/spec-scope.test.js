@@ -2,6 +2,10 @@ import { jutest } from "jutest-stable";
 import { SpecScope } from "#jutest/spec-scope/index";
 import { CallSite } from "#utils/call-site";
 
+function createMatcher({ name="isValid", isAsync=false, run=() => ({ passed: true, failure: null }) }={}) {
+  return { name, isAsync, run };
+}
+
 jutest.describe("SpecScope", s => {
   s.describe("#constructor", s => {
     s.test("defaults to empty fields", t => {
@@ -9,6 +13,7 @@ jutest.describe("SpecScope", s => {
 
       t.same(scope.names, []);
       t.same(scope.tags, {});
+      t.same(scope.matchers, []);
       t.same(scope.setups, []);
       t.same(scope.teardowns, []);
       t.same(scope.beforeTestAssertions, []);
@@ -16,6 +21,7 @@ jutest.describe("SpecScope", s => {
     });
 
     s.test("assigns given fields", t => {
+      let matcher = createMatcher();
       let setup = () => {};
       let teardown = () => {};
       let beforeTestAssertion = () => {};
@@ -23,6 +29,7 @@ jutest.describe("SpecScope", s => {
       let scope = new SpecScope({
         names: ["my scope"],
         tags: { timeout: 100 },
+        matchers: [matcher],
         setups: [setup],
         teardowns: [teardown],
         beforeTestAssertions: [beforeTestAssertion],
@@ -31,6 +38,7 @@ jutest.describe("SpecScope", s => {
 
       t.same(scope.names, ["my scope"]);
       t.same(scope.tags, { timeout: 100 });
+      t.same(scope.matchers, [matcher]);
       t.same(scope.setups, [setup]);
       t.same(scope.teardowns, [teardown]);
       t.same(scope.beforeTestAssertions, [beforeTestAssertion]);
@@ -127,6 +135,64 @@ jutest.describe("SpecScope", s => {
     });
   });
 
+  s.describe("::validateMatchers", s => {
+    s.test("accepts sync and async matchers", t => {
+      let matchers = [createMatcher({ name: "isValid" }), createMatcher({ name: "isReady", isAsync: true })];
+
+      t.equal(SpecScope.validateMatchers(matchers, new CallSite()), undefined);
+      t.equal(SpecScope.validateMatchers([], new CallSite()), undefined);
+    });
+
+    s.test("throws when matchers are not an array", t => {
+      for (let matchers of [null, undefined, "isValid", createMatcher(), new Set([createMatcher()])]) {
+        t.throws(() => SpecScope.validateMatchers(matchers, new CallSite()), /Matchers must be an array/);
+      }
+    });
+
+    s.test("throws when any of the matchers is not an object", t => {
+      for (let matcher of [null, undefined, "isValid", 1]) {
+        t.throws(() => SpecScope.validateMatchers([createMatcher(), matcher], new CallSite()), /Matcher must be an object with a name and a run function/);
+      }
+    });
+
+    s.test("throws when matcher's name is missing, empty or not a string", t => {
+      for (let name of [null, "", 1]) {
+        t.throws(() => SpecScope.validateMatchers([createMatcher({ name })], new CallSite()), /Matcher must be an object with a name and a run function/);
+      }
+    });
+
+    s.test("throws when matcher's run is not a function", t => {
+      for (let run of [null, "run"]) {
+        t.throws(() => SpecScope.validateMatchers([createMatcher({ run })], new CallSite()), /Matcher must be an object with a name and a run function/);
+      }
+    });
+
+    s.test("throws when sync matcher has a reserved name", t => {
+      for (let name of ["extend", "async"]) {
+        t.throws(() => SpecScope.validateMatchers([createMatcher({ name })], new CallSite()), `Matcher can't be named "${name}"`);
+      }
+    });
+
+    s.test("allows reserved names for async matchers", t => {
+      let matchers = [createMatcher({ name: "extend", isAsync: true }), createMatcher({ name: "async", isAsync: true })];
+
+      t.equal(SpecScope.validateMatchers(matchers, new CallSite()), undefined);
+    });
+
+    s.test("points error to call site", t => {
+      let callSite = new CallSite();
+      let error;
+
+      try {
+        SpecScope.validateMatchers(null, callSite);
+      } catch(thrownError) {
+        error = thrownError;
+      }
+
+      t.equal(error.stack, `TypeError: Matchers must be an array, got null\n${callSite.frames}`);
+    });
+  });
+
   s.describe("#name", s => {
     s.test("joins names with spaces", t => {
       let scope = new SpecScope({ names: ["User", "when admin", "can delete"] });
@@ -167,6 +233,18 @@ jutest.describe("SpecScope", s => {
 
       t.same(extended.beforeTestAssertions, [firstBefore, secondBefore]);
       t.same(extended.afterTestAssertions, [firstAfter, secondAfter]);
+    });
+
+    s.test("appends matchers of other scope, including the ones with the same name", t => {
+      let [firstMatcher, secondMatcher] = [createMatcher({ name: "isValid" }), createMatcher({ name: "isValid" })];
+      let first = new SpecScope({ matchers: [firstMatcher] });
+      let second = new SpecScope({ matchers: [secondMatcher] });
+
+      let { matchers } = first.extend(second);
+
+      t.equal(matchers.length, 2);
+      t.equal(matchers[0], firstMatcher);
+      t.equal(matchers[1], secondMatcher);
     });
 
     s.test("overrides tags with tags of other scope", t => {

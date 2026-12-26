@@ -36,18 +36,18 @@ jutest.test("adds fractions", t => {
 });
 ```
 
-To have an assertion in every test, add it to `t` in a [shared instance](guide.md#sharing-hooks-between-files):
+To add assertions to `t` itself, use `s.extendAssertions` in a suite or a [shared instance](guide.md#sharing-hooks-between-files):
 
 ```js
 import { jutest as baseJutest } from "jutest";
 import { approxEqual } from "./matchers.js";
 
 export let jutest = baseJutest.configureNewInstance(s => {
-  s.assertBeforeTest(t => {
-    t.approxEqual = t.extend([approxEqual]).approxEqual;
-  });
+  s.extendAssertions([approxEqual]);
 });
 ```
+
+They are available in all tests of the suite or the instance, including nested suites, `assertBeforeTest` and `assertAfterTest`. If several matchers have the same name, the one from the innermost suite is used, which also lets you replace built-in assertions. Only async matchers, which are added to `t.async`, can be named `extend` or `async`.
 
 In TypeScript, assertions added this way have to be declared:
 
