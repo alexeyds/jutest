@@ -59,31 +59,30 @@ jutest.describe("SummaryReporter", s => {
     });
 
     s.test("includes seed of randomized runs", t => {
-      t.includes(reportSummary({}, { seed: 0 }), "Randomized with seed 0\n");
-      t.excludes(reportSummary({}, { seed: null }), "seed");
+      t.includes(reportSummary({}, { seed: 0 }), "\n--seed 0\n");
+      t.excludes(reportSummary({}, { seed: null }), "--seed");
     });
 
     s.test("includes active tag filters", t => {
       let text = reportSummary({}, { includeTags: { api: true, type: ['db', 'file'] }, excludeTags: { slow: true, priority: 1 } });
-
-      t.includes(text, "Only running tags: api, type=db, type=file\n");
-      t.includes(text, "Excluding tags: slow, priority=1\n");
+      t.includes(text, "\n--tags api --tags type=db --tags type=file --exclude-tags slow --exclude-tags priority=1\n");
     });
 
-    s.test("only includes tag filters that are set", t => {
-      let text = reportSummary({}, { excludeTags: { slow: true } });
+    s.test("writes seed and tag filters on the same line", t => {
+      let text = reportSummary({}, { seed: 123, includeTags: { api: true } });
+      t.includes(text, "\n--seed 123 --tags api\n");
+    });
 
-      t.excludes(text, "Only running tags");
-      t.includes(text, "Excluding tags: slow\n");
-      t.excludes(reportSummary({}), "tags");
+    s.test("does not add a line for run options when there are none", t => {
+      t.match(reportSummary({}), /to load\nTotal: 0/);
     });
 
     s.test("does not include tag filters when line numbers are used for every file", t => {
       let manifest = { testFiles: ['first.test.js', 'second.test.js'], excludeTags: { slow: true } };
       let testLines = { 'first.test.js': [12] };
 
-      t.includes(reportSummary({}, { ...manifest, testLines }), "Excluding tags: slow");
-      t.excludes(reportSummary({}, { ...manifest, testLines: { ...testLines, 'second.test.js': [4] } }), "Excluding tags");
+      t.includes(reportSummary({}, { ...manifest, testLines }), "--exclude-tags slow");
+      t.excludes(reportSummary({}, { ...manifest, testLines: { ...testLines, 'second.test.js': [4] } }), "--exclude-tags");
     });
 
     s.test("includes errors if there are any", t => {
