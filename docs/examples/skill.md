@@ -70,7 +70,7 @@ Run only the affected files while working, and all tests once at the end.
 
 <!--
 Describe your project here, for example:
-- structure, naming and style of tests
+- structure, naming and style of tests, such as "don't nest suites more than two levels deep"
 - paths of helpers, shared instances and other testing tools, and whether new ones can be added
 - what the public API is: exported functions, HTTP endpoints, rendered components
 - what isn't worth testing: configs, thin wrappers
