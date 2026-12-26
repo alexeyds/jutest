@@ -23,11 +23,13 @@ Import code as `#utils/deep-merge`, without an extension, and test helpers as `#
 
 ## Testing
 
-After changing behavior in `lib/`, have the change tested by a subagent instead of writing tests yourself:
+After changing behavior in `lib/`, test it yourself by following the mutation testing part of the `jutest` skill:
 
-1. Start a general-purpose subagent and tell it to follow the mutation testing part of the `jutest` skill. It doesn't see this conversation, so give it the changed files, the intended behavior and important edge cases.
-2. Tell it to only edit tests, and don't edit the same code while it's running.
-3. Fix the bugs it reports, then have it check them again.
+1. List the intended behavior and edge cases from the task, not from the code you wrote.
+2. Add the missing tests and verify them with mutations.
+3. Fix the bugs you find, then check them again.
+
+Only use a subagent for this when asked to.
 
 Skip this for changes that don't affect behavior, such as docs, renaming and formatting. For those, only run the existing tests if code was changed.
 
