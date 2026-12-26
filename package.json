@@ -1,6 +1,6 @@
 {
   "name": "jutest",
-  "version": "2.0.0-alpha.0",
+  "version": "2.0.0-alpha.1",
   "description": "JavaScript Unit-Testing library",
   "type": "module",
   "imports": {
@@ -32,7 +32,7 @@
     "docs"
   ],
   "scripts": {
-    "test": "./bin/test",
+    "test": "./scripts/test",
     "lint": "eslint {lib,tests}/**/*{js,jsx}",
     "prepublishOnly": "yarn test"
   },

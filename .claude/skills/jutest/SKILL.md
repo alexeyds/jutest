@@ -5,11 +5,11 @@ description: Write, change, run and verify jutest tests. Use whenever adding or 
 
 # Jutest tests
 
-Read the docs before you start. Paths are relative to the project's root:
+Read the docs before you start. Paths are relative to the project's root. Tests run on the published version of jutest, so use its docs instead of the ones in `docs`, which describe the code being developed:
 
-- `docs/guide.md`: writing and running tests, assertions, hooks and tags. Always read it first.
-- `docs/mutation-testing.md`: how to write mutation cases and read their results. Read it before verifying tests.
-- `docs/extending.md`: custom assertions and reporters. Only read it if you need to write or change them.
+- `node_modules/jutest-stable/docs/guide.md`: writing and running tests, assertions, hooks and tags. Always read it first.
+- `node_modules/jutest-stable/docs/mutation-testing.md`: how to write mutation cases and read their results. Read it before verifying tests.
+- `node_modules/jutest-stable/docs/extending.md`: custom assertions and reporters. Only read it if you need to write or change them.
 
 Jutest is not Jest: there are no globals, no `expect` and no `beforeAll`. Only use methods that are described in the guide, and don't guess the ones that aren't there.
 
@@ -62,17 +62,15 @@ Some code can't be tested well without additional tools, such as request mocking
 
 | Command | Use |
 |---|---|
-| `yarn test` | all tests, except for the ones that start a worker |
+| `yarn test` | all tests |
 | `yarn test tests/utils/deep-merge.test.js` | one file, add `:12` for a line |
-| `node bin/jutest.js tests` | all tests, including the ones that start a worker |
-| `bin/check-mutations <<'EOF'` | mutation cases, use it instead of `yarn jutest-mutations` |
+| `yarn test --exclude-tags startsWorker` | all tests, except for the slow ones that start a worker |
+| `scripts/check-mutations <<'EOF'` | mutation cases, use it instead of `yarn jutest-mutations` |
 | `yarn eslint tests/utils/deep-merge.test.js` | code style |
 
 Running these commands is a part of this skill and doesn't need a separate permission.
 
-Tests with the `startsWorker` tag are slow, so `yarn test` leaves them out, even if you pass their file. Use `node bin/jutest.js` with the same arguments to run them. `Total: 0` in the output means that nothing was run.
-
-Run only the affected files while working, and all tests once at the end, including the ones that start a worker.
+Run only the affected files while working, and all tests once at the end.
 
 ### Project preferences
 

@@ -1,6 +1,6 @@
 # Jutest
 
-JavaScript unit testing library without runtime dependencies. Its own tests are written in jutest and run on the code in `lib/`.
+JavaScript unit testing library without runtime dependencies. Its own tests run on a published version of jutest, installed as `jutest-stable`.
 
 ## Structure
 
@@ -16,6 +16,7 @@ JavaScript unit testing library without runtime dependencies. Its own tests are 
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
 | `tests` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/utils/deep-merge.test.js` |
+| `scripts` | commands for running tests and mutations of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
 
 Import code as `#utils/deep-merge`, without an extension, and test helpers as `#tests/support/output-mock.js`, with it.
@@ -30,13 +31,14 @@ After changing behavior in `lib/`, have the change tested by a subagent instead 
 
 Skip this for changes that don't affect behavior, such as docs, renaming and formatting. For those, only run the existing tests if code was changed.
 
-### Mutating jutest itself
+### Stable and local versions
 
-Tests run on the code they test, so a mutation can also change how tests are run or checked:
+- Test files import `jutest` from `"jutest-stable"`, which runs and checks the tests. New features can't be used in them until they are published and `jutest-stable` is updated.
+- Fixtures are run by the code in `lib/`, so they import `"jutest"`, which is always the local version. Tests of the public entry points import `"jutest/assertions"` and `"jutest/reporters"` for the same reason.
 
-- If a mutation breaks an assertion, that assertion can't be trusted to notice it. Check the result with another one.
-- Mutations in `lib/runtime` and `lib/jutest` can stop all tests from running. If the result is `Errors:` or everything fails, make the mutation narrower.
-- Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, so test details in the modules below them.
+If a file uses the wrong one, it fails to load with "Top-level specs can only be added while their test file is being loaded".
+
+Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, so test details in the modules below them.
 
 ## Public API
 
