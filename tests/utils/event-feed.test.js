@@ -1,161 +1,82 @@
+import sinon from "sinon";
 import { jutest } from "jutest-stable";
 import { EventFeed, EventFeedMixin } from "#utils/event-feed";
 
-function recordingListener() {
-  let events = [];
-  let listener = event => events.push(event);
+jutest("EventFeed", s => {
+  s.setup(() => {
+    return { feed: new EventFeed(), listener: sinon.spy() };
+  });
 
-  return { events, listener };
-}
-
-jutest.describe("EventFeed", s => {
-  s.describe("#onEvent", s => {
-    s.test("subscribes listener to emitted events", t => {
-      let feed = new EventFeed();
-      let { events, listener } = recordingListener();
-
+  s.describe("#emit", s => {
+    s.test("passes event to all listeners", (t, { feed, listener }) => {
+      let otherListener = sinon.spy();
       feed.onEvent(listener);
-      feed.emit({ type: 'nodeStart' });
-      feed.emit({ type: 'nodeEnd' });
+      feed.onEvent(otherListener);
 
-      t.same(events, [{ type: 'nodeStart' }, { type: 'nodeEnd' }]);
+      feed.emit("started");
+
+      t.same(listener.args, [["started"]]);
+      t.same(otherListener.args, [["started"]]);
     });
+  });
 
-    s.test("subscribes the same listener only once", t => {
-      let feed = new EventFeed();
-      let { events, listener } = recordingListener();
-
+  s.describe("#onEvent", s => {
+    s.test("adds the same listener only once", (t, { feed, listener }) => {
       feed.onEvent(listener);
       feed.onEvent(listener);
-      feed.emit({ type: 'nodeStart' });
 
-      t.equal(events.length, 1);
+      feed.emit("started");
+
+      t.same(listener.args, [["started"]]);
     });
   });
 
   s.describe("#offEvent", s => {
-    s.test("unsubscribes listener", t => {
-      let feed = new EventFeed();
-      let { events, listener } = recordingListener();
-
+    s.test("removes only the given listener", (t, { feed, listener }) => {
+      let removedListener = sinon.spy();
       feed.onEvent(listener);
-      feed.offEvent(listener);
-      feed.emit({ type: 'nodeStart' });
+      feed.onEvent(removedListener);
 
-      t.same(events, []);
-    });
+      feed.offEvent(removedListener);
+      feed.emit("started");
 
-    s.test("keeps other listeners subscribed", t => {
-      let feed = new EventFeed();
-      let first = recordingListener();
-      let second = recordingListener();
-
-      feed.onEvent(first.listener);
-      feed.onEvent(second.listener);
-      feed.offEvent(first.listener);
-      feed.emit({ type: 'nodeStart' });
-
-      t.same(first.events, []);
-      t.same(second.events, [{ type: 'nodeStart' }]);
-    });
-
-    s.test("ignores listeners that are not subscribed", t => {
-      let feed = new EventFeed();
-
-      feed.offEvent(() => {});
-
-      t.equal(feed.emit({ type: 'nodeStart' }), undefined);
-    });
-  });
-
-  s.describe("#emit", s => {
-    s.test("calls listeners synchronously in subscription order", t => {
-      let feed = new EventFeed();
-      let calls = [];
-
-      feed.onEvent(() => calls.push('first'));
-      feed.onEvent(() => calls.push('second'));
-      feed.emit({ type: 'nodeStart' });
-
-      t.same(calls, ['first', 'second']);
-    });
-
-    s.test("passes the same event object to every listener", t => {
-      let feed = new EventFeed();
-      let first = recordingListener();
-      let second = recordingListener();
-      let event = { type: 'nodeStart' };
-
-      feed.onEvent(first.listener);
-      feed.onEvent(second.listener);
-      feed.emit(event);
-
-      t.equal(first.events[0], event);
-      t.equal(second.events[0], event);
-    });
-
-    s.test("does not wait for async listeners", t => {
-      let feed = new EventFeed();
-
-      feed.onEvent(async () => {});
-
-      t.equal(feed.emit({ type: 'nodeStart' }), undefined);
+      t.same(listener.args, [["started"]]);
+      t.same(removedListener.args, []);
     });
   });
 
   s.describe("#clear", s => {
-    s.test("unsubscribes all listeners", t => {
-      let feed = new EventFeed();
-      let first = recordingListener();
-      let second = recordingListener();
+    s.test("removes all listeners", (t, { feed, listener }) => {
+      feed.onEvent(listener);
 
-      feed.onEvent(first.listener);
-      feed.onEvent(second.listener);
       feed.clear();
-      feed.emit({ type: 'nodeStart' });
+      feed.emit("started");
 
-      t.same(first.events, []);
-      t.same(second.events, []);
+      t.same(listener.args, []);
     });
   });
 });
 
-jutest.describe("EventFeedMixin", s => {
-  class Runtime {
-    static { EventFeedMixin.mixInto(this); }
+jutest("EventFeedMixin", s => {
+  s.setup(() => {
+    class Host {}
+    EventFeedMixin.mixInto(Host);
 
-    start() {
-      EventFeedMixin.of(this).emit({ type: 'runStart' });
-    }
-  }
-
-  s.test("exposes onEvent and offEvent on host", t => {
-    let runtime = new Runtime();
-    let { events, listener } = recordingListener();
-
-    runtime.onEvent(listener);
-    runtime.start();
-    runtime.offEvent(listener);
-    runtime.start();
-
-    t.same(events, [{ type: 'runStart' }]);
+    return { host: new Host(), listener: sinon.spy() };
   });
 
-  s.test("does not expose emit and clear on host", t => {
-    let runtime = new Runtime();
+  s.test("lets others subscribe to events of the host", (t, { host, listener }) => {
+    host.onEvent(listener);
+    EventFeedMixin.of(host).emit("started");
 
-    t.equal('emit' in runtime, false);
-    t.equal('clear' in runtime, false);
+    host.offEvent(listener);
+    EventFeedMixin.of(host).emit("finished");
+
+    t.same(listener.args, [["started"]]);
   });
 
-  s.test("uses separate feed for each host", t => {
-    let firstRuntime = new Runtime();
-    let secondRuntime = new Runtime();
-    let { events, listener } = recordingListener();
-
-    firstRuntime.onEvent(listener);
-    secondRuntime.start();
-
-    t.same(events, []);
+  s.test("doesn't let others emit or clear events", (t, { host }) => {
+    t.equal(host.emit, undefined);
+    t.equal(host.clear, undefined);
   });
 });

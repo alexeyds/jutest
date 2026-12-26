@@ -1,20 +1,38 @@
 import { jutest } from "jutest-stable";
 import { deepMerge } from "#utils/deep-merge";
 
-jutest.describe("deepMerge", s => {
-  s.test("merges keys, preferring source values", t => {
-    t.same(deepMerge({ a: 1, b: 2 }, { b: 3, c: 4 }), { a: 1, b: 3, c: 4 });
+jutest("deepMerge", s => {
+  s.test("combines keys of both objects", t => {
+    t.same(deepMerge({ a: 1 }, { b: 2 }), { a: 1, b: 2 });
   });
 
-  s.test("merges nested plain objects", t => {
-    t.same(deepMerge({ user: { name: "John", age: 20 } }, { user: { age: 30 } }), { user: { name: "John", age: 30 } });
+  s.test("prefers source values", t => {
+    t.same(deepMerge({ a: 1 }, { a: 2 }), { a: 2 });
   });
 
-  s.test("replaces values that are not plain objects", t => {
-    t.same(deepMerge({ list: [1, 2] }, { list: [3] }), { list: [3] });
+  s.test("merges nested objects on any level", t => {
+    let target = { user: { name: "John", address: { city: "Paris" } } };
+    let source = { user: { address: { street: "Main" } } };
+
+    t.same(deepMerge(target, source), { user: { name: "John", address: { city: "Paris", street: "Main" } } });
   });
 
-  s.test("does not modify given objects", t => {
+  s.test("replaces arrays instead of merging them", t => {
+    t.same(deepMerge({ items: [1, 2] }, { items: [3] }), { items: [3] });
+  });
+
+  s.test("keeps class instances from source as is", t => {
+    let createdAt = new Date(0);
+    let result = deepMerge({ createdAt: { year: 1970 } }, { createdAt });
+
+    t.equal(result.createdAt, createdAt);
+  });
+
+  s.test("replaces objects with null and undefined", t => {
+    t.same(deepMerge({ a: { b: 1 }, c: { d: 1 } }, { a: null, c: undefined }), { a: null, c: undefined });
+  });
+
+  s.test("doesn't change its arguments", t => {
     let target = { user: { name: "John" } };
     let source = { user: { age: 30 } };
 

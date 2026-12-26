@@ -1,17 +1,28 @@
+import path from "path";
 import { jutest } from "jutest-stable";
 import { readSourceLine } from "#utils/read-source-line";
 
-let file = import.meta.filename;
+let file = path.join(import.meta.dirname, "fixtures/source-lines.txt");
 
-jutest.describe("readSourceLine", s => {
-  s.test("reads trimmed line", async t => {
-    t.equal(await readSourceLine({ file, line: 1 }), 'import { jutest } from "jutest-stable";');
-    t.equal(await readSourceLine({ file, line: 6 }), 'jutest.describe("readSourceLine", s => {');
-    t.match(await readSourceLine({ file, line: 7 }), /^s\.test/);
+jutest("readSourceLine", s => {
+  s.test("returns line by its number, starting from 1", async t => {
+    t.equal(await readSourceLine({ file, line: 1 }), "let total = add(1, 2);");
   });
 
-  s.test("describes missing files and lines", async t => {
-    t.equal(await readSourceLine({ file: '/missing.js', line: 1 }), "(Unable to read file /missing.js)");
-    t.equal(await readSourceLine({ file, line: 1000 }), `(Unable to read line ${file}:1000)`);
+  s.test("removes indentation", async t => {
+    t.equal(await readSourceLine({ file, line: 3 }), "subtract(total, 1);");
+  });
+
+  s.test("returns empty string for empty lines", async t => {
+    t.equal(await readSourceLine({ file, line: 2 }), "");
+  });
+
+  s.test("returns explanation when the line doesn't exist", async t => {
+    t.equal(await readSourceLine({ file, line: 100 }), `(Unable to read line ${file}:100)`);
+  });
+
+  s.test("returns explanation when the file can't be read", async t => {
+    let missingFile = "/project/missing.js";
+    t.equal(await readSourceLine({ file: missingFile, line: 1 }), "(Unable to read file /project/missing.js)");
   });
 });

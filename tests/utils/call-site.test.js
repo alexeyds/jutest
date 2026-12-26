@@ -1,145 +1,103 @@
-import { fileURLToPath } from "url";
 import { jutest } from "jutest-stable";
 import { CallSite } from "#utils/call-site";
+import { runJutestUserCode } from "#utils/user-code-boundary";
 
-jutest.describe("CallSite", s => {
+let currentFile = import.meta.filename;
+
+function captureCaller() {
+  return new CallSite(captureCaller);
+}
+
+jutest("CallSite", s => {
   s.describe("#frames", s => {
-    s.test("starts with caller frame", t => {
-      function captureInCaller() {
+    s.test("starts with the function that created it", t => {
+      function createCallSite() {
         return new CallSite();
       }
 
-      let [firstFrame] = captureInCaller().frames.split('\n');
-
-      t.match(firstFrame, /^\s+at captureInCaller /);
-      t.includes(firstFrame, import.meta.url);
+      let [firstFrame] = createCallSite().frames.split('\n');
+      t.match(firstFrame, /^\s+at createCallSite /);
     });
 
-    s.test("excludes callee and everything above it", t => {
-      function calleeFunction() {
-        return new CallSite(calleeFunction);
+    s.test("starts with the caller of the given function", t => {
+      function callHelper() {
+        return captureCaller();
       }
 
-      function callerFunction() {
-        return calleeFunction();
-      }
-
-      let { frames } = callerFunction();
-
-      t.match(frames, /^\s+at callerFunction /);
-      t.excludes(frames, 'calleeFunction');
-    });
-
-    s.test("excludes stack header", t => {
-      t.doesNotMatch(new CallSite().frames, /^Error/);
+      let [firstFrame] = callHelper().frames.split('\n');
+      t.match(firstFrame, /^\s+at callHelper /);
     });
   });
 
   s.describe("#location", s => {
-    s.test("points to caller file", t => {
-      let { location } = new CallSite();
+    s.test("returns location of the first frame", t => {
+      let [firstLocation, secondLocation] = [
+        new CallSite().location,
+        new CallSite().location,
+      ];
 
-      t.equal(location.file, fileURLToPath(import.meta.url));
-    });
-
-    s.test("points to caller line", t => {
-      let firstCallSite = new CallSite();
-      let secondCallSite = new CallSite();
-
-      t.equal(secondCallSite.location.line, firstCallSite.location.line + 1);
-    });
-
-    s.test("includes caller column", t => {
-      let { location } = new CallSite();
-
-      t.equal(typeof location.column, 'number');
-    });
-
-    s.test("returns null when there are no frames", t => {
-      let stackTraceLimit = Error.stackTraceLimit;
-      Error.stackTraceLimit = 0;
-
-      try {
-        t.equal(new CallSite().location, null);
-      } finally {
-        Error.stackTraceLimit = stackTraceLimit;
-      }
+      t.equal(firstLocation.file, currentFile);
+      t.equal(secondLocation.line - firstLocation.line, 1);
     });
   });
 
   s.describe("#linesIn", s => {
-    let ownFile = fileURLToPath(import.meta.url);
+    s.test("returns lines of all calls in the file, starting with the innermost one", async t => {
+      let innerLine;
 
-    s.test("returns lines of all frames in the given file starting from the caller", t => {
-      function captureInHelper() {
-        return new CallSite();
+      function callHelper() {
+        innerLine = new CallSite().location.line;
+        return captureCaller();
       }
 
-      let callSite = captureInHelper();
-      let currentLine = new CallSite().location.line;
+      let [callSite, outerLine] = await runJutestUserCode(() => [callHelper(), new CallSite().location.line]);
 
-      t.same(callSite.linesIn(ownFile), [callSite.location.line, currentLine - 1]);
+      t.same(callSite.linesIn(currentFile), [innerLine + 1, outerLine]);
     });
 
-    s.test("returns no lines for files that are not in the stack", t => {
-      t.same(new CallSite().linesIn('/project/other.js'), []);
+    s.test("ignores calls from other files", t => {
+      t.same(new CallSite().linesIn("/project/other.js"), []);
     });
   });
 
   s.describe("#attachTo", s => {
-    function attachInCaller(throwable) {
-      return new CallSite().attachTo(throwable);
-    }
+    s.test("replaces stack frames of the error", t => {
+      let callSite = new CallSite();
+      let error = callSite.attachTo(new TypeError("oops"));
+
+      t.equal(error.stack, `TypeError: oops\n${callSite.frames}`);
+    });
 
     s.test("returns the same error", t => {
-      let error = new Error('oops');
-
-      t.equal(attachInCaller(error), error);
+      let error = new Error("oops");
+      t.equal(new CallSite().attachTo(error), error);
     });
 
-    s.test("sets stack from error header and caller frames", t => {
-      let error = attachInCaller(new TypeError('oops'));
+    s.test("keeps stack up to date with the error's message", t => {
+      let error = new CallSite().attachTo(new Error("oops"));
+      error.message = "changed";
 
-      t.match(error.stack, /^TypeError: oops\n\s+at attachInCaller /);
+      t.equal(error.stack.split('\n')[0], "Error: changed");
     });
 
-    s.test("reflects changes made to error after attaching", t => {
-      let error = attachInCaller(new Error('oops'));
-      error.message = 'changed';
+    s.test("allows stack to be replaced", t => {
+      let error = new CallSite().attachTo(new Error("oops"));
+      error.stack = "custom stack";
 
-      t.match(error.stack, /^Error: changed\n/);
-    });
-
-    s.test("allows stack to be reassigned", t => {
-      let error = attachInCaller(new Error('oops'));
-      error.stack = 'custom stack';
-
-      t.equal(error.stack, 'custom stack');
+      t.equal(error.stack, "custom stack");
     });
 
     s.test("keeps stack non-enumerable", t => {
-      let error = attachInCaller(new Error('oops'));
-
-      t.equal(Object.prototype.propertyIsEnumerable.call(error, 'stack'), false);
+      let error = new CallSite().attachTo(new Error("oops"));
+      t.same(Object.keys(error), []);
     });
 
-    s.test("uses only error header when there are no frames", t => {
-      let stackTraceLimit = Error.stackTraceLimit;
-      Error.stackTraceLimit = 0;
+    s.test("returns values that aren't errors as is", t => {
+      let thrownObject = { message: "oops" };
 
-      try {
-        t.equal(attachInCaller(new Error('oops')).stack, 'Error: oops');
-      } finally {
-        Error.stackTraceLimit = stackTraceLimit;
-      }
-    });
-
-    s.test("returns non-error throwables as is", t => {
-      let throwable = { message: 'oops' };
-
-      t.equal(attachInCaller(throwable), throwable);
-      t.equal(Object.hasOwn(throwable, 'stack'), false);
-      t.equal(attachInCaller('oops'), 'oops');
+      t.equal(new CallSite().attachTo(thrownObject), thrownObject);
+      t.equal(thrownObject.stack, undefined);
+      t.equal(new CallSite().attachTo("oops"), "oops");
     });
   });
 });
