@@ -102,12 +102,7 @@ yarn jutest ./tests/cart.test.js:26 # 1 failed
 - [Extending jutest](docs/extending.md): custom assertions and reporters, running tests from code
 - [Mutation testing](docs/mutation-testing.md): checking that tests fail when the code is broken
 
-For coding agents:
-
-- [Writing jutest tests](docs/agents/writing-tests.md): concise API reference
-- [Verifying tests with mutations](docs/agents/verifying-tests.md): workflow for proving that tests catch bugs
-
-The docs are included in the npm package, so you can link to them from your project's agent instructions as `node_modules/jutest/docs/agents/writing-tests.md`.
+The docs are included in the npm package. To teach coding agents how to use jutest, point them to `node_modules/jutest/docs/guide.md` and `node_modules/jutest/docs/mutation-testing.md`.
 
 ## License
 

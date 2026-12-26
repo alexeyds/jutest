@@ -194,3 +194,16 @@ console.log(success, testCounts.failed);
 ```
 
 It accepts the same [configuration](guide.md#configuration).
+
+## MutationRunner
+
+`MutationRunner` runs [mutation cases](mutation-testing.md#case-format) from code:
+
+```js
+import { MutationRunner } from "jutest/mutation-runner";
+
+let runner = await MutationRunner.init({ casesText });
+let { success, baselineRunResult, mutationCaseResults } = await runner.run();
+```
+
+`baselineRunResult` is the `runResult` of tests without mutations. If it's not successful, `mutationCaseResults` is empty. If any of the cases are invalid, only `{ success: false }` is returned.

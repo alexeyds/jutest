@@ -7,8 +7,8 @@ description: Write, change and verify tests in this repository, which are writte
 
 Read these before you start:
 
-1. [docs/agents/writing-tests.md](../../../docs/agents/writing-tests.md): jutest API and how to choose assertions
-2. [docs/agents/verifying-tests.md](../../../docs/agents/verifying-tests.md): how to prove that tests catch bugs
+1. [docs/guide.md](../../../docs/guide.md): writing and running tests, assertions, hooks and tags
+2. [docs/mutation-testing.md](../../../docs/mutation-testing.md): how to write mutation cases and read their results
 
 Then write the tests, run them and verify each one with a mutation. Running tests and mutations is a part of this skill and doesn't need a separate permission.
 

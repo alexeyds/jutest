@@ -1,37 +1,8 @@
 # Mutation testing
 
-`jutest-mutations` checks that your tests fail when you deliberately break the code. A test that still passes isn't testing what you think it is.
-
-Unlike other mutation testing tools, it doesn't generate mutations or calculate a score. You write the mutations and list the tests that should catch them. It's quick enough to use right after writing a test, both for people and for coding agents.
-
-- [Example](#example)
-- [Case format](#case-format)
-- [Results](#results)
-- [Custom command](#custom-command)
-- [Running from code](#running-from-code)
+`jutest-mutations` applies the mutations you write to the code and checks that the tests you list fail with them. Files on disk are never changed. It doesn't generate mutations or calculate a score.
 
 ## Example
-
-`lib/price.js`:
-
-```js
-export function addTax(price, tax) {
-  return price + tax;
-}
-```
-
-`tests/price.test.js`:
-
-```js
-import { jutest } from "jutest";
-import { addTax } from "../lib/price.js";
-
-jutest("addTax()", s => {
-  s.test("adds tax to the price", t => {
-    t.equal(addTax(100, 20), 120);
-  });
-});
-```
 
 Cases are read from stdin:
 
@@ -51,7 +22,7 @@ Test: tests/price.test.js
 EOF
 ```
 
-The test fails with this mutation, so the case is verified:
+Output:
 
 ```
 Mutations:
@@ -60,7 +31,7 @@ Mutations:
 
      Mutate: ./lib/price.js (applied)
 
-     Test: ./tests/price.test.js (1 of 1 listed tests failed, 1 of 1 in total)
+     Test: ./tests/price.test.js (1 of 1 listed tests failed, 1 of 4 in total)
      - addTax() adds tax to the price: failed as expected
 
          expected: 120
@@ -74,23 +45,31 @@ Mutations:
 Total: 1, Not verified: 0
 ```
 
-Files on disk are never changed.
-
 ## Case format
 
-You can pass any number of cases. Each one starts with a `# title` and needs at least one `Mutate:` and one `Test:` block, in any order. All paths are relative to the root directory.
+Input can have any number of cases. Each one is a `# title` followed by at least one `Mutate:` and one `Test:` block, in any order. Paths are relative to the root directory, which is the current one by default. Quote `'EOF'`, or the shell will change `$` and backticks in the code.
 
-**`Mutate:`** is followed by a file and one or more search blocks.
+**`Mutate: <file>`** is followed by one or more search blocks:
 
-- The search text must match the file exactly, including indentation, and be found in it exactly once. Add surrounding lines to make it unique.
-- Multiple blocks for the same file are applied one after another.
-- Leave the replacement empty to delete code.
+- The search text has to match the file exactly, including indentation, and be found in it only once. Add surrounding lines to make it unique.
+- An empty replacement deletes the code.
+- Blocks for the same file are applied in order, each one to the result of the previous one.
 
-**`Test:`** is followed by a file and one or more test names, each starting with `- `.
+**`Test: <file>`** is followed by one or more full test names, each on its own line starting with `- `.
 
-- Use [full names](writing-tests.md#names), including names of suites. Failed tests are printed with their full names.
+A full name is made of the names of all parent suites and the test, joined with spaces. Names that start with `.`, `#` or `:` are joined without a space:
 
-One case can break multiple files and list tests from multiple files:
+```js
+jutest("Cart", s => {
+  s.describe("#total", s => {
+    s.test("includes discount", t => {});
+  });
+});
+```
+
+This test is `Cart#total includes discount`. `s.addName` and [shared instances](guide.md#sharing-hooks-between-files) can add to the name as well. Failed tests are always printed with their full names.
+
+A case can mutate multiple files and list tests from multiple files. All of its mutations are applied together:
 
 ```
 # discount is ignored
@@ -115,33 +94,32 @@ Test: tests/cart.test.js
 - Cart#total includes discount
 ```
 
-All mutations of a case are applied together. To check them separately, write a case for each.
-
 ## Results
 
-First, all listed test files are run without mutations. If anything in them fails, mutations are not run. Then the files of each case are run with its mutations.
+1. All cases are validated. If any of them is invalid, nothing is run.
+2. All listed test files are run without mutations. If anything fails, mutations are not run.
+3. The test files of each case are run with its mutations, separately from other cases.
 
-A case is **verified** when:
+Test files are always run as a whole, and tests that aren't listed can either pass or fail. A case is **verified** if every listed test failed, every mutated file was loaded and there were no errors outside of tests.
 
-- every listed test failed
-- every mutated file was loaded
-- there were no errors outside of tests
-
-Other tests in the same files can either pass or fail.
-
-| Result | What it means |
+| Output | Meaning |
 |---|---|
-| `still passes` | the test doesn't notice the mutation: improve the test, or check that the mutation really changes behavior |
-| `not found or did not run` | the name is wrong or not full |
+| `failed as expected` | the test failed, its error is printed below |
+| `still passes` | the test doesn't notice the mutation, or the mutation doesn't change behavior |
+| `not found or did not run` | no test in this file has exactly this full name, or the run stopped before it |
 | `skipped` | the test is skipped |
-| `never loaded` | tests don't import the mutated file |
-| `Errors:` | the mutated code can't be loaded, usually because of a syntax error |
+| `never loaded` | none of the case's test files import the mutated file |
+| `Errors:` | an error outside of tests, for example mutated code with a syntax error |
+| `Some mutation cases are invalid` | cases with a wrong format, file path or search text are listed with the reason |
+| `Mutations were not run` | tests fail without mutations, their failures are printed above |
 
-Exit code is 0 if all cases are verified, and 1 otherwise. Invalid cases are listed with the reason, and nothing is run until all of them are fixed.
+`failed as expected` doesn't mean that the test failed for the right reason. Any error counts, including a timeout or a `TypeError` from code that the mutation broke. The printed error shows whether it was the test's own assertion.
+
+Exit code is 0 if all cases are verified, and 1 otherwise.
 
 ## Custom command
 
-`jutest-mutations` doesn't know about the config in your `bin/test`. If your tests need a [setup file](running-tests.md#setup-file), create a separate command, such as `bin/check-mutations`:
+`jutest-mutations` doesn't use the [configuration](guide.md#configuration) from your test command. If tests need a [setup file](guide.md#setup-file) or other options, create a separate command, such as `bin/check-mutations`:
 
 ```js
 #!/usr/bin/env node
@@ -153,40 +131,8 @@ await runMutationsCli({
 });
 ```
 
-| Option | Default | Description |
-|---|---|---|
-| `casesText` | read from `input` | text with the cases |
-| `input` | `process.stdin` | stream to read the cases from |
-| `args` | `process.argv.slice(2)` | arguments, only `--help` is supported |
-| `runCommand` | detected | command to show in usage |
+It accepts `rootDir`, `setupFile`, `testTimeout`, `fileLoadTimeout`, `output` and `runCommand`.
 
-`rootDir`, `setupFile`, `testTimeout`, `fileLoadTimeout` and `output` work the same way as in the [main configuration](running-tests.md#configuration).
+[Preprocessors](guide.md#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.
 
-Compilers have to use the source they get from Node.js and not read files on their own, see [Babel and others](running-tests.md#babel-and-others).
-
-## Running from code
-
-```js
-import { MutationRunner } from "jutest/mutation-runner";
-
-let casesText = `
-# tax is not added
-
-Mutate: lib/price.js
-<<<<<<< SEARCH
-  return price + tax;
-=======
-  return price;
->>>>>>> REPLACE
-
-Test: tests/price.test.js
-- addTax() adds tax to the price
-`;
-
-let runner = await MutationRunner.init({ casesText });
-let { success, mutationCaseResults } = await runner.run();
-
-console.log(success, mutationCaseResults?.map(result => result.success));
-```
-
-`run()` returns `{ success, baselineRunResult, mutationCaseResults }`, or only `{ success: false }` if the cases are invalid. `baselineRunResult` is a [run result](reporters.md#run-result) without mutations. If it's not successful, `mutationCaseResults` is empty.
+To run cases from code, see [MutationRunner](extending.md#mutationrunner).
