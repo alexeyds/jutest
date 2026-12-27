@@ -1,0 +1,100 @@
+Test: tests/utils/create-mixin.test.js
+
+# no slot
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+  defineLazySlot(targetClass.prototype, slot, mixinClass);
+=======
+>>>>>>> REPLACE
+
+# instance not remembered
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+return defineSlotValue(this, slot, new mixinClass());
+=======
+return new mixinClass();
+>>>>>>> REPLACE
+
+# instance shared by hosts
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+defineSlotValue(this, slot,
+=======
+defineSlotValue(targetPrototype, slot,
+>>>>>>> REPLACE
+
+# everything is exposed
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+expose === EXPOSE_ALL ?
+=======
+true ?
+>>>>>>> REPLACE
+
+# expose all unsupported
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+expose === EXPOSE_ALL ? publicMemberNames(mixinClass.prototype) : expose
+=======
+expose === EXPOSE_ALL ? [] : expose
+>>>>>>> REPLACE
+
+# accessors are not forwarded
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+mixinDescriptor?.get || mixinDescriptor?.set
+=======
+false
+>>>>>>> REPLACE
+
+# inherited descriptors not found
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+current = Object.getPrototypeOf(current)
+=======
+current = null
+>>>>>>> REPLACE
+
+# own methods overwritten
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+names.filter(name => !Object.hasOwn(targetPrototype, name))
+=======
+names
+>>>>>>> REPLACE
+
+# enumerable forwarders and slot
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+name),
+      configurable: true,
+      enumerable: false
+=======
+name),
+      configurable: true,
+      enumerable: true
+>>>>>>> REPLACE
+
+# slot shared between mixins
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+Symbol(`${mixinClass.name}Mixin`)
+=======
+Symbol.for(`${mixinClass.name}Mixin`)
+>>>>>>> REPLACE
+
+# primitives unchecked
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+typeof value === 'object' && value !== null && slot in value
+=======
+value?.[slot] !== undefined || typeof value !== 'object' || value === null
+>>>>>>> REPLACE
+
+# of ignores missing mixin
+Mutate: lib/utils/create-mixin.js
+<<<<<<< SEARCH
+return host[slot];
+=======
+return host[slot] ?? new mixinClass();
+>>>>>>> REPLACE

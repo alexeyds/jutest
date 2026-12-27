@@ -1,0 +1,96 @@
+Test: tests/utils/serialize-error.test.js
+
+# stack is not split
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+splitStack(thrown.stack, message)
+=======
+{ header: thrown.stack, frames: null }
+>>>>>>> REPLACE
+
+# only first header line
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+lines.slice(0, firstFrameIndex).join('\n')
+=======
+lines.slice(0, Math.min(1, firstFrameIndex)).join('\n')
+>>>>>>> REPLACE
+
+# frames not trimmed
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+trimStackFrames(lines.slice(firstFrameIndex))
+=======
+lines.slice(firstFrameIndex)
+>>>>>>> REPLACE
+
+# empty frames kept
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+frames.length > 0 ? frames.join('\n') : null
+=======
+frames.join('\n')
+>>>>>>> REPLACE
+
+# frameless stack not used as header
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+header: stack, frames: null
+=======
+header: '', frames: null
+>>>>>>> REPLACE
+
+# no header fallback
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+header: header || fallbackHeader
+=======
+header
+>>>>>>> REPLACE
+
+# missing stack is converted to a string
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+  if (typeof thrown.stack !== 'string') {
+    return { message, header: fallbackHeader, stack: null };
+  }
+
+=======
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+splitStack(thrown.stack, message)
+=======
+splitStack(String(thrown.stack), message)
+>>>>>>> REPLACE
+
+# strings inspected
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+typeof value === 'string' ? value : inspect(value)
+=======
+inspect(value)
+>>>>>>> REPLACE
+
+# values stringified
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+typeof value === 'string' ? value : inspect(value)
+=======
+String(value)
+>>>>>>> REPLACE
+
+# message lines are treated as frames
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+index > messageLastLineIndex && isStackFrame(line)
+=======
+isStackFrame(line)
+>>>>>>> REPLACE
+
+# message is also searched for inside of frames
+Mutate: lib/utils/serialize-error.js
+<<<<<<< SEARCH
+messageStart === -1 || linesBeforeMessage.some(isStackFrame)
+=======
+messageStart === -1
+>>>>>>> REPLACE

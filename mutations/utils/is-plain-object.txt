@@ -1,0 +1,45 @@
+Test: tests/utils/is-plain-object.test.js
+
+# any object
+Mutate: lib/utils/is-plain-object.js
+<<<<<<< SEARCH
+    && value !== null
+    && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+=======
+    && value !== null;
+>>>>>>> REPLACE
+
+# null prototype unsupported
+Mutate: lib/utils/is-plain-object.js
+<<<<<<< SEARCH
+[Object.prototype, null]
+=======
+[Object.prototype]
+>>>>>>> REPLACE
+
+# literals unsupported
+Mutate: lib/utils/is-plain-object.js
+<<<<<<< SEARCH
+[Object.prototype, null]
+=======
+[null]
+>>>>>>> REPLACE
+
+# null allowed
+Mutate: lib/utils/is-plain-object.js
+<<<<<<< SEARCH
+    && value !== null
+    && [Object.prototype, null].includes(Object.getPrototypeOf(value))
+=======
+    && (value === null || [Object.prototype, null].includes(Object.getPrototypeOf(value)))
+>>>>>>> REPLACE
+
+# only prototype-based exclusion
+Mutate: lib/utils/is-plain-object.js
+<<<<<<< SEARCH
+typeof value === 'object'
+    && value !== null
+    && [Object.prototype, null].includes(Object.getPrototypeOf(value))
+=======
+value !== null && (typeof value !== 'object' || [Object.prototype, null].includes(Object.getPrototypeOf(value)))
+>>>>>>> REPLACE

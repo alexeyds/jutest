@@ -23,15 +23,7 @@ Import code as `#utils/deep-merge`, without an extension, and test helpers as `#
 
 ## Testing
 
-After changing behavior in `lib/`, test it yourself by following the mutation testing part of the `jutest` skill:
-
-1. List the intended behavior and edge cases from the task, not from the code you wrote.
-2. Add the missing tests and verify them with mutations.
-3. Fix the bugs you find, then check them again.
-
-Only use a subagent for this when asked to.
-
-Skip this for changes that don't affect behavior, such as docs, renaming and formatting. For those, only run the existing tests if code was changed.
+After changing behavior in `lib/`, add tests following the testing part of the `jutest` skill
 
 ### Stable and local versions
 

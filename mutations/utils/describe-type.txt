@@ -1,0 +1,22 @@
+Test: tests/utils/describe-type.test.js
+
+# only typeof
+Mutate: lib/utils/describe-type.js
+<<<<<<< SEARCH
+  if (value === null) {
+    return 'null';
+  } else if (typeof value === 'object') {
+    return value.constructor?.name ?? 'Object';
+  } else {
+    return typeof value;
+  }
+=======
+  return typeof value;
+>>>>>>> REPLACE
+
+# primitives not described
+Mutate: lib/utils/describe-type.js
+<<<<<<< SEARCH
+    return typeof value;
+=======
+>>>>>>> REPLACE

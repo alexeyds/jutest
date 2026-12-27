@@ -1,0 +1,72 @@
+Test: tests/utils/parse-frame-location.test.js
+
+# frames with a function name are not supported
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+frame.match(NAMED_FRAME_PATTERN) ?? frame.match(ANONYMOUS_FRAME_PATTERN)
+=======
+frame.match(ANONYMOUS_FRAME_PATTERN)
+>>>>>>> REPLACE
+
+# frames without a function name are not supported
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+frame.match(NAMED_FRAME_PATTERN) ?? frame.match(ANONYMOUS_FRAME_PATTERN)
+=======
+frame.match(NAMED_FRAME_PATTERN)
+>>>>>>> REPLACE
+
+# async frames without a function name are not supported
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+(?:async )?(?<path>.+)
+=======
+(?<path>.+)
+>>>>>>> REPLACE
+
+# urls kept
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+path.startsWith('file://') ? fileURLToPath(path) : path
+=======
+path
+>>>>>>> REPLACE
+
+# internal modules treated as urls
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+path.startsWith('file://') ? fileURLToPath(path) : path
+=======
+path.startsWith('/') ? path : path.slice(path.indexOf(':') + 1)
+>>>>>>> REPLACE
+
+# unmatched frames get empty location
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+    return null;
+=======
+    return { file: null, line: null, column: null };
+>>>>>>> REPLACE
+
+# parentheses are not allowed in paths of frames with a function name
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+(?!eval at )(?<path>.+)
+=======
+(?!eval at )(?<path>[^()]+)
+>>>>>>> REPLACE
+
+# parentheses are not allowed in paths of frames without a function name
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+(?:async )?(?<path>.+)
+=======
+(?:async )?(?<path>[^()]+)
+>>>>>>> REPLACE
+
+# eval frames are not excluded
+Mutate: lib/utils/parse-frame-location.js
+<<<<<<< SEARCH
+(?!eval at )
+=======
+>>>>>>> REPLACE

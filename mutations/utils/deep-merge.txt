@@ -1,0 +1,41 @@
+Test: tests/utils/deep-merge.test.js
+
+# target dropped
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+{ ...target }
+=======
+{}
+>>>>>>> REPLACE
+
+# source ignored
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+deepMerge(targetValue, sourceValue) : sourceValue
+=======
+deepMerge(targetValue, sourceValue) : targetValue ?? sourceValue
+>>>>>>> REPLACE
+
+# shallow
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+areBothMergeable ? deepMerge(targetValue, sourceValue) : sourceValue
+=======
+sourceValue
+>>>>>>> REPLACE
+
+# instances merged
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+isPlainObject(targetValue) && isPlainObject(sourceValue)
+=======
+isPlainObject(targetValue) && typeof sourceValue === 'object' && sourceValue !== null
+>>>>>>> REPLACE
+
+# target mutated
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+{ ...target }
+=======
+target
+>>>>>>> REPLACE

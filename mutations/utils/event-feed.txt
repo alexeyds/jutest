@@ -1,0 +1,51 @@
+Test: tests/utils/event-feed.test.js
+
+# listeners not added
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+this.#listeners.add(listener);
+=======
+>>>>>>> REPLACE
+
+# duplicates kept
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+new Set()
+=======
+[]
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+this.#listeners.add(listener)
+=======
+this.#listeners.push(listener)
+>>>>>>> REPLACE
+
+# listeners not removed
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+this.#listeners.delete(listener);
+=======
+>>>>>>> REPLACE
+
+# everything removed
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+this.#listeners.delete(listener);
+=======
+this.#listeners.clear();
+>>>>>>> REPLACE
+
+# not cleared
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+this.#listeners.clear();
+=======
+>>>>>>> REPLACE
+
+# everything exposed
+Mutate: lib/utils/event-feed.js
+<<<<<<< SEARCH
+expose: ['onEvent', 'offEvent']
+=======
+expose: 'all'
+>>>>>>> REPLACE

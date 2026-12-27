@@ -1,0 +1,25 @@
+Test: tests/utils/original-timers.test.js
+
+# global timeouts
+Mutate: lib/utils/original-timers.js
+<<<<<<< SEARCH
+  setTimeout,
+=======
+  setTimeout: (...args) => globalThis.setTimeout(...args),
+>>>>>>> REPLACE
+
+# not cleared
+Mutate: lib/utils/original-timers.js
+<<<<<<< SEARCH
+  clearTimeout,
+=======
+  clearTimeout: () => {},
+>>>>>>> REPLACE
+
+# global clock
+Mutate: lib/utils/original-timers.js
+<<<<<<< SEARCH
+performance.now.bind(performance)
+=======
+() => performance.now()
+>>>>>>> REPLACE
