@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+
+import { execFileSync } from "child_process";
+import path from "path";
+import packageJson from "../package.json" with { type: "json" };
+
+let rootDir = path.resolve(import.meta.dirname, '..');
+let packageUrl = packageJson.repository.url;
+let repositoryUrl = packageUrl.replace(/^git\+/, '');
+
+let remoteRef = execFileSync('git', ['ls-remote', '--exit-code', repositoryUrl, 'refs/heads/master'], { encoding: 'utf8' });
+let [latestCommit] = remoteRef.split('\t');
+
+console.log(`Installing jutest-stable from ${latestCommit}`);
+execFileSync('yarn', ['add', '--dev', `jutest-stable@${packageUrl}#${latestCommit}`], { cwd: rootDir, stdio: 'inherit' });

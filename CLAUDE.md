@@ -1,6 +1,6 @@
 # Jutest
 
-JavaScript unit testing library without runtime dependencies. Its own tests run on a published version of jutest, installed as `jutest-stable`.
+JavaScript unit testing library without runtime dependencies. Its own tests run on an earlier version of jutest, installed as `jutest-stable`.
 
 ## Structure
 
@@ -35,7 +35,7 @@ Skip this for changes that don't affect behavior, such as docs, renaming and for
 
 ### Stable and local versions
 
-- Test files import `jutest` from `"jutest-stable"`, which runs and checks the tests. New features can't be used in them until they are published and `jutest-stable` is updated.
+- Test files import `jutest` from `"jutest-stable"`, which runs and checks the tests. New features can't be used in them until they are pushed to master and `jutest-stable` is updated with `yarn update-stable`.
 - Fixtures are run by the code in `lib/`, so they import `"jutest"`, which is always the local version. Tests of the public entry points import `"jutest/assertions"` and `"jutest/reporters"` for the same reason.
 
 If a file uses the wrong one, it fails to load with "Top-level specs can only be added while their test file is being loaded".
