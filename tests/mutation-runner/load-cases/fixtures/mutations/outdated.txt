@@ -1,0 +1,7 @@
+# outdated
+Mutate: price.js
+<<<<<<< SEARCH
+price = 50
+=======
+price = 0
+>>>>>>> REPLACE

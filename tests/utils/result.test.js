@@ -28,6 +28,21 @@ jutest("Result", s => {
     });
   });
 
+  s.describe("#all", s => {
+    s.test("combines values of successful results", t => {
+      t.same(Result.all([Result.success(1), Result.success(2)]), Result.success([1, 2]));
+    });
+
+    s.test("fails with errors of all failed results", t => {
+      let result = Result.all([Result.failure(["one", "two"]), Result.success(1), Result.failure(["three"])]);
+      t.same(result, Result.failure(["one", "two", "three"]));
+    });
+
+    s.test("is successful without results", t => {
+      t.same(Result.all([]), Result.success([]));
+    });
+  });
+
   s.describe("#run", s => {
     s.test("returns successful result with the returned value", async t => {
       let result = await Result.run(() => 1);
