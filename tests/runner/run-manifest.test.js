@@ -8,13 +8,15 @@ let helperFile = path.join(testFilesDir, 'helper.js');
 let ignoredTestFile = path.join(testFilesDir, 'ignored', 'ignored.test.js');
 let nestedTestFile = path.join(testFilesDir, 'nested', 'second.test.js');
 
-function initManifest(options) {
-  return RunManifest.init({
+async function initManifest(options) {
+  let { value } = await RunManifest.init({
     rootDir: testFilesDir,
     includeTestFilePatterns: ['*.test.js'],
     excludeTestPaths: [],
     ...options,
   });
+
+  return value;
 }
 
 jutest.describe("RunManifest", s => {
@@ -41,6 +43,17 @@ jutest.describe("RunManifest", s => {
       });
 
       t.same(manifest.testFiles, [firstTestFile, helperFile, nestedTestFile]);
+    });
+
+    s.test("fails when files can't be discovered", async t => {
+      let { errors } = await RunManifest.init({
+        rootDir: testFilesDir,
+        locationsToRun: ['missing.test.js'],
+        includeTestFilePatterns: [],
+        excludeTestPaths: [],
+      });
+
+      t.same(errors, [`Can't read ${path.join(testFilesDir, 'missing.test.js')} (ENOENT)`]);
     });
 
     s.test("keeps given tags", async t => {

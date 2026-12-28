@@ -96,5 +96,19 @@ jutest.describe("Runner", { startsWorker: true }, s => {
       t.same(runResult.testCounts, { total: 2, passed: 0, failed: 1, skipped: 0, notRun: 1 });
       t.same(runResult.errors.map(({ title }) => title), ['Run stopped while running "exiting test"']);
     });
+
+    s.test("reports invalid locations without running anything", async t => {
+      let { runResult, hookCalls } = await runFixture('missing.js');
+      let [runStart, error, runEnd] = hookCalls;
+
+      t.same(hookCalls.map(({ hookName }) => hookName), ['onRunStart', 'onError', 'onRunEnd']);
+      t.same(runStart.args, [{ testFiles: [], testLines: {}, includeTags: {}, excludeTags: {}, seed: null }]);
+      t.same(error.args, [{ title: `Can't read ${path.join(fixturesDir, 'missing.js')} (ENOENT)`, error: null }]);
+      t.equal(runEnd.args[0], runResult);
+
+      t.equal(runResult.success, false);
+      t.same(runResult.errors, error.args);
+      t.equal(runResult.testCounts.total, 0);
+    });
   });
 });

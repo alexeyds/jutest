@@ -8,8 +8,14 @@ let helperFile = path.join(rootDir, "helper.js");
 let ignoredFile = path.join(rootDir, "ignored/ignored.txt");
 let nestedFile = path.join(rootDir, "nested/second.txt");
 
-function discover(locations, { includePatterns=["*.txt"], excludePaths=[] }={}) {
-  return discoverFilesToRun(locations, { rootDir, includePatterns, excludePaths });
+async function discover(locations, { includePatterns=["*.txt"], excludePaths=[] }={}) {
+  let { value } = await discoverFilesToRun(locations, { rootDir, includePatterns, excludePaths });
+  return value;
+}
+
+async function discoverErrors(locations) {
+  let { errors } = await discoverFilesToRun(locations, { rootDir, includePatterns: ["*.txt"], excludePaths: [] });
+  return errors;
 }
 
 async function discoverPaths(locations, options) {
@@ -38,10 +44,6 @@ jutest("discoverFilesToRun", s => {
     s.test("can be empty", async t => {
       t.same(await discover([]), []);
     });
-
-    s.test("have to exist", async t => {
-      await t.async.rejects(discover(["missing.txt"]), "ENOENT");
-    });
   });
 
   s.describe("line numbers", s => {
@@ -60,9 +62,24 @@ jutest("discoverFilesToRun", s => {
       t.same(await discover(["nested/second.txt:4", "nested"]), [{ file: nestedFile, lines: [] }]);
       t.same(await discover(["first.txt", "first.txt:4"]), [{ file: firstFile, lines: [] }]);
     });
+  });
 
-    s.test("can't be used with directories", async t => {
-      await t.async.rejects(discover(["nested:4"]), "Line numbers can only be used with files");
+  s.describe("errors", s => {
+    s.test("include locations that don't exist", async t => {
+      t.same(await discoverErrors(["missing.txt"]), [`Can't read ${path.join(rootDir, "missing.txt")} (ENOENT)`]);
+    });
+
+    s.test("include line numbers of directories", async t => {
+      t.same(await discoverErrors(["nested:4"]), [
+        `Line numbers can only be used with files, but ${path.join(rootDir, "nested")} is a directory`,
+      ]);
+    });
+
+    s.test("are returned for all invalid locations", async t => {
+      t.same(await discoverErrors(["missing.txt", "first.txt", "other.txt"]), [
+        `Can't read ${path.join(rootDir, "missing.txt")} (ENOENT)`,
+        `Can't read ${path.join(rootDir, "other.txt")} (ENOENT)`,
+      ]);
     });
   });
 

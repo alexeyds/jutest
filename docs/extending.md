@@ -195,6 +195,8 @@ console.log(success, testCounts.failed);
 
 It accepts the same [configuration](guide.md#configuration).
 
+If any of the locations is invalid, such as a missing file, no tests are run. The result then has `success: false` and the reasons in `errors`, and reporters get an empty `runManifest`.
+
 ## MutationRunner
 
 `MutationRunner` runs [mutation cases](mutation-testing.md#case-format) from code:
