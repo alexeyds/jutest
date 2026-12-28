@@ -19,7 +19,7 @@ async function runFixture(name, config) {
   let hookCalls = [];
   let runner = await Runner.init({
     rootDir: fixturesDir,
-    locationsToRun: [name],
+    locations: [name],
     order: 'defined',
     reporters: [[RecordingReporter, { hookCalls }]],
     ...config,

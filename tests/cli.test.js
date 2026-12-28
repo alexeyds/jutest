@@ -82,17 +82,17 @@ async function captureRunCommand(config) {
     }
   }
 
-  await runCli({ rootDir: fixturesDir, args: [], locationsToRun: [], reporters: [ContextReporter], ...config });
+  await captureRunExitCode({ locations: ['passing.js'], reporters: [ContextReporter], ...config });
   return runCommand;
 }
 
 jutest.describe("runCli", { startsWorker: true }, s => {
   s.test("sets failure exit code if run was not successful", async t => {
-    t.equal(await captureRunExitCode({ locationsToRun: ['broken.js'] }), 1);
+    t.equal(await captureRunExitCode({ locations: ['broken.js'] }), 1);
   });
 
   s.test("keeps exit code if run was successful", async t => {
-    t.equal(await captureRunExitCode({ locationsToRun: [] }), undefined);
+    t.equal(await captureRunExitCode({ locations: ['passing.js'] }), undefined);
   });
 
   s.test("detects run command unless it is configured", async t => {
@@ -105,7 +105,7 @@ jutest.describe("runCli arguments", { startsWorker: true }, s => {
   s.test("override configured params", async t => {
     let runManifest = await captureRunManifest({
       args: ['tagged.js', '--tags', 'api', '--seed', '5'],
-      locationsToRun: ['passing.js'],
+      locations: ['passing.js'],
       excludeTags: { slow: true },
       seed: 1,
     });

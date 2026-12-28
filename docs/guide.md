@@ -270,7 +270,7 @@ jutest [options] [locations]
 
 There is no `only`, run a test by its line number instead. Tags are ignored in files that are given with line numbers.
 
-Exit code is 1 if any test failed or a file couldn't be loaded, and 0 otherwise. Without locations nothing is run, and the exit code is 0.
+Exit code is 1 if any test failed, a file couldn't be loaded or there were no test files to run, and 0 otherwise. It's also 0 if [tags](#tags) filter out all tests.
 
 ### Configuration
 
@@ -282,7 +282,7 @@ There is no config file. To change the defaults, write your own command, such as
 import { runCli } from "jutest/cli";
 
 await runCli({
-  locationsToRun: ["tests"],
+  locations: ["tests"],
   runCommand: "yarn test",
 });
 ```
@@ -291,7 +291,7 @@ Make it executable with `chmod +x bin/test` and add it to the scripts in `packag
 
 | Option | Default | Description |
 |---|---|---|
-| `locationsToRun` | `[]` | locations of tests |
+| `locations` | `[]` | locations of tests |
 | `rootDir` | `process.cwd()` | directory that relative paths are resolved from |
 | `includeTestFilePatterns` | `["*.{test,spec}.*"]` | globs for files to run in directories |
 | `excludeTestPaths` | `["node_modules"]` | globs for files and directories to ignore |
@@ -315,7 +315,7 @@ To run tests from code and get the result, see [Runner](extending.md#runner).
 
 ```js
 await runCli({
-  locationsToRun: ["tests"],
+  locations: ["tests"],
   setupFile: "tests/support/setup.js",
 });
 ```

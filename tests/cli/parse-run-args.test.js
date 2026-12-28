@@ -8,7 +8,7 @@ jutest.describe("parseRunArgs", s => {
 
   s.test("parses locations", t => {
     let { config } = parseRunArgs(['tests', 'user.test.js:12,40']);
-    t.same(config, { locationsToRun: ['tests', 'user.test.js:12,40'] });
+    t.same(config, { locations: ['tests', 'user.test.js:12,40'] });
   });
 
   s.test("parses tags with and without values", t => {
@@ -23,7 +23,7 @@ jutest.describe("parseRunArgs", s => {
 
   s.test("does not treat arguments after tags as more tags", t => {
     let { config } = parseRunArgs(['--tags', 'api', 'tests']);
-    t.same(config, { locationsToRun: ['tests'], includeTags: { api: true } });
+    t.same(config, { locations: ['tests'], includeTags: { api: true } });
   });
 
   s.test("parses order", t => {

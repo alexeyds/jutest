@@ -134,7 +134,7 @@ import { reporterPresets } from "jutest/reporters";
 import { SlowTestsReporter } from "./slow-tests-reporter.js";
 
 await runCli({
-  locationsToRun: ["tests"],
+  locations: ["tests"],
   reporters: [
     ...reporterPresets.progressReporterPreset,
     [SlowTestsReporter, { threshold: 100 }],
@@ -187,7 +187,7 @@ These are the most useful properties. Everything is plain data, paths are absolu
 ```js
 import { Runner } from "jutest/runner";
 
-let runner = await Runner.init({ locationsToRun: ["tests"], reporters: [] });
+let runner = await Runner.init({ locations: ["tests"], reporters: [] });
 let { success, testCounts } = await runner.run();
 
 console.log(success, testCounts.failed);
@@ -195,7 +195,7 @@ console.log(success, testCounts.failed);
 
 It accepts the same [configuration](guide.md#configuration).
 
-If any of the locations is invalid, such as a missing file, no tests are run. The result then has `success: false` and the reasons in `errors`, and reporters get an empty `runManifest`.
+If any of the locations is invalid, such as a missing file, or there are no test files in them, no tests are run. The result then has `success: false` and the reasons in `errors`, and reporters get an empty `runManifest`.
 
 ## MutationRunner
 

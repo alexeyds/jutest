@@ -10,7 +10,7 @@ export class Runner {
 
 export interface RunnerConfig {
   rootDir?: string;
-  locationsToRun?: readonly string[];
+  locations?: readonly string[];
   includeTestFilePatterns?: readonly string[];
   excludeTestPaths?: readonly string[];
   includeTags?: TagFilters;

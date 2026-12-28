@@ -11,7 +11,7 @@ jutest.describe("RunnerConfig", s => {
       let config = new RunnerConfig();
 
       t.equal(config.rootDir, process.cwd());
-      t.same(config.locationsToRun, []);
+      t.same(config.locations, []);
       t.same(config.includeTestFilePatterns, ['*.{test,spec}.*']);
       t.same(config.excludeTestPaths, ['node_modules']);
       t.same(config.includeTags, {});
@@ -46,7 +46,7 @@ jutest.describe("RunnerConfig", s => {
     s.test("returns params for choosing tests to run", t => {
       let params = {
         rootDir: '/project',
-        locationsToRun: ['tests'],
+        locations: ['tests'],
         includeTestFilePatterns: ['*.check.js'],
         excludeTestPaths: ['fixtures'],
         includeTags: { api: true },
