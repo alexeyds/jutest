@@ -40,26 +40,10 @@ jutest.describe("RunnerConfig", s => {
       let config = new RunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
       t.equal(config.setupFile, '/project/tests/setup.js');
     });
-  });
 
-  s.describe("#runManifestConfig", s => {
-    s.test("returns params for choosing tests to run", t => {
-      let params = {
-        rootDir: '/project',
-        locations: ['tests'],
-        includeTestFilePatterns: ['*.check.js'],
-        excludeTestPaths: ['fixtures'],
-        includeTags: { api: true },
-        excludeTags: { slow: true },
-        seed: 123,
-      };
-
-      t.same(new RunnerConfig(params).runManifestConfig, params);
-    });
-
-    s.test("has no seed when tests run in defined order", t => {
-      let { runManifestConfig } = new RunnerConfig({ order: 'defined', seed: 123 });
-      t.equal(runManifestConfig.seed, null);
+    s.test("only keeps seed when tests run in random order", t => {
+      t.equal(new RunnerConfig({ order: 'random', seed: 123 }).seed, 123);
+      t.equal(new RunnerConfig({ order: 'defined', seed: 123 }).seed, null);
     });
   });
 
