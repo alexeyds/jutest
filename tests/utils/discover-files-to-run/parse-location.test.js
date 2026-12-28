@@ -1,5 +1,5 @@
 import { jutest } from "jutest-stable";
-import { parseLocation } from "#runner/run-manifest/parse-location";
+import { parseLocation } from "#utils/discover-files-to-run/parse-location";
 
 jutest.describe("parseLocation", s => {
   s.test("returns paths without line numbers as is", t => {
