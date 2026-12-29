@@ -307,8 +307,6 @@ Make it executable with `chmod +x bin/test` and add it to the scripts in `packag
 
 Globs without a slash match names at any depth, globs with a slash match paths from `rootDir`.
 
-To run tests from code and get the result, see [Runner](extending.md#runner).
-
 ### Setup file
 
 `setupFile` is loaded once, before any test files. Use it to register compilers or to prepare global state:

@@ -99,7 +99,7 @@ yarn jutest ./tests/cart.test.js:26 # 1 failed
 
 - [Guide](docs/guide.md): writing and running tests, assertions, hooks, tags and configuration
 - [Coming from Jest or Vitest](docs/guide.md#coming-from-jest-or-vitest)
-- [Extending jutest](docs/extending.md): custom assertions and reporters, running tests from code
+- [Extending jutest](docs/extending.md): custom assertions and reporters
 - [Mutation testing](docs/mutation-testing.md): checking that tests fail when the code is broken
 
 The docs are included in the npm package. To teach coding agents how to use jutest, point them to `node_modules/jutest/docs/guide.md` and `node_modules/jutest/docs/mutation-testing.md`.

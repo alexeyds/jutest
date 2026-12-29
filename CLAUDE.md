@@ -6,7 +6,7 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 
 | Path | Contents |
 |---|---|
-| `lib/*.js`, `lib/*.d.ts` | public entry points and their types, listed in `exports` of `package.json` together with `test-runner` and `mutation-runner` |
+| `lib/*.js`, `lib/*.d.ts` | public entry points and their types, listed in `exports` of `package.json` |
 | `lib/jutest` | API for defining suites, tests and hooks |
 | `lib/assertions` | assertions, matchers and predicates |
 | `lib/test-run/data` | plain data describing a run: test tree, results and events |

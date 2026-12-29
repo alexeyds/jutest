@@ -1,7 +1,7 @@
 import path from "path";
 import { jutest } from "jutest-stable";
 import { TestTree } from "#test-run/data/test-tree/index";
-import { Runner } from "#test-run/test-runner/index";
+import { TestRunner } from "#test-run/test-runner/index";
 
 let fixturesDir = path.join(import.meta.dirname, 'fixtures');
 
@@ -17,7 +17,7 @@ class RecordingReporter {
 
 async function runFixture(name, config) {
   let hookCalls = [];
-  let runner = await Runner.init({
+  let runner = await TestRunner.init({
     rootDir: fixturesDir,
     locations: [name],
     order: 'defined',
@@ -28,7 +28,7 @@ async function runFixture(name, config) {
   return { runResult: await runner.run(), hookCalls };
 }
 
-jutest.describe("Runner", { startsWorker: true }, s => {
+jutest.describe("TestRunner", { startsWorker: true }, s => {
   s.describe("#run", s => {
     s.test("reports run progress and returns its result", async t => {
       let { runResult, hookCalls } = await runFixture('passing.js');

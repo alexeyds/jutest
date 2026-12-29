@@ -180,32 +180,4 @@ These are the most useful properties. Everything is plain data, paths are absolu
 | `runManifest` | `testFiles`, `testLines`, `includeTags`, `excludeTags`, `seed` |
 | `error` | `message`, `header` (name and message), `stack`, `assertionFailure` (`null` for other errors) |
 
-## Runner
-
-`Runner` runs tests from code and returns the `runResult` described [above](#reporter-data). Unlike `runCli`, it doesn't read command line arguments or set the exit code:
-
-```js
-import { Runner } from "jutest/runner";
-
-let runner = await Runner.init({ locations: ["tests"], reporters: [] });
-let { success, testCounts } = await runner.run();
-
-console.log(success, testCounts.failed);
-```
-
-It accepts the same [configuration](guide.md#configuration).
-
-If any of the locations is invalid, such as a missing file, or there are no test files in them, no tests are run. The result then has `success: false` and the reasons in `errors`, and reporters get an empty `runManifest`.
-
-## MutationRunner
-
-`MutationRunner` runs [mutation cases](mutation-testing.md#case-format) from code:
-
-```js
-import { MutationRunner } from "jutest/mutation-runner";
-
-let runner = await MutationRunner.init({ casesText });
-let { success, baselineRunResult, mutationCaseResults } = await runner.run();
-```
-
-`baselineRunResult` is the `runResult` of tests without mutations. If it's not successful, `mutationCaseResults` is empty. If any of the cases are invalid, only `{ success: false }` is returned.
+If any of the locations is invalid, such as a missing file, or there are no test files in them, no tests are run. Reporters then get an empty `runManifest`, and a `runResult` with `success: false` and the reasons in `errors`.

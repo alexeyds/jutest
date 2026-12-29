@@ -3,12 +3,12 @@ import { PassThrough } from "stream";
 import { jutest } from "jutest-stable";
 import { Output } from "#reporters/output";
 import { progressReporterPreset } from "#reporters/presets";
-import { RunnerConfig } from "#test-run/test-runner/runner-config";
+import { TestRunnerConfig } from "#test-run/test-runner/test-runner-config";
 
-jutest.describe("RunnerConfig", s => {
+jutest.describe("TestRunnerConfig", s => {
   s.describe("constructor", s => {
     s.test("sets defaults", t => {
-      let config = new RunnerConfig();
+      let config = new TestRunnerConfig();
 
       t.equal(config.rootDir, process.cwd());
       t.same(config.locations, []);
@@ -27,34 +27,34 @@ jutest.describe("RunnerConfig", s => {
     });
 
     s.test("uses defaults for undefined params", t => {
-      let config = new RunnerConfig({ testTimeout: undefined });
+      let config = new TestRunnerConfig({ testTimeout: undefined });
       t.equal(config.testTimeout, 5000);
     });
 
     s.test("resolves root directory to absolute path", t => {
-      let config = new RunnerConfig({ rootDir: 'project' });
+      let config = new TestRunnerConfig({ rootDir: 'project' });
       t.equal(config.rootDir, path.join(process.cwd(), 'project'));
     });
 
     s.test("resolves setup file from root directory", t => {
-      let config = new RunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
+      let config = new TestRunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
       t.equal(config.setupFile, '/project/tests/setup.js');
     });
 
     s.test("only keeps seed when tests run in random order", t => {
-      t.equal(new RunnerConfig({ order: 'random', seed: 123 }).seed, 123);
-      t.equal(new RunnerConfig({ order: 'defined', seed: 123 }).seed, null);
+      t.equal(new TestRunnerConfig({ order: 'random', seed: 123 }).seed, 123);
+      t.equal(new TestRunnerConfig({ order: 'defined', seed: 123 }).seed, null);
     });
   });
 
   s.describe("#runtimeConfig", s => {
     s.test("returns params for running tests", t => {
       let params = { setupFile: '/project/setup.js', testTimeout: 100, fileLoadTimeout: 200 };
-      t.same(new RunnerConfig(params).runtimeConfig, params);
+      t.same(new TestRunnerConfig(params).runtimeConfig, params);
     });
 
     s.test("can be passed between workers", t => {
-      let { runtimeConfig } = new RunnerConfig();
+      let { runtimeConfig } = new TestRunnerConfig();
       t.same(structuredClone(runtimeConfig), runtimeConfig);
     });
   });
@@ -62,7 +62,7 @@ jutest.describe("RunnerConfig", s => {
   s.describe("#reporterContext", s => {
     s.test("returns details shared between reporters", t => {
       let output = new Output(new PassThrough());
-      let { reporterContext } = new RunnerConfig({ rootDir: '/project', runCommand: 'bin/test', output });
+      let { reporterContext } = new TestRunnerConfig({ rootDir: '/project', runCommand: 'bin/test', output });
 
       t.same(Object.keys(reporterContext).sort(), ['output', 'rootDir', 'runCommand']);
       t.equal(reporterContext.output, output);

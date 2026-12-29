@@ -142,5 +142,3 @@ await runMutationsCli({
 It accepts `rootDir`, `setupFile`, `testTimeout`, `fileLoadTimeout`, `output` and `runCommand`.
 
 [Preprocessors](guide.md#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.
-
-To run cases from code, see [MutationRunner](extending.md#mutationrunner).
