@@ -293,8 +293,8 @@ Make it executable with `chmod +x bin/test` and add it to the scripts in `packag
 |---|---|---|
 | `locations` | `[]` | locations of tests |
 | `rootDir` | `process.cwd()` | directory that relative paths are resolved from |
-| `includeTestFilePatterns` | `["*.{test,spec}.*"]` | globs for files to run in directories |
-| `excludeTestPaths` | `["node_modules"]` | globs for files and directories to ignore |
+| `includeFilePatterns` | `["*.{test,spec}.*"]` | globs for files to run in directories |
+| `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
 | `includeTags`, `excludeTags` | `{}` | same as `--tags` and `--exclude-tags`: `{ type: ["unit", "api"], slow: true }` |
 | `order` | `"random"` | `"random"` or `"defined"` |
 | `seed` | random number | seed for the random order |

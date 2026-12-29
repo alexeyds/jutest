@@ -10,9 +10,9 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `lib/jutest` | API for defining suites, tests and hooks |
 | `lib/assertions` | assertions, matchers and predicates |
 | `lib/test-run/data` | plain data describing a run: test tree, results and events |
-| `lib/test-run/discovery` | finds files to run and builds a run manifest |
+| `lib/test-run/discovery` | finds files by locations, such as test files or mutations |
 | `lib/test-run/runtime` | `runTests`, runs a manifest inside of a worker thread and collects the results |
-| `lib/test-run/test-runner` | configuration and running tests from the main thread |
+| `lib/test-run/test-runner` | configuration, building a run manifest and running tests from the main thread |
 | `lib/test-run/mutation-runner` | mutation testing |
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
@@ -20,7 +20,7 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `scripts` | commands for running tests and mutations of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
 
-Inside `lib/test-run`, both runners use `runtime` and `discovery`, which only depend on `data` and not on each other. `lib/reporters` can only import `data` from it.
+Inside `lib/test-run`, `mutation-runner` is built on top of `test-runner`. Both use `runtime` and `discovery`, which don't depend on the runners or on each other. `lib/reporters` can only import `data` from it.
 
 Import code as `#utils/deep-merge`, without an extension, and test helpers as `#tests/support/output-mock.js`, with it.
 

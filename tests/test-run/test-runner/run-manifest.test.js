@@ -1,6 +1,6 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { RunManifest } from "#test-run/discovery/run-manifest";
+import { RunManifest } from "#test-run/test-runner/run-manifest";
 
 let testFilesDir = path.join(import.meta.dirname, 'fixtures', 'run-manifest');
 let firstTestFile = path.join(testFilesDir, 'first.test.js');
@@ -12,8 +12,8 @@ function initResult(options) {
   return RunManifest.init({
     rootDir: testFilesDir,
     locations: ['first.test.js'],
-    includeTestFilePatterns: ['*.test.js'],
-    excludeTestPaths: [],
+    includeFilePatterns: ['*.test.js'],
+    excludePaths: [],
     ...options,
   });
 }
@@ -42,8 +42,8 @@ jutest.describe("RunManifest", s => {
     s.test("filters files by include and exclude patterns", async t => {
       let manifest = await initManifest({
         locations: [testFilesDir],
-        includeTestFilePatterns: ['*.test.js', 'helper.js'],
-        excludeTestPaths: ['ignored'],
+        includeFilePatterns: ['*.test.js', 'helper.js'],
+        excludePaths: ['ignored'],
       });
 
       t.same(manifest.testFiles, [firstTestFile, helperFile, nestedTestFile]);
@@ -55,7 +55,7 @@ jutest.describe("RunManifest", s => {
     });
 
     s.test("fails when there are no test files in given locations", async t => {
-      let { errors } = await initResult({ locations: ['nested', 'ignored'], includeTestFilePatterns: ['*.spec.js'] });
+      let { errors } = await initResult({ locations: ['nested', 'ignored'], includeFilePatterns: ['*.spec.js'] });
       t.same(errors, ["No test files were found in nested, ignored"]);
     });
 

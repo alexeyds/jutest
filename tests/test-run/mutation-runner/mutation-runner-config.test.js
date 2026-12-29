@@ -3,42 +3,53 @@ import { PassThrough } from "stream";
 import { jutest } from "jutest-stable";
 import { Output } from "#reporters/output";
 import { MutationRunnerConfig } from "#test-run/mutation-runner/mutation-runner-config";
+import { TestRunnerConfig } from "#test-run/test-runner/test-runner-config";
 
 jutest.describe("MutationRunnerConfig", s => {
   s.describe("constructor", s => {
     s.test("sets defaults", t => {
       let config = new MutationRunnerConfig();
 
-      t.equal(config.rootDir, process.cwd());
-      t.equal(config.casesText, '');
-      t.equal(config.testTimeout, 5000);
-      t.equal(config.fileLoadTimeout, 30_000);
-      t.equal(config.setupFile, null);
-      t.equal(config.output instanceof Output, true);
+      t.same(config.locations, []);
+      t.same(config.includeFilePatterns, ['*.txt']);
+      t.same(config.excludePaths, ['node_modules']);
+      t.equal(config.testRunnerConfig instanceof TestRunnerConfig, true);
     });
 
-    s.test("resolves root directory to absolute path", t => {
-      let config = new MutationRunnerConfig({ rootDir: 'project' });
-      t.equal(config.rootDir, path.join(process.cwd(), 'project'));
+    s.test("builds config for running tests", t => {
+      let { testRunnerConfig } = new MutationRunnerConfig({ testRunnerConfig: { testTimeout: 100 } });
+
+      t.equal(testRunnerConfig.testTimeout, 100);
+      t.equal(testRunnerConfig.fileLoadTimeout, 30_000);
     });
 
-    s.test("resolves setup file from root directory", t => {
-      let config = new MutationRunnerConfig({ rootDir: '/project', setupFile: 'tests/setup.js' });
-      t.equal(config.setupFile, '/project/tests/setup.js');
+    s.test("keeps its own files separate from test files", t => {
+      let config = new MutationRunnerConfig({
+        locations: ['mutations'],
+        includeFilePatterns: ['*.mutations'],
+        excludePaths: ['drafts'],
+      });
+
+      t.same(config.locations, ['mutations']);
+      t.same(config.includeFilePatterns, ['*.mutations']);
+      t.same(config.excludePaths, ['drafts']);
+      t.same(config.testRunnerConfig.locations, []);
+      t.same(config.testRunnerConfig.includeFilePatterns, ['*.{test,spec}.*']);
+      t.same(config.testRunnerConfig.excludePaths, ['node_modules']);
     });
   });
 
-  s.describe("#runtimeConfig", s => {
-    s.test("returns params for running tests", t => {
-      let params = { setupFile: '/project/setup.js', testTimeout: 100, fileLoadTimeout: 200 };
-      t.same(new MutationRunnerConfig(params).runtimeConfig, params);
+  s.describe("#rootDir", s => {
+    s.test("is the same as for running tests", t => {
+      let config = new MutationRunnerConfig({ testRunnerConfig: { rootDir: 'project' } });
+      t.equal(config.rootDir, path.join(process.cwd(), 'project'));
     });
   });
 
   s.describe("#reporterContext", s => {
     s.test("returns details needed by the reporter", t => {
       let output = new Output(new PassThrough());
-      let { reporterContext } = new MutationRunnerConfig({ rootDir: '/project', output });
+      let { reporterContext } = new MutationRunnerConfig({ testRunnerConfig: { rootDir: '/project', output } });
 
       t.equal(reporterContext.output, output);
       t.equal(reporterContext.rootDir, '/project');

@@ -7,8 +7,8 @@ export interface RunCliOptions {
   args?: string[];
   rootDir?: string;
   locations?: readonly string[];
-  includeTestFilePatterns?: readonly string[];
-  excludeTestPaths?: readonly string[];
+  includeFilePatterns?: readonly string[];
+  excludePaths?: readonly string[];
   includeTags?: TagFilters;
   excludeTags?: TagFilters;
   order?: 'random' | 'defined';

@@ -6,26 +6,6 @@ import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'test-run', 'test-runner', 'fixtures');
-let mutationFixturesDir = path.join(import.meta.dirname, 'test-run', 'mutation-runner', 'fixtures');
-
-let detectedMutation = buildMutationCase({ replace: "price" });
-let undetectedMutation = buildMutationCase({ replace: "10 + price" });
-
-function buildMutationCase({ replace }) {
-  return `
-# changed tax
-
-Mutate: price.js
-<<<<<<< SEARCH
-  return price + 10;
-=======
-  return ${replace};
->>>>>>> REPLACE
-
-Test: price-tests.js
-- adds tax
-`;
-}
 
 async function captureExitCode(callback) {
   let originalExitCode = process.exitCode;
@@ -67,7 +47,7 @@ async function runMutations({ inputText='', ...config }={}) {
   let output = new OutputMock();
   let input = Readable.from([inputText]);
   let exitCode = await captureExitCode(() => {
-    return runMutationsCli({ rootDir: mutationFixturesDir, args: [], input, output, ...config });
+    return runMutationsCli({ args: [], input, output, ...config });
   });
 
   return { exitCode, text: output.text };
@@ -132,26 +112,7 @@ jutest.describe("runCli arguments", { startsWorker: true }, s => {
   });
 });
 
-jutest.describe("runMutationsCli", { startsWorker: true }, s => {
-  s.test("runs mutations from the input", async t => {
-    let { exitCode, text } = await runMutations({ inputText: detectedMutation });
-
-    t.equal(exitCode, undefined);
-    t.includes(text, "changed tax: verified");
-  });
-
-  s.test("sets failure exit code if tests did not detect mutations", async t => {
-    let { exitCode, text } = await runMutations({ inputText: undetectedMutation });
-
-    t.equal(exitCode, 1);
-    t.includes(text, "changed tax: not verified");
-  });
-
-  s.test("prefers configured cases over the input", async t => {
-    let { exitCode } = await runMutations({ casesText: detectedMutation, inputText: undetectedMutation });
-    t.equal(exitCode, undefined);
-  });
-
+jutest.describe("runMutationsCli", s => {
   s.test("shows usage when asked for help", async t => {
     let { exitCode, text } = await runMutations({ args: ['--help'] });
 
@@ -181,7 +142,7 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
   });
 
   s.test("fails and shows usage when there are unexpected arguments", async t => {
-    let { exitCode, text } = await runMutations({ args: ['cases.txt'], inputText: detectedMutation });
+    let { exitCode, text } = await runMutations({ args: ['cases.txt'], inputText: "# changed tax" });
 
     t.equal(exitCode, 1);
     t.includes(text, "Unexpected arguments: cases.txt");

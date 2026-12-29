@@ -12,8 +12,8 @@ jutest.describe("TestRunnerConfig", s => {
 
       t.equal(config.rootDir, process.cwd());
       t.same(config.locations, []);
-      t.same(config.includeTestFilePatterns, ['*.{test,spec}.*']);
-      t.same(config.excludeTestPaths, ['node_modules']);
+      t.same(config.includeFilePatterns, ['*.{test,spec}.*']);
+      t.same(config.excludePaths, ['node_modules']);
       t.same(config.includeTags, {});
       t.same(config.excludeTags, {});
       t.equal(config.order, 'random');
