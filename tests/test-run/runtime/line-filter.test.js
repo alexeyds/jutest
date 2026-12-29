@@ -27,9 +27,9 @@ function buildPlan() {
   return plan;
 }
 
-function selectTests(testLines) {
+function selectTests(...testFiles) {
   let plan = buildPlan();
-  let filter = new LineFilter(plan, { testLines });
+  let filter = new LineFilter(plan, { testFiles });
 
   return Object.values(plan.testTree.nodes)
     .filter(node => TestNode.isTest(node) && filter.matches(node))
@@ -40,15 +40,15 @@ jutest.describe("LineFilter", s => {
   s.describe("#isEmpty", s => {
     s.test("is true only without any lines", t => {
       t.equal(new LineFilter(buildPlan()).isEmpty, true);
-      t.equal(new LineFilter(buildPlan(), { testLines: {} }).isEmpty, true);
-      t.equal(new LineFilter(buildPlan(), { testLines: { [file]: [5] } }).isEmpty, false);
+      t.equal(new LineFilter(buildPlan(), { testFiles: [{ file, lines: [] }] }).isEmpty, true);
+      t.equal(new LineFilter(buildPlan(), { testFiles: [{ file, lines: [5] }] }).isEmpty, false);
     });
   });
 
   s.describe("#appliesTo", s => {
     s.test("is true for nodes of files with lines", t => {
       let plan = buildPlan();
-      let filter = new LineFilter(plan, { testLines: { [file]: [5] } });
+      let filter = new LineFilter(plan, { testFiles: [{ file, lines: [5] }, { file: otherFile, lines: [] }] });
       let nodes = Object.values(plan.testTree.nodes);
       let [fileNode, otherFileNode] = TestTree.findRoots(plan.testTree);
 
@@ -61,34 +61,34 @@ jutest.describe("LineFilter", s => {
 
   s.describe("#matches", s => {
     s.test("matches test declared on the line", t => {
-      t.same(selectTests({ [file]: [15] }), ["second"]);
+      t.same(selectTests({ file, lines: [15] }), ["second"]);
     });
 
     s.test("matches nearest test above the line", t => {
-      t.same(selectTests({ [file]: [18] }), ["second"]);
-      t.same(selectTests({ [file]: [25] }), ["third"]);
+      t.same(selectTests({ file, lines: [18] }), ["second"]);
+      t.same(selectTests({ file, lines: [25] }), ["third"]);
     });
 
     s.test("matches all tests of the suite when it is the nearest one", t => {
-      t.same(selectTests({ [file]: [10] }), ["second", "third"]);
-      t.same(selectTests({ [file]: [12] }), ["second", "third"]);
+      t.same(selectTests({ file, lines: [10] }), ["second", "third"]);
+      t.same(selectTests({ file, lines: [12] }), ["second", "third"]);
     });
 
     s.test("matches the whole file when nothing is declared above the line", t => {
-      t.same(selectTests({ [file]: [1] }), ["first", "second", "third", "helper one", "helper two"]);
+      t.same(selectTests({ file, lines: [1] }), ["first", "second", "third", "helper one", "helper two"]);
     });
 
     s.test("matches tests by lines of both the helper and its call", t => {
-      t.same(selectTests({ [file]: [3] }), ["helper one", "helper two"]);
-      t.same(selectTests({ [file]: [31] }), ["helper two"]);
+      t.same(selectTests({ file, lines: [3] }), ["helper one", "helper two"]);
+      t.same(selectTests({ file, lines: [31] }), ["helper two"]);
     });
 
     s.test("supports multiple lines and files", t => {
-      t.same(selectTests({ [file]: [5, 20], [otherFile]: [5] }), ["first", "third", "other"]);
+      t.same(selectTests({ file, lines: [5, 20] }, { file: otherFile, lines: [5] }), ["first", "third", "other"]);
     });
 
     s.test("ignores files that were not loaded", t => {
-      t.same(selectTests({ "/project/broken.test.js": [5] }), []);
+      t.same(selectTests({ file: "/project/broken.test.js", lines: [5] }), []);
     });
   });
 });

@@ -177,7 +177,7 @@ These are the most useful properties. Everything is plain data, paths are absolu
 | `nodeResult` | `node`, `status` (`"passed"`, `"failed"` or `"skipped"`), `errors`, `duration` |
 | `node` | `type` (`"file"`, `"suite"` or `"test"`), `id`, `parentId`, `name`, `fullName`, `names` (parts of the full name), `tags`, `location` (`{ file, line, column }` or `null`) |
 | `testTree` | `rootIds` (ids of files), `childIds` (by parent id), `nodes` (by id) |
-| `runManifest` | `testFiles`, `testLines`, `includeTags`, `excludeTags`, `seed` |
+| `runManifest` | `testFiles` (list of `{ file, lines }`, `lines` are empty for whole files), `includeTags`, `excludeTags`, `seed` |
 | `error` | `message`, `header` (name and message), `stack`, `assertionFailure` (`null` for other errors) |
 
 ### Invalid locations

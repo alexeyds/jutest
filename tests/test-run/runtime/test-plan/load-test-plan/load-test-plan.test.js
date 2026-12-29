@@ -12,7 +12,7 @@ async function loadFixtures(names) {
   let startedFiles = [];
   let loadErrors = [];
   let { testPlan, fileLoadDurations } = await loadTestPlan({
-    runManifest: { testFiles: names.map(fixturePath) },
+    runManifest: { testFiles: names.map(name => ({ file: fixturePath(name), lines: [] })) },
     onLoadStart: file => { startedFiles.push(file); },
     onLoadError: (file, error) => { loadErrors.push({ file, error }); },
   });

@@ -14,7 +14,7 @@ async function runFixtures(names, config, manifestParams) {
   let events = [];
   runtime.onEvent(event => events.push(event));
 
-  await runtime.run({ testFiles: names.map(fixturePath), ...manifestParams });
+  await runtime.run({ testFiles: names.map(name => ({ file: fixturePath(name), lines: [] })), ...manifestParams });
 
   return events;
 }
@@ -85,8 +85,11 @@ jutest.describe("Runtime", s => {
     });
 
     s.test("prefers line numbers over tags in files that have them", async t => {
-      let events = await runFixtures(['line-numbers.js', 'other-line-numbers.js'], {}, {
-        testLines: { [fixturePath('line-numbers.js')]: [6] },
+      let events = await runFixtures([], {}, {
+        testFiles: [
+          { file: fixturePath('line-numbers.js'), lines: [6] },
+          { file: fixturePath('other-line-numbers.js'), lines: [] },
+        ],
         excludeTags: { slow: true },
       });
       let { payload } = events.find(({ type }) => type === RuntimeEvents.Types.testTreeReady);

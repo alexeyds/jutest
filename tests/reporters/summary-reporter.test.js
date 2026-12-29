@@ -9,8 +9,7 @@ function reportSummary(runResult, runManifest) {
 
   if (runManifest !== null) {
     reporter.onRunStart({
-      testFiles: ['first.test.js'],
-      testLines: {},
+      testFiles: [{ file: 'first.test.js', lines: [] }],
       includeTags: {},
       excludeTags: {},
       seed: null,
@@ -85,11 +84,12 @@ jutest.describe("SummaryReporter", s => {
     });
 
     s.test("does not include tag filters when line numbers are used for every file", t => {
-      let manifest = { testFiles: ['first.test.js', 'second.test.js'], excludeTags: { slow: true } };
-      let testLines = { 'first.test.js': [12] };
+      let excludeTags = { slow: true };
+      let fileWithLines = { file: 'first.test.js', lines: [12] };
+      let wholeFile = { file: 'second.test.js', lines: [] };
 
-      t.includes(reportSummary({}, { ...manifest, testLines }), "--exclude-tags slow");
-      t.excludes(reportSummary({}, { ...manifest, testLines: { ...testLines, 'second.test.js': [4] } }), "--exclude-tags");
+      t.includes(reportSummary({}, { excludeTags, testFiles: [fileWithLines, wholeFile] }), "--exclude-tags slow");
+      t.excludes(reportSummary({}, { excludeTags, testFiles: [fileWithLines] }), "--exclude-tags");
     });
 
     s.test("includes errors if there are any", t => {

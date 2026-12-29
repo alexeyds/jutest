@@ -60,11 +60,15 @@ export namespace reporterPresets {
 }
 
 export interface RunManifest {
-  testFiles: string[];
-  testLines: Record<string, number[]>;
+  testFiles: TestFile[];
   includeTags: TagFilters;
   excludeTags: TagFilters;
   seed: number | null;
+}
+
+export interface TestFile {
+  file: string;
+  lines: number[];
 }
 
 export type TagFilters = Record<string, TagValue | readonly TagValue[]>;

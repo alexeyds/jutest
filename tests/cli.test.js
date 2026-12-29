@@ -90,7 +90,7 @@ jutest.describe("runCli arguments", { startsWorker: true }, s => {
       seed: 1,
     });
 
-    t.same(runManifest.testFiles, [path.join(fixturesDir, 'tagged.js')]);
+    t.same(runManifest.testFiles, [{ file: path.join(fixturesDir, 'tagged.js'), lines: [] }]);
     t.same(runManifest.includeTags, { api: true });
     t.same(runManifest.excludeTags, { slow: true });
     t.equal(runManifest.seed, 5);

@@ -18,7 +18,7 @@ async function runWithOverrides(name, { config, sourceOverrides }={}) {
   let events = [];
   runtime.onEvent(event => events.push(event));
 
-  let { loadedSourceOverrides } = await runtime.run({ testFiles: [fixturePath(name)] }, { sourceOverrides });
+  let { loadedSourceOverrides } = await runtime.run({ testFiles: [{ file: fixturePath(name), lines: [] }] }, { sourceOverrides });
 
   return { events, loadedSourceOverrides };
 }

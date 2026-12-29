@@ -45,7 +45,7 @@ jutest.describe("TestRunner", { startsWorker: true }, s => {
         'onTestNodeEnd',
         'onRunEnd',
       ]);
-      t.same(runStart.args, [{ testFiles: [path.join(fixturesDir, 'passing.js')], testLines: {}, includeTags: {}, excludeTags: {}, seed: null }]);
+      t.same(runStart.args, [{ testFiles: [{ file: path.join(fixturesDir, 'passing.js'), lines: [] }], includeTags: {}, excludeTags: {}, seed: null }]);
       t.same(planUpdate.args, [runResult.testTree]);
       t.same(fileStart.args, [fileNode, runResult.testTree]);
       t.same(testStart.args, [testNode, runResult.testTree]);

@@ -5,7 +5,7 @@ import { TestTree } from "#test-run/data/test-tree/index";
 import { runTests } from "#test-run/runtime/index";
 
 function buildManifest(name) {
-  return { testFiles: [path.join(import.meta.dirname, 'fixtures', name)] };
+  return { testFiles: [{ file: path.join(import.meta.dirname, 'fixtures', name), lines: [] }] };
 }
 
 jutest.describe("runTests", { startsWorker: true }, s => {
@@ -38,10 +38,10 @@ jutest.describe("runTests", { startsWorker: true }, s => {
 
   s.test("runs tests with source overrides", async t => {
     let runManifest = buildManifest('passing-and-failing.js');
-    let [testFile] = runManifest.testFiles;
-    let { testCounts, loadedSourceOverrides } = await runTests(runManifest, { sourceOverrides: { [testFile]: "" } });
+    let [{ file }] = runManifest.testFiles;
+    let { testCounts, loadedSourceOverrides } = await runTests(runManifest, { sourceOverrides: { [file]: "" } });
 
     t.equal(testCounts.total, 0);
-    t.same(loadedSourceOverrides, [testFile]);
+    t.same(loadedSourceOverrides, [file]);
   });
 });

@@ -78,21 +78,9 @@ jutest.describe("TestRunnerConfig", s => {
   });
 
   s.describe("#buildRunManifest", s => {
-    s.test("lists given files", t => {
-      let { testFiles, testLines } = buildRunManifest([{ file: '/project/a.js', lines: [] }]);
-
-      t.same(testFiles, ['/project/a.js']);
-      t.same(testLines, {});
-    });
-
-    s.test("includes line numbers of files that have them", t => {
-      let { testFiles, testLines } = buildRunManifest([
-        { file: '/project/a.js', lines: [4, 12] },
-        { file: '/project/b.js', lines: [] },
-      ]);
-
-      t.same(testFiles, ['/project/a.js', '/project/b.js']);
-      t.same(testLines, { '/project/a.js': [4, 12] });
+    s.test("includes given files with their line numbers", t => {
+      let files = [{ file: '/project/a.js', lines: [4, 12] }, { file: '/project/b.js', lines: [] }];
+      t.same(buildRunManifest(files).testFiles, files);
     });
 
     s.test("includes configured tags", t => {
@@ -105,7 +93,7 @@ jutest.describe("TestRunnerConfig", s => {
     s.test("keeps order of files unless it's random", t => {
       let { testFiles, seed } = buildRunManifest(threeFiles, { order: 'defined' });
 
-      t.same(testFiles, ['/project/a.js', '/project/b.js', '/project/c.js']);
+      t.same(testFiles.map(({ file }) => file), ['/project/a.js', '/project/b.js', '/project/c.js']);
       t.equal(seed, null);
     });
 
@@ -115,9 +103,11 @@ jutest.describe("TestRunnerConfig", s => {
       for (let seed = 0; seed < 50; seed++) {
         let runManifest = buildRunManifest(threeFiles, { order: 'random', seed });
 
+        let fileOrder = runManifest.testFiles.map(({ file }) => file);
+
         t.equal(runManifest.seed, seed);
-        t.same(runManifest.testFiles.toSorted(), ['/project/a.js', '/project/b.js', '/project/c.js']);
-        orders.add(runManifest.testFiles.join());
+        t.same(fileOrder.toSorted(), ['/project/a.js', '/project/b.js', '/project/c.js']);
+        orders.add(fileOrder.join());
       }
 
       t.equal(orders.size, 6);
@@ -128,7 +118,7 @@ jutest.describe("TestRunnerConfig", s => {
       let movedFiles = threeFiles.map(({ file, lines }) => ({ file: `/moved${file}`, lines }));
       let movedManifest = buildRunManifest(movedFiles, { rootDir: '/moved/project', order: 'random', seed: 1 });
 
-      t.same(movedManifest.testFiles, testFiles.map(file => `/moved${file}`));
+      t.same(movedManifest.testFiles, testFiles.map(({ file, lines }) => ({ file: `/moved${file}`, lines })));
     });
   });
 });
