@@ -6,18 +6,21 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 
 | Path | Contents |
 |---|---|
-| `lib/*.js`, `lib/*.d.ts` | public entry points and their types, listed in `exports` of `package.json` together with `runner` and `mutation-runner` |
+| `lib/*.js`, `lib/*.d.ts` | public entry points and their types, listed in `exports` of `package.json` together with `test-runner` and `mutation-runner` |
 | `lib/jutest` | API for defining suites, tests and hooks |
 | `lib/assertions` | assertions, matchers and predicates |
-| `lib/runtime` | loads and runs tests inside of a worker thread |
-| `lib/test-run` | starts the worker and collects the results |
-| `lib/runner` | configuration and running tests from the main thread |
-| `lib/mutation-runner` | mutation testing |
+| `lib/test-run/data` | plain data describing a run: test tree, results and events |
+| `lib/test-run/discovery` | finds files to run and builds a run manifest |
+| `lib/test-run/runtime` | `runTests`, runs a manifest inside of a worker thread and collects the results |
+| `lib/test-run/test-runner` | configuration and running tests from the main thread |
+| `lib/test-run/mutation-runner` | mutation testing |
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
 | `tests` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/utils/deep-merge.test.js` |
 | `scripts` | commands for running tests and mutations of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
+
+Inside `lib/test-run`, both runners use `runtime` and `discovery`, which only depend on `data` and not on each other. `lib/reporters` can only import `data` from it.
 
 Import code as `#utils/deep-merge`, without an extension, and test helpers as `#tests/support/output-mock.js`, with it.
 

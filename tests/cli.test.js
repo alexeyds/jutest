@@ -5,8 +5,8 @@ import { runCli, runMutationsCli } from "#cli";
 import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";
 
-let fixturesDir = path.join(import.meta.dirname, 'runner', 'fixtures');
-let mutationFixturesDir = path.join(import.meta.dirname, 'mutation-runner', 'fixtures');
+let fixturesDir = path.join(import.meta.dirname, 'test-run', 'test-runner', 'fixtures');
+let mutationFixturesDir = path.join(import.meta.dirname, 'test-run', 'mutation-runner', 'fixtures');
 
 let detectedMutation = buildMutationCase({ replace: "price" });
 let undetectedMutation = buildMutationCase({ replace: "10 + price" });

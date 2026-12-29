@@ -1,7 +1,7 @@
 import { jutest } from "jutest-stable";
 import { presentMutationsUsage } from "#cli/mutations-usage";
-import { parseCase } from "#mutation-runner/mutation-case/parse-case";
-import { splitCases } from "#mutation-runner/mutation-case/split-cases";
+import { parseCase } from "#test-run/mutation-runner/mutation-case/parse-case";
+import { splitCases } from "#test-run/mutation-runner/mutation-case/split-cases";
 
 jutest.describe("presentMutationsUsage", s => {
   s.test("includes run command", t => {

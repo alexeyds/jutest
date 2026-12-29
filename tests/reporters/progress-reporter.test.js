@@ -1,6 +1,6 @@
 import { jutest } from "jutest-stable";
 import { ProgressReporter } from "#reporters/progress-reporter";
-import { TestNode } from "#runtime/test-tree/index";
+import { TestNode } from "#test-run/data/test-tree/index";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let testNode = { type: TestNode.Types.test };

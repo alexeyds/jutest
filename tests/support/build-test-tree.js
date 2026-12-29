@@ -1,6 +1,6 @@
 import { SpecScope } from "#jutest/spec-scope/index";
 import { Spec } from "#jutest/spec/index";
-import { TestNode, TestTree } from "#runtime/test-tree/index";
+import { TestNode, TestTree } from "#test-run/data/test-tree/index";
 import { CallSite } from "#utils/call-site";
 
 export function buildTestTree(file, testNames) {

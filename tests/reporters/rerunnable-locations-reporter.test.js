@@ -1,6 +1,6 @@
 import { jutest } from "jutest-stable";
 import { RerunnableLocationsReporter } from "#reporters/rerunnable-locations-reporter";
-import { TestTree } from "#runtime/test-tree/index";
+import { TestTree } from "#test-run/data/test-tree/index";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let userFile = { id: '/project/user.test.js', parentId: null, name: '/project/user.test.js' };

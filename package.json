@@ -9,8 +9,8 @@
   },
   "exports": {
     ".": "./lib/main.js",
-    "./runner": "./lib/runner/index.js",
-    "./mutation-runner": "./lib/mutation-runner/index.js",
+    "./runner": "./lib/test-run/test-runner/index.js",
+    "./mutation-runner": "./lib/test-run/mutation-runner/index.js",
     "./cli": "./lib/cli.js",
     "./reporters": "./lib/reporters.js",
     "./assertions": "./lib/assertions.js",

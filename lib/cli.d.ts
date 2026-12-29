@@ -1,5 +1,5 @@
-import type { MutationRunnerConfig } from "./mutation-runner/index.js";
-import type { RunnerConfig } from "./runner/index.js";
+import type { MutationRunnerConfig } from "./test-run/mutation-runner/index.js";
+import type { RunnerConfig } from "./test-run/test-runner/index.js";
 
 export function runCli(options?: RunCliOptions): Promise<void>;
 export function runMutationsCli(options?: RunMutationsCliOptions): Promise<void>;
