@@ -70,11 +70,6 @@ price
       t.same(value.tests, [{ text: "a.test.js:12 --exclude-tags api", lineNumber: 2 }]);
     });
 
-    s.test("returns empty tests when none are listed", t => {
-      t.same(MutationFileParser.parse(buildCase()).value.tests, []);
-      t.same(MutationFileParser.parse(buildFile({ tests: "Tests:" })).value.tests, []);
-    });
-
     s.test("supports windows line endings", t => {
       let text = buildFile();
       t.same(MutationFileParser.parse(text.replaceAll('\n', '\r\n')), MutationFileParser.parse(text));
@@ -155,8 +150,13 @@ price
   });
 
   s.describe("structure errors", s => {
+    s.test("include missing tests", t => {
+      t.equal(parseError(buildCase()), 'No tests are listed, add them under "Tests:"');
+      t.equal(parseError(buildFile({ tests: "Tests:" })), 'No tests are listed, add them under "Tests:"');
+    });
+
     s.test("include missing cases", t => {
-      t.equal(parseError(""), "File has no cases");
+      t.equal(parseError(buildFile({ cases: [] })), "File has no cases");
     });
 
     s.test("include duplicate case titles", t => {
@@ -189,12 +189,13 @@ price
     });
 
     s.test("are all returned together", t => {
-      let { success, errors } = MutationFileParser.parse("# first\n# second");
+      let { success, errors } = MutationFileParser.parse("Tests:\n# first\n# second");
 
       t.equal(success, false);
       t.same(errors, [
-        'Case "# first" has no mutations (line 1)',
-        'Case "# second" has no mutations (line 2)',
+        'No tests are listed, add them under "Tests:"',
+        'Case "# first" has no mutations (line 2)',
+        'Case "# second" has no mutations (line 3)',
       ]);
     });
   });

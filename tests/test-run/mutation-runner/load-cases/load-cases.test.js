@@ -44,7 +44,7 @@ jutest("loadCases", s => {
 
     t.same(result, Result.failure([
       { file: "mutations/invalid-syntax.txt", details: 'Invalid syntax: unexpected "price.js" (line 1)' },
-      { file: "mutations/outdated.txt", details: 'Case "# outdated": search text was not found in price.js (line 3)' },
+      { file: "mutations/outdated.txt", details: 'Case "# outdated": search text was not found in price.js (line 6)' },
     ]));
   });
 });
