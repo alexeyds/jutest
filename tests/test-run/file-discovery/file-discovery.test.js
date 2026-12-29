@@ -54,13 +54,8 @@ jutest.describe("FileDiscovery.run", s => {
       ]);
     });
 
-    s.test("are combined for the same file", async t => {
+    s.test("are combined when locations overlap", async t => {
       t.same(await discover(["first.txt:4", `${firstFile}:12`]), [{ file: firstFile, lines: [4, 12] }]);
-    });
-
-    s.test("are ignored when the whole file is also included", async t => {
-      t.same(await discover(["nested/second.txt:4", "nested"]), [{ file: nestedFile, lines: [] }]);
-      t.same(await discover(["first.txt", "first.txt:4"]), [{ file: firstFile, lines: [] }]);
     });
   });
 
@@ -109,5 +104,25 @@ jutest.describe("FileDiscovery.run", s => {
     s.test("don't exclude explicitly given directories", async t => {
       t.same(await discoverPaths(["ignored"], { excludePaths: ["ignored"] }), [ignoredFile]);
     });
+  });
+});
+
+jutest.describe("FileDiscovery.combine", s => {
+  s.test("returns different files sorted by path", t => {
+    let files = [{ file: "/b.js", lines: [4] }, { file: "/a.js", lines: [] }];
+    t.same(FileDiscovery.combine(files), [{ file: "/a.js", lines: [] }, { file: "/b.js", lines: [4] }]);
+  });
+
+  s.test("joins lines of the same file without repeating them", t => {
+    let files = [{ file: "/a.js", lines: [4, 12] }, { file: "/a.js", lines: [12, 20] }];
+    t.same(FileDiscovery.combine(files), [{ file: "/a.js", lines: [4, 12, 20] }]);
+  });
+
+  s.test("ignores lines when the whole file is also included", t => {
+    let wholeFile = { file: "/a.js", lines: [] };
+    let fileWithLines = { file: "/a.js", lines: [4] };
+
+    t.same(FileDiscovery.combine([wholeFile, fileWithLines]), [wholeFile]);
+    t.same(FileDiscovery.combine([fileWithLines, wholeFile]), [wholeFile]);
   });
 });
