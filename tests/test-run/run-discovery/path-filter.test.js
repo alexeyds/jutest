@@ -1,10 +1,10 @@
 import { jutest } from "jutest-stable";
-import { PathFilter } from "#test-run/discovery/discover-files-to-run/path-filter";
+import { PathFilter } from "#test-run/run-discovery/path-filter";
 
 let rootDir = '/project';
 
-function buildFilter({ includePatterns=['*.test.js'], excludePaths=[] }={}) {
-  return new PathFilter({ rootDir, includePatterns, excludePaths });
+function buildFilter({ includeFilePatterns=['*.test.js'], excludePaths=[] }={}) {
+  return new PathFilter({ rootDir, includeFilePatterns, excludePaths });
 }
 
 jutest.describe("PathFilter", s => {
@@ -18,14 +18,14 @@ jutest.describe("PathFilter", s => {
     });
 
     s.test("matches patterns with slash against path relative to root directory", t => {
-      let filter = buildFilter({ includePatterns: ['tests/**/*.js'] });
+      let filter = buildFilter({ includeFilePatterns: ['tests/**/*.js'] });
 
       t.equal(filter.isIncludedFile('/project/tests/unit/foo.js'), true);
       t.equal(filter.isIncludedFile('/project/src/foo.js'), false);
     });
 
     s.test("supports brace expansion", t => {
-      let filter = buildFilter({ includePatterns: ['*.{test,spec}.*'] });
+      let filter = buildFilter({ includeFilePatterns: ['*.{test,spec}.*'] });
 
       t.equal(filter.isIncludedFile('/project/foo.test.js'), true);
       t.equal(filter.isIncludedFile('/project/foo.spec.mjs'), true);
@@ -64,7 +64,7 @@ jutest.describe("PathFilter", s => {
     });
 
     s.test("ignores include patterns", t => {
-      let filter = buildFilter({ includePatterns: ['*.test.js'] });
+      let filter = buildFilter({ includeFilePatterns: ['*.test.js'] });
 
       t.equal(filter.isSearchableDirectory('/project/src'), true);
     });

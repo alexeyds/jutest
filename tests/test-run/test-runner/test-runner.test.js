@@ -99,10 +99,9 @@ jutest.describe("TestRunner", { startsWorker: true }, s => {
 
     s.test("reports invalid locations without running anything", async t => {
       let { runResult, hookCalls } = await runFixture('missing.js');
-      let [runStart, error, runEnd] = hookCalls;
+      let [error, runEnd] = hookCalls;
 
-      t.same(hookCalls.map(({ hookName }) => hookName), ['onRunStart', 'onError', 'onRunEnd']);
-      t.same(runStart.args, [{ testFiles: [], testLines: {}, includeTags: {}, excludeTags: {}, seed: null }]);
+      t.same(hookCalls.map(({ hookName }) => hookName), ['onError', 'onRunEnd']);
       t.same(error.args, [{ title: `Can't read ${path.join(fixturesDir, 'missing.js')} (ENOENT)`, error: null }]);
       t.equal(runEnd.args[0], runResult);
 

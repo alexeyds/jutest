@@ -157,7 +157,7 @@ The first argument of the constructor has:
 
 | Hook | Called |
 |---|---|
-| `onRunStart(runManifest)` | once, before test files are loaded |
+| `onRunStart(runManifest)` | once, before test files are loaded, unless [locations are invalid](#invalid-locations) |
 | `onTestPlanUpdate(testTree)` | when all files are loaded |
 | `onTestNodeStart(node, testTree)` | before each file, suite and test |
 | `onTestNodeEnd(nodeResult, testTree)` | after each file, suite and test |
@@ -180,4 +180,6 @@ These are the most useful properties. Everything is plain data, paths are absolu
 | `runManifest` | `testFiles`, `testLines`, `includeTags`, `excludeTags`, `seed` |
 | `error` | `message`, `header` (name and message), `stack`, `assertionFailure` (`null` for other errors) |
 
-If any of the locations is invalid, such as a missing file, or there are no test files in them, no tests are run. Reporters then get an empty `runManifest`, and a `runResult` with `success: false` and the reasons in `errors`.
+### Invalid locations
+
+If any of the locations is invalid, such as a missing file, or there are no test files in them, no tests are run. `onRunStart` is not called then. Reporters only get the reasons in `onError`, and `onRunEnd` with a `runResult` that has `success: false` and the reasons in `errors`.

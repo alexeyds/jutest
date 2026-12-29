@@ -7,14 +7,17 @@ function reportSummary(runResult, runManifest) {
 
   let reporter = new SummaryReporter({ output });
 
-  reporter.onRunStart({
-    testFiles: ['first.test.js'],
-    testLines: {},
-    includeTags: {},
-    excludeTags: {},
-    seed: null,
-    ...runManifest,
-  });
+  if (runManifest !== null) {
+    reporter.onRunStart({
+      testFiles: ['first.test.js'],
+      testLines: {},
+      includeTags: {},
+      excludeTags: {},
+      seed: null,
+      ...runManifest,
+    });
+  }
+
   reporter.onRunEnd({
     success: true,
     duration: 0,
@@ -71,6 +74,10 @@ jutest.describe("SummaryReporter", s => {
     s.test("writes seed and tag filters on the same line", t => {
       let text = reportSummary({}, { seed: 123, includeTags: { api: true } });
       t.includes(text, "\n--seed 123 --tags api\n");
+    });
+
+    s.test("does not need a run manifest if the run did not start", t => {
+      t.includes(reportSummary({}, null), "to load\nTotal: 0, Failed: 0");
     });
 
     s.test("does not add a line for run options when there are none", t => {

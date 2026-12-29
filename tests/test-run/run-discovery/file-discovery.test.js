@@ -1,6 +1,6 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { discoverFilesToRun } from "#test-run/discovery/discover-files-to-run/index";
+import { FileDiscovery } from "#test-run/run-discovery/index";
 
 let rootDir = path.join(import.meta.dirname, "fixtures");
 let firstFile = path.join(rootDir, "first.txt");
@@ -8,22 +8,26 @@ let helperFile = path.join(rootDir, "helper.js");
 let ignoredFile = path.join(rootDir, "ignored/ignored.txt");
 let nestedFile = path.join(rootDir, "nested/second.txt");
 
-async function discover(locations, { includePatterns=["*.txt"], excludePaths=[] }={}) {
-  let { value } = await discoverFilesToRun(locations, { rootDir, includePatterns, excludePaths });
+function runDiscovery(locations, { includeFilePatterns=["*.txt"], excludePaths=[] }={}) {
+  return FileDiscovery.run({ rootDir, locations, includeFilePatterns, excludePaths });
+}
+
+async function discover(locations, options) {
+  let { value } = await runDiscovery(locations, options);
   return value;
 }
 
-async function discoverErrors(locations) {
-  let { errors } = await discoverFilesToRun(locations, { rootDir, includePatterns: ["*.txt"], excludePaths: [] });
+async function discoverErrors(locations, options) {
+  let { errors } = await runDiscovery(locations, options);
   return errors;
 }
 
 async function discoverPaths(locations, options) {
-  let filesToRun = await discover(locations, options);
-  return filesToRun.map(({ file }) => file);
+  let files = await discover(locations, options);
+  return files.map(({ file }) => file);
 }
 
-jutest("discoverFilesToRun", s => {
+jutest.describe("FileDiscovery.run", s => {
   s.describe("locations", s => {
     s.test("can be files", async t => {
       t.same(await discover([nestedFile]), [{ file: nestedFile, lines: [] }]);
@@ -39,10 +43,6 @@ jutest("discoverFilesToRun", s => {
 
     s.test("can overlap", async t => {
       t.same(await discoverPaths([nestedFile, rootDir]), [firstFile, ignoredFile, nestedFile]);
-    });
-
-    s.test("can be empty", async t => {
-      t.same(await discover([]), []);
     });
   });
 
@@ -65,6 +65,16 @@ jutest("discoverFilesToRun", s => {
   });
 
   s.describe("errors", s => {
+    s.test("are returned when no locations are given", async t => {
+      t.same(await discoverErrors([]), ["No locations were given"]);
+    });
+
+    s.test("are returned when there are no files in given locations", async t => {
+      t.same(await discoverErrors(["nested", "ignored"], { includeFilePatterns: ["*.js"] }), [
+        "No files were found in nested, ignored",
+      ]);
+    });
+
     s.test("include locations that don't exist", async t => {
       t.same(await discoverErrors(["missing.txt"]), [`Can't read ${path.join(rootDir, "missing.txt")} (ENOENT)`]);
     });
@@ -85,7 +95,7 @@ jutest("discoverFilesToRun", s => {
 
   s.describe("patterns", s => {
     s.test("choose which files to include from directories", async t => {
-      t.same(await discoverPaths([rootDir], { includePatterns: ["helper.js"] }), [helperFile]);
+      t.same(await discoverPaths([rootDir], { includeFilePatterns: ["helper.js"] }), [helperFile]);
     });
 
     s.test("exclude files and directories", async t => {

@@ -5,6 +5,12 @@ import { Output } from "#reporters/output";
 import { progressReporterPreset } from "#reporters/presets";
 import { TestRunnerConfig } from "#test-run/test-runner/test-runner-config";
 
+let threeFiles = ['/project/a.js', '/project/b.js', '/project/c.js'].map(file => ({ file, lines: [] }));
+
+function buildRunManifest(files, config) {
+  return new TestRunnerConfig({ rootDir: '/project', order: 'defined', ...config }).buildRunManifest(files);
+}
+
 jutest.describe("TestRunnerConfig", s => {
   s.describe("constructor", s => {
     s.test("sets defaults", t => {
@@ -68,6 +74,61 @@ jutest.describe("TestRunnerConfig", s => {
       t.equal(reporterContext.output, output);
       t.equal(reporterContext.rootDir, '/project');
       t.equal(reporterContext.runCommand, 'bin/test');
+    });
+  });
+
+  s.describe("#buildRunManifest", s => {
+    s.test("lists given files", t => {
+      let { testFiles, testLines } = buildRunManifest([{ file: '/project/a.js', lines: [] }]);
+
+      t.same(testFiles, ['/project/a.js']);
+      t.same(testLines, {});
+    });
+
+    s.test("includes line numbers of files that have them", t => {
+      let { testFiles, testLines } = buildRunManifest([
+        { file: '/project/a.js', lines: [4, 12] },
+        { file: '/project/b.js', lines: [] },
+      ]);
+
+      t.same(testFiles, ['/project/a.js', '/project/b.js']);
+      t.same(testLines, { '/project/a.js': [4, 12] });
+    });
+
+    s.test("includes configured tags", t => {
+      let { includeTags, excludeTags } = buildRunManifest([], { includeTags: { api: true }, excludeTags: { slow: true } });
+
+      t.same(includeTags, { api: true });
+      t.same(excludeTags, { slow: true });
+    });
+
+    s.test("keeps order of files unless it's random", t => {
+      let { testFiles, seed } = buildRunManifest(threeFiles, { order: 'defined' });
+
+      t.same(testFiles, ['/project/a.js', '/project/b.js', '/project/c.js']);
+      t.equal(seed, null);
+    });
+
+    s.test("shuffles files by seed", t => {
+      let orders = new Set();
+
+      for (let seed = 0; seed < 50; seed++) {
+        let runManifest = buildRunManifest(threeFiles, { order: 'random', seed });
+
+        t.equal(runManifest.seed, seed);
+        t.same(runManifest.testFiles.toSorted(), ['/project/a.js', '/project/b.js', '/project/c.js']);
+        orders.add(runManifest.testFiles.join());
+      }
+
+      t.equal(orders.size, 6);
+    });
+
+    s.test("doesn't depend on project's location when shuffling", t => {
+      let { testFiles } = buildRunManifest(threeFiles, { order: 'random', seed: 1 });
+      let movedFiles = threeFiles.map(({ file, lines }) => ({ file: `/moved${file}`, lines }));
+      let movedManifest = buildRunManifest(movedFiles, { rootDir: '/moved/project', order: 'random', seed: 1 });
+
+      t.same(movedManifest.testFiles, testFiles.map(file => `/moved${file}`));
     });
   });
 });
