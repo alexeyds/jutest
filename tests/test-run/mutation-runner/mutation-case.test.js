@@ -2,7 +2,6 @@ import path from "path";
 import { mkdtemp, realpath, rm, symlink } from "fs/promises";
 import { tmpdir } from "os";
 import { jutest } from "jutest-stable";
-import { buildCases } from "#test-run/mutation-runner/load-cases/build-cases";
 import { MutationCase } from "#test-run/mutation-runner/mutation-case";
 import { Result } from "#utils/result";
 
@@ -18,44 +17,32 @@ function buildMutation({ file="price.js", edits=[buildEdit()] }={}) {
   return { file, lineNumber: 4, edits };
 }
 
-function buildParsedCase({ title="case", mutations=[buildMutation()] }={}) {
-  return { title, lineNumber: 3, mutations };
-}
-
-function build({ testFiles=[], parsedCases=[buildParsedCase()], rootDir=fixturesDirectory }={}) {
-  return buildCases({ file: "mutations/price.txt", parsedCases, testFiles }, { rootDir });
+function build({ mutations=[buildMutation()], rootDir=fixturesDirectory }={}) {
+  return MutationCase.build({
+    parsedCase: { title: "free", lineNumber: 3, mutations },
+    parsedFile: { file: "/project/price.txt", testFiles: [{ file: "/project/price.test.js", lines: [] }] },
+    rootDir,
+  });
 }
 
 async function buildOverrides(mutations, { rootDir }={}) {
-  let { value: [mutationCase] } = await build({ parsedCases: [buildParsedCase({ mutations })], rootDir });
-  return mutationCase.sourceOverrides;
+  let { value } = await build({ mutations, rootDir });
+  return value.sourceOverrides;
 }
 
 async function buildErrors(mutation) {
-  let { errors } = await build({ parsedCases: [buildParsedCase({ mutations: [mutation] })] });
+  let { errors } = await build({ mutations: [mutation] });
   return errors;
 }
 
-jutest("buildCases", s => {
-  s.test("builds mutation cases", async t => {
-    let result = await build({
+jutest.describe("MutationCase.build", s => {
+  s.test("returns everything needed to run the case", async t => {
+    t.same(await build(), Result.success({
+      file: "/project/price.txt",
+      title: "free",
+      sourceOverrides: { [priceFile]: "export let price = 0;\nexport let tax = 10;\n" },
       testFiles: [{ file: "/project/price.test.js", lines: [] }],
-      parsedCases: [buildParsedCase({ title: "free" })],
-    });
-
-    t.same(result, Result.success([
-      new MutationCase({
-        file: "mutations/price.txt",
-        title: "free",
-        sourceOverrides: { [priceFile]: "export let price = 0;\nexport let tax = 10;\n" },
-        testFiles: [{ file: "/project/price.test.js", lines: [] }],
-      }),
-    ]));
-  });
-
-  s.test("keeps the order of cases", async t => {
-    let { value } = await build({ parsedCases: [buildParsedCase({ title: "first" }), buildParsedCase({ title: "second" })] });
-    t.same(value.map(({ title }) => title), ["first", "second"]);
+    }));
   });
 
   s.describe("source overrides", s => {
@@ -113,33 +100,17 @@ jutest("buildCases", s => {
   s.describe("errors", s => {
     s.test("include source files that can't be read", async t => {
       let errors = await buildErrors(buildMutation({ file: "missing.js" }));
-      t.same(errors, [`Case "# case": can't read missing.js, ENOENT (line 4)`]);
+      t.same(errors, ["can't read missing.js, ENOENT (line 4)"]);
     });
 
     s.test("include search text that is not found", async t => {
       let errors = await buildErrors(buildMutation({ edits: [buildEdit({ search: "discount" })] }));
-      t.same(errors, ['Case "# case": search text was not found in price.js (line 5)']);
+      t.same(errors, ["search text was not found in price.js (line 5)"]);
     });
 
     s.test("include search text that is found more than once", async t => {
       let errors = await buildErrors(buildMutation({ edits: [buildEdit({ search: "export" })] }));
-      t.same(errors, ['Case "# case": search text was found more than once in price.js (line 5)']);
-    });
-
-    s.test("are returned for all invalid cases", async t => {
-      let invalidMutations = [buildMutation({ file: "missing.js" })];
-      let result = await build({
-        parsedCases: [
-          buildParsedCase({ title: "first", mutations: invalidMutations }),
-          buildParsedCase({ title: "second" }),
-          buildParsedCase({ title: "third", mutations: invalidMutations }),
-        ],
-      });
-
-      t.same(result, Result.failure([
-        `Case "# first": can't read missing.js, ENOENT (line 4)`,
-        `Case "# third": can't read missing.js, ENOENT (line 4)`,
-      ]));
+      t.same(errors, ["search text was found more than once in price.js (line 5)"]);
     });
   });
 });

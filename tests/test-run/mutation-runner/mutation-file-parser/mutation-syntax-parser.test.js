@@ -1,5 +1,5 @@
 import { jutest } from "jutest-stable";
-import { MutationSyntaxParser } from "#test-run/mutation-runner/load-cases/mutation-file-parser/mutation-syntax-parser";
+import { MutationSyntaxParser } from "#test-run/mutation-runner/mutation-file-parser/mutation-syntax-parser";
 
 function buildBlock({ search="price + tax", replace="price" }={}) {
   return `<<<<<<< SEARCH\n${search}\n=======\n${replace}\n>>>>>>> REPLACE`;

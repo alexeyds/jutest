@@ -1,6 +1,6 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { MutationFileParser } from "#test-run/mutation-runner/load-cases/mutation-file-parser/index";
+import { MutationFileParser } from "#test-run/mutation-runner/mutation-file-parser/index";
 import { MutationRunnerConfig } from "#test-run/mutation-runner/mutation-runner-config";
 import { Result } from "#utils/result";
 
