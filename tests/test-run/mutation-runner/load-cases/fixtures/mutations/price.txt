@@ -1,5 +1,5 @@
 Tests:
-- tests/price.test.js
+- tests/price-tests.js
 
 # free
 Mutate: price.js

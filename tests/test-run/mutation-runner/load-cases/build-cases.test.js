@@ -22,25 +22,25 @@ function buildParsedCase({ title="case", mutations=[buildMutation()] }={}) {
   return { title, lineNumber: 3, mutations };
 }
 
-function build({ tests=[], cases=[buildParsedCase()], rootDir=fixturesDirectory }={}) {
-  return buildCases({ tests, cases }, { file: "mutations/price.txt", rootDir });
+function build({ testFiles=[], parsedCases=[buildParsedCase()], rootDir=fixturesDirectory }={}) {
+  return buildCases({ file: "mutations/price.txt", parsedCases, testFiles }, { rootDir });
 }
 
 async function buildOverrides(mutations, { rootDir }={}) {
-  let { value: [mutationCase] } = await build({ cases: [buildParsedCase({ mutations })], rootDir });
+  let { value: [mutationCase] } = await build({ parsedCases: [buildParsedCase({ mutations })], rootDir });
   return mutationCase.sourceOverrides;
 }
 
 async function buildErrors(mutation) {
-  let { errors } = await build({ cases: [buildParsedCase({ mutations: [mutation] })] });
+  let { errors } = await build({ parsedCases: [buildParsedCase({ mutations: [mutation] })] });
   return errors;
 }
 
 jutest("buildCases", s => {
   s.test("builds mutation cases", async t => {
     let result = await build({
-      tests: [{ text: "tests/price.test.js", lineNumber: 2 }],
-      cases: [buildParsedCase({ title: "free" })],
+      testFiles: [{ file: "/project/price.test.js", lines: [] }],
+      parsedCases: [buildParsedCase({ title: "free" })],
     });
 
     t.same(result, Result.success([
@@ -48,13 +48,13 @@ jutest("buildCases", s => {
         file: "mutations/price.txt",
         title: "free",
         sourceOverrides: { [priceFile]: "export let price = 0;\nexport let tax = 10;\n" },
-        testLocations: ["tests/price.test.js"],
+        testFiles: [{ file: "/project/price.test.js", lines: [] }],
       }),
     ]));
   });
 
   s.test("keeps the order of cases", async t => {
-    let { value } = await build({ cases: [buildParsedCase({ title: "first" }), buildParsedCase({ title: "second" })] });
+    let { value } = await build({ parsedCases: [buildParsedCase({ title: "first" }), buildParsedCase({ title: "second" })] });
     t.same(value.map(({ title }) => title), ["first", "second"]);
   });
 
@@ -129,7 +129,7 @@ jutest("buildCases", s => {
     s.test("are returned for all invalid cases", async t => {
       let invalidMutations = [buildMutation({ file: "missing.js" })];
       let result = await build({
-        cases: [
+        parsedCases: [
           buildParsedCase({ title: "first", mutations: invalidMutations }),
           buildParsedCase({ title: "second" }),
           buildParsedCase({ title: "third", mutations: invalidMutations }),

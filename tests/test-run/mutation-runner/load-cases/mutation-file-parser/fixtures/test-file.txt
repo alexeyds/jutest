@@ -1,0 +1,10 @@
+Tests:
+- tests/price-tests.js:3
+
+# no tax
+Mutate: price.js
+<<<<<<< SEARCH
+tax = 10
+=======
+tax = 0
+>>>>>>> REPLACE

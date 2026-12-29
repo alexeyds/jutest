@@ -1,5 +1,5 @@
 Tests:
-- tests/discount.test.js
+- tests/discount-tests.js
 
 # no discount
 Mutate: discount.js
