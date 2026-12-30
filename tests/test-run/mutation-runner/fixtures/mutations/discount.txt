@@ -1,0 +1,10 @@
+Tests:
+- tests/discount-tests.js
+
+# no discount
+Mutate: discount.js
+<<<<<<< SEARCH
+discount = 5
+=======
+discount = 0
+>>>>>>> REPLACE

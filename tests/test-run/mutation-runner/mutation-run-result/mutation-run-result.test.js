@@ -12,17 +12,25 @@ jutest("MutationRunResult", s => {
     });
 
     s.test("is false if the run has errors", (t, { builder }) => {
-      builder.addError("No files were found");
+      builder.addErrors(["No files were found"]);
       t.equal(builder.result.success, false);
     });
 
     s.test("is false if any file has errors", (t, { builder }) => {
-      builder.addFileError("price.txt", "Invalid syntax");
+      builder.addFileErrors("price.txt", ["Invalid syntax"]);
       t.equal(builder.result.success, false);
     });
 
     s.test("is false if any case has errors", (t, { builder }) => {
-      builder.addCaseError("price.txt", "no tax", "search text was not found");
+      builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
+      t.equal(builder.result.success, false);
+    });
+
+    s.test("depends on the baseline run", (t, { builder }) => {
+      builder.setBaselineRunResult({ success: true });
+      t.equal(builder.result.success, true);
+
+      builder.setBaselineRunResult({ success: false });
       t.equal(builder.result.success, false);
     });
   });

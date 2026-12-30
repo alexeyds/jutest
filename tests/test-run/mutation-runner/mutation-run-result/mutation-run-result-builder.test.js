@@ -12,20 +12,20 @@ jutest("MutationRunResultBuilder", s => {
     t.same(builder.result.files, []);
   });
 
-  s.describe("#addError", s => {
+  s.describe("#addErrors", s => {
     s.test("adds errors to the run", (t, { builder }) => {
-      builder.addError("No locations were given");
-      builder.addError("No files were found");
+      builder.addErrors(["No locations were given"]);
+      builder.addErrors(["No files were found", "Can't read price.txt"]);
 
-      t.same(builder.result.errors, ["No locations were given", "No files were found"]);
+      t.same(builder.result.errors, ["No locations were given", "No files were found", "Can't read price.txt"]);
     });
   });
 
-  s.describe("#addFileError", s => {
+  s.describe("#addFileErrors", s => {
     s.test("groups errors by file", (t, { builder }) => {
-      builder.addFileError("price.txt", "File has no cases");
-      builder.addFileError("cart.txt", "Invalid syntax");
-      builder.addFileError("price.txt", "No tests are listed");
+      builder.addFileErrors("price.txt", ["File has no cases"]);
+      builder.addFileErrors("cart.txt", ["Invalid syntax"]);
+      builder.addFileErrors("price.txt", ["No tests are listed"]);
 
       t.same(builder.result.errors, []);
       t.same(builder.result.files, [
@@ -35,9 +35,9 @@ jutest("MutationRunResultBuilder", s => {
     });
   });
 
-  s.describe("#addCaseError", s => {
+  s.describe("#addCaseErrors", s => {
     s.test("adds the case to its file", (t, { builder }) => {
-      builder.addCaseError("price.txt", "no tax", "search text was not found");
+      builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
 
       t.same(builder.result.files, [
         {
@@ -49,9 +49,9 @@ jutest("MutationRunResultBuilder", s => {
     });
 
     s.test("groups errors by case", (t, { builder }) => {
-      builder.addCaseError("price.txt", "no tax", "first");
-      builder.addCaseError("price.txt", "no discount", "second");
-      builder.addCaseError("price.txt", "no tax", "third");
+      builder.addCaseErrors("price.txt", "no tax", ["first"]);
+      builder.addCaseErrors("price.txt", "no discount", ["second"]);
+      builder.addCaseErrors("price.txt", "no tax", ["third"]);
 
       let [{ cases }] = builder.result.files;
 
@@ -62,13 +62,38 @@ jutest("MutationRunResultBuilder", s => {
     });
 
     s.test("keeps cases with the same title in different files apart", (t, { builder }) => {
-      builder.addCaseError("price.txt", "no tax", "first");
-      builder.addCaseError("cart.txt", "no tax", "second");
+      builder.addCaseErrors("price.txt", "no tax", ["first"]);
+      builder.addCaseErrors("cart.txt", "no tax", ["second"]);
 
       let [priceFile, cartFile] = builder.result.files;
 
       t.same(priceFile.cases, [{ title: "no tax", errors: ["first"], caseResult: null }]);
       t.same(cartFile.cases, [{ title: "no tax", errors: ["second"], caseResult: null }]);
+    });
+  });
+
+  s.describe("#setBaselineRunResult", s => {
+    s.test("adds result of the baseline run", (t, { builder }) => {
+      let runResult = { success: true };
+      builder.setBaselineRunResult(runResult);
+
+      t.equal(builder.result.baselineRunResult, runResult);
+    });
+  });
+
+  s.describe("#addCaseResult", s => {
+    s.test("adds the case with its run result to its file", (t, { builder }) => {
+      let mutationCase = { file: "price.txt", title: "no tax" };
+      let runResult = { success: false };
+      builder.addCaseResult(mutationCase, runResult);
+
+      t.same(builder.result.files, [
+        {
+          file: "price.txt",
+          errors: [],
+          cases: [{ title: "no tax", errors: [], caseResult: { case: mutationCase, runResult } }],
+        },
+      ]);
     });
   });
 });

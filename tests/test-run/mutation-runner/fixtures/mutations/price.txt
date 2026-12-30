@@ -1,0 +1,18 @@
+Tests:
+- tests/price-tests.js
+
+# free
+Mutate: price.js
+<<<<<<< SEARCH
+price = 100
+=======
+price = 0
+>>>>>>> REPLACE
+
+# no tax
+Mutate: price.js
+<<<<<<< SEARCH
+tax = 10
+=======
+tax = 0
+>>>>>>> REPLACE

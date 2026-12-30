@@ -74,6 +74,20 @@ jutest("Result", s => {
       t.same(startedSteps, ["first"]);
     });
 
+    s.test("passes errors of the failed result to the function given to unwrap", async t => {
+      let reportedErrors = [];
+      let reportErrors = errors => reportedErrors.push(...errors);
+
+      let result = await Result.run(unwrap => {
+        unwrap(Result.success(1), reportErrors);
+        unwrap(Result.failure(["invalid price", "invalid tax"]), reportErrors);
+        unwrap(Result.failure(["invalid discount"]), reportErrors);
+      });
+
+      t.same(result, Result.failure(["invalid price", "invalid tax"]));
+      t.same(reportedErrors, ["invalid price", "invalid tax"]);
+    });
+
     s.test("stops when a result is unwrapped inside a callback", async t => {
       let { errors } = await Result.run(unwrap => [Result.success(1), Result.failure(["invalid"])].map(unwrap));
       t.same(errors, ["invalid"]);
