@@ -31,6 +31,7 @@
   ],
   "scripts": {
     "test": "./scripts/test",
+    "check-mutations": "./scripts/check-mutations",
     "update-stable": "./scripts/update-stable",
     "lint": "eslint {lib,tests}/**/*{js,jsx}",
     "prepublishOnly": "yarn test"
@@ -50,7 +51,7 @@
     "@eslint/js": "^9.21.0",
     "eslint": "^9.21.0",
     "globals": "^16.0.0",
-    "jutest-stable": "git+https://github.com/alexeyds/jutest.git#2e9718cc6bd38aa087b1e25d229f5b0304737871",
+    "jutest-stable": "git+https://github.com/alexeyds/jutest.git#eac60f9f4e803d7f8f4695eee7e7538b9fac24db",
     "sinon": "^19.0.2"
   },
   "dependencies": {}

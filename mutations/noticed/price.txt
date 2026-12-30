@@ -1,0 +1,23 @@
+Tests:
+- mutations/code/price.test.js
+
+# tax is not added
+Mutate: mutations/code/price.js
+<<<<<<< SEARCH
+  return price + tax;
+=======
+  return price;
+>>>>>>> REPLACE
+
+# different errors
+Mutate: mutations/code/price.js
+<<<<<<< SEARCH
+  return price + tax;
+=======
+  return 0;
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+  return Math.max(price - amount, 0);
+=======
+  return price.subtract(amount);
+>>>>>>> REPLACE
