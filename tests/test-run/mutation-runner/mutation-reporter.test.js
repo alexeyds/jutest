@@ -55,6 +55,14 @@ function buildTests(count) {
   return Array.from({ length: count }, (_, index) => ({ id: `#${index + 1}`, fullName: `test ${index + 1}` }));
 }
 
+function buildRuntimeErrorGroup({
+  message="oops",
+  stack="    at /project/price.js:7:7",
+  titles=["File /project/price.test.js failed to load"],
+}={}) {
+  return { error: { message, header: `Error: ${message}`, stack }, titles };
+}
+
 jutest("MutationReporter", s => {
   s.describe("cases", s => {
     s.test("lists failed tests grouped by error", async t => {
@@ -101,16 +109,40 @@ jutest("MutationReporter", s => {
       t.includes(text, "1) no tax: NO TESTS FAILED, 4/4 passed");
     });
 
-    s.test("lists errors outside of tests", async t => {
-      let text = await reportCase({
-        runtimeErrorGroups: [{ error: "SyntaxError: oops", titles: ["File /project/price.test.js failed to load"] }],
-      });
+    s.test("shows details of errors outside of tests", async t => {
+      let text = await reportCase({ runtimeErrorGroups: [buildRuntimeErrorGroup()] });
 
       t.includes(text, [
         "     Errors outside of tests:",
-        "       SyntaxError: oops",
-        "         - File ./price.test.js failed to load",
+        "       - File ./price.test.js failed to load",
+        "         Error: oops",
       ].join("\n"));
+      t.includes(text, "at ./price.js:7:7");
+    });
+
+    s.test("shows details once for errors with the same cause", async t => {
+      let titles = ["File /project/price.test.js failed to load", "File /project/cart.test.js failed to load"];
+      let text = await reportCase({ runtimeErrorGroups: [buildRuntimeErrorGroup({ titles })] });
+
+      t.includes(text, [
+        "       - File ./price.test.js failed to load",
+        "       - File ./cart.test.js failed to load",
+        "         Error: oops",
+      ].join("\n"));
+    });
+
+    s.test("only shows titles of errors outside of tests without details", async t => {
+      let text = await reportCase({ runtimeErrorGroups: [{ error: null, titles: ["Run stopped"] }] });
+      t.includes(text, "     Errors outside of tests:\n       - Run stopped\n\n");
+    });
+
+    s.test("shows up to 3 errors outside of tests", async t => {
+      let messages = ["error 1", "error 2", "error 3", "error 4"];
+      let text = await reportCase({ runtimeErrorGroups: messages.map(message => buildRuntimeErrorGroup({ message })) });
+
+      t.includes(text, "Error: error 3");
+      t.includes(text, "\n       (...1 more error)");
+      t.excludes(text, "error 4");
     });
 
     s.test("lists mutated files that were never loaded", async t => {

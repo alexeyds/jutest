@@ -113,21 +113,33 @@ jutest("MutationCaseResult", s => {
   });
 
   s.describe("#runtimeErrorGroups", s => {
-    s.test("groups titles of errors outside of tests by error", t => {
+    s.test("groups titles of errors with the same cause", t => {
+      let brokenImport = new SyntaxError("unexpected token");
       let caseResult = buildCaseResult({
         runtimeErrors: [
-          { title: "File price.test.js failed to load", error: new SyntaxError("unexpected token") },
-          { title: "File cart.test.js failed to load", error: new SyntaxError("unexpected token") },
+          { title: "File price.test.js failed to load", error: brokenImport },
+          { title: "File cart.test.js failed to load", error: brokenImport },
           { title: "Run stopped", error: new Error("out of memory") },
         ],
       });
 
-      t.same(caseResult.runtimeErrorGroups, [
-        {
-          error: "SyntaxError: unexpected token",
-          titles: ["File price.test.js failed to load", "File cart.test.js failed to load"],
-        },
-        { error: "Error: out of memory", titles: ["Run stopped"] },
+      t.same(caseResult.runtimeErrorGroups.map(({ error, titles }) => [error.header, titles]), [
+        ["SyntaxError: unexpected token", ["File price.test.js failed to load", "File cart.test.js failed to load"]],
+        ["Error: out of memory", ["Run stopped"]],
+      ]);
+    });
+
+    s.test("separates errors with the same message thrown in different places", t => {
+      let caseResult = buildCaseResult({
+        runtimeErrors: [
+          { title: "File price.test.js failed to load", error: new Error("oops") },
+          { title: "File cart.test.js failed to load", error: new Error("oops") },
+        ],
+      });
+
+      t.same(caseResult.runtimeErrorGroups.map(({ titles }) => titles), [
+        ["File price.test.js failed to load"],
+        ["File cart.test.js failed to load"],
       ]);
     });
   });
