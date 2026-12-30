@@ -108,84 +108,84 @@ price
       let { success, errors } = MutationSyntaxParser.parse("Tests:\na.test.js");
 
       t.equal(success, false);
-      t.same(errors, ['Invalid syntax: unexpected "a.test.js" (line 2)']);
+      t.same(errors, [{ lineNumber: 2, message: 'Invalid syntax: unexpected "a.test.js"' }]);
     });
 
     s.test("only include the first error", t => {
       let { errors } = MutationSyntaxParser.parse("one\ntwo");
-      t.same(errors, ['Invalid syntax: unexpected "one" (line 1)']);
+      t.same(errors, [{ lineNumber: 1, message: 'Invalid syntax: unexpected "one"' }]);
     });
 
     s.test("include tests outside of the tests section", t => {
-      t.equal(parseError("- a.test.js"), 'Invalid syntax: "- a.test.js" should be under "Tests:" (line 1)');
-      t.equal(parseError("Tests:\n# case\n- a.test.js"), 'Invalid syntax: "- a.test.js" should be under "Tests:" (line 3)');
+      t.same(parseError("- a.test.js"), { lineNumber: 1, message: 'Invalid syntax: "- a.test.js" should be under "Tests:"' });
+      t.same(parseError("Tests:\n# case\n- a.test.js"), { lineNumber: 3, message: 'Invalid syntax: "- a.test.js" should be under "Tests:"' });
     });
 
     s.test("include misplaced and repeated tests sections", t => {
-      t.equal(parseError("# case\nTests:"), 'Invalid syntax: "Tests:" should be above the first case (line 2)');
-      t.equal(parseError("Tests:\nTests:"), 'Invalid syntax: "Tests:" can only be used once (line 2)');
+      t.same(parseError("# case\nTests:"), { lineNumber: 2, message: 'Invalid syntax: "Tests:" should be above the first case' });
+      t.same(parseError("Tests:\nTests:"), { lineNumber: 2, message: 'Invalid syntax: "Tests:" can only be used once' });
     });
 
     s.test("include mutations without a title or file path", t => {
-      t.equal(parseError("Mutate: a.js"), 'Invalid syntax: "Mutate:" should be under a "# title" (line 1)');
-      t.equal(parseError("# case\nMutate:"), 'Invalid syntax: missing file path after "Mutate:" (line 2)');
+      t.same(parseError("Mutate: a.js"), { lineNumber: 1, message: 'Invalid syntax: "Mutate:" should be under a "# title"' });
+      t.same(parseError("# case\nMutate:"), { lineNumber: 2, message: 'Invalid syntax: missing file path after "Mutate:"' });
     });
 
     s.test("include search blocks without a file to mutate", t => {
       let error = parseError(`# first\nMutate: a.js\n# second\n${buildBlock()}`);
-      t.equal(error, 'Invalid syntax: search block should be under "Mutate:" (line 4)');
+      t.same(error, { lineNumber: 4, message: 'Invalid syntax: search block should be under "Mutate:"' });
     });
 
     s.test("include unfinished search blocks", t => {
       let start = "# case\nMutate: a.js\n<<<<<<< SEARCH\none";
 
-      t.equal(parseError(start), 'Invalid syntax: search block is missing "=======" (line 3)');
-      t.equal(parseError(`${start}\n=======\ntwo`), 'Invalid syntax: search block is missing ">>>>>>> REPLACE" (line 3)');
+      t.same(parseError(start), { lineNumber: 3, message: 'Invalid syntax: search block is missing "======="' });
+      t.same(parseError(`${start}\n=======\ntwo`), { lineNumber: 3, message: 'Invalid syntax: search block is missing ">>>>>>> REPLACE"' });
     });
 
     s.test("include search blocks that run into the next one", t => {
       let error = parseError(`# case\nMutate: a.js\n<<<<<<< SEARCH\none\n=======\ntwo\n${buildBlock()}`);
-      t.equal(error, 'Invalid syntax: search block is missing ">>>>>>> REPLACE" (line 3)');
+      t.same(error, { lineNumber: 3, message: 'Invalid syntax: search block is missing ">>>>>>> REPLACE"' });
     });
   });
 
   s.describe("structure errors", s => {
     s.test("include missing tests", t => {
-      t.equal(parseError(buildCase()), 'No tests are listed, add them under "Tests:"');
-      t.equal(parseError(buildFile({ tests: "Tests:" })), 'No tests are listed, add them under "Tests:"');
+      t.same(parseError(buildCase()), { message: 'No tests are listed, add them under "Tests:"' });
+      t.same(parseError(buildFile({ tests: "Tests:" })), { message: 'No tests are listed, add them under "Tests:"' });
     });
 
     s.test("include missing cases", t => {
-      t.equal(parseError(buildFile({ cases: [] })), "File has no cases");
+      t.same(parseError(buildFile({ cases: [] })), { message: "File has no cases" });
     });
 
     s.test("include duplicate case titles", t => {
       let { errors } = MutationSyntaxParser.parse(buildFile({ cases: [buildCase(), buildCase({ title: "other" }), buildCase()] }));
-      t.same(errors, ['Duplicate case title: "# case" (lines 3, 17)']);
+      t.same(errors, [{ lineNumber: 17, message: 'Duplicate case title "case", first used on line 3' }]);
     });
 
     s.test("include cases without mutations", t => {
       let error = parseError(buildFile({ cases: [buildCase({ content: "" })] }));
-      t.equal(error, 'Case "# case" has no mutations (line 3)');
+      t.same(error, { caseTitle: "case", lineNumber: 3, message: "case has no mutations" });
     });
 
     s.test("include mutations without search blocks", t => {
       let error = parseError(buildFile({ cases: [buildCase({ content: "Mutate: a.js" })] }));
-      t.equal(error, 'Case "# case" has no search blocks for a.js (line 4)');
+      t.same(error, { caseTitle: "case", lineNumber: 4, message: "no search blocks for a.js" });
     });
 
     s.test("include empty search text", t => {
       let content = "Mutate: a.js\n<<<<<<< SEARCH\n=======\none\n>>>>>>> REPLACE";
       let error = parseError(buildFile({ cases: [buildCase({ content })] }));
 
-      t.equal(error, 'Case "# case" has empty search text for a.js (line 5)');
+      t.same(error, { caseTitle: "case", lineNumber: 5, message: "search text for a.js is empty" });
     });
 
     s.test("include replacements that don't change anything", t => {
       let content = `Mutate: a.js\n${buildBlock({ search: "one", replace: "one" })}`;
       let error = parseError(buildFile({ cases: [buildCase({ content })] }));
 
-      t.equal(error, 'Case "# case" has the same search and replace texts for a.js (line 5)');
+      t.same(error, { caseTitle: "case", lineNumber: 5, message: "search and replace texts for a.js are the same" });
     });
 
     s.test("are all returned together", t => {
@@ -193,9 +193,9 @@ price
 
       t.equal(success, false);
       t.same(errors, [
-        'No tests are listed, add them under "Tests:"',
-        'Case "# first" has no mutations (line 2)',
-        'Case "# second" has no mutations (line 3)',
+        { message: 'No tests are listed, add them under "Tests:"' },
+        { caseTitle: "first", lineNumber: 2, message: "case has no mutations" },
+        { caseTitle: "second", lineNumber: 3, message: "case has no mutations" },
       ]);
     });
   });

@@ -32,7 +32,7 @@ async function buildOverrides(mutations, { rootDir }={}) {
 
 async function buildErrors(mutation) {
   let { errors } = await build({ mutations: [mutation] });
-  return errors;
+  return errors.map(({ lineNumber, message }) => ({ lineNumber, message }));
 }
 
 jutest.describe("MutationCase.build", s => {
@@ -98,19 +98,30 @@ jutest.describe("MutationCase.build", s => {
   });
 
   s.describe("errors", s => {
+    s.test("point to the file and case", async t => {
+      let { errors } = await build({ mutations: [buildMutation({ file: "missing.js" })] });
+
+      t.same(errors, [{
+        file: "/project/price.txt",
+        lineNumber: 4,
+        caseTitle: "free",
+        message: "can't read missing.js (ENOENT)",
+      }]);
+    });
+
     s.test("include source files that can't be read", async t => {
       let errors = await buildErrors(buildMutation({ file: "missing.js" }));
-      t.same(errors, ["can't read missing.js, ENOENT (line 4)"]);
+      t.same(errors, [{ lineNumber: 4, message: "can't read missing.js (ENOENT)" }]);
     });
 
     s.test("include search text that is not found", async t => {
       let errors = await buildErrors(buildMutation({ edits: [buildEdit({ search: "discount" })] }));
-      t.same(errors, ["search text was not found in price.js (line 5)"]);
+      t.same(errors, [{ lineNumber: 5, message: "search text was not found in price.js" }]);
     });
 
     s.test("include search text that is found more than once", async t => {
       let errors = await buildErrors(buildMutation({ edits: [buildEdit({ search: "export" })] }));
-      t.same(errors, ["search text was found more than once in price.js (line 5)"]);
+      t.same(errors, [{ lineNumber: 5, message: "search text was found more than once in price.js" }]);
     });
   });
 });

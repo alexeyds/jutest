@@ -10,17 +10,13 @@ async function runMutations({ locations=["mutations"], output=new OutputMock() }
   return await runner.run();
 }
 
-function presentCaseResults({ file, cases }) {
-  return { file: path.basename(file), cases: cases.map(({ caseResult }) => presentCaseResult(caseResult)) };
+function presentCaseResults({ file, caseResults }) {
+  return { file: path.basename(file), cases: caseResults.map(presentCaseResult) };
 }
 
 function presentCaseResult({ title, failedTestGroups, notLoadedSourceOverrides }) {
   let failedTests = failedTestGroups.flatMap(({ tests }) => tests.map(({ name }) => name));
   return { title, failedTests, notLoadedSourceOverrides };
-}
-
-function fileFields({ files }) {
-  return files.map(fileResult => ({ ...fileResult }));
 }
 
 jutest.describe("MutationRunner", s => {
@@ -82,7 +78,12 @@ jutest.describe("MutationRunner", s => {
       let { success, errors, files } = await runMutations({ locations: ["missing"] });
 
       t.equal(success, false);
-      t.same(errors, [`Can't read ${path.join(rootDir, "missing")} (ENOENT)`]);
+      t.same(errors, [{
+        file: null,
+        lineNumber: null,
+        caseTitle: null,
+        message: `Can't read ${path.join(rootDir, "missing")} (ENOENT)`,
+      }]);
       t.same(files, []);
     });
 
@@ -90,29 +91,31 @@ jutest.describe("MutationRunner", s => {
       let { success, errors, files } = await runMutations({ locations: ["invalid-syntax.txt"] });
 
       t.equal(success, false);
-      t.same(errors, []);
-      t.same(fileFields({ files }), [{
+      t.same(errors, [{
         file: path.join(rootDir, "invalid-syntax.txt"),
-        errors: ['Invalid syntax: unexpected "price.js" (line 1)'],
-        cases: [],
+        lineNumber: 1,
+        caseTitle: null,
+        message: 'Invalid syntax: unexpected "price.js"',
       }]);
+      t.same(files, []);
     });
 
     s.test("returns errors of a case that can't be built", async t => {
       let { success, errors, files } = await runMutations({ locations: ["outdated-search.txt"] });
 
       t.equal(success, false);
-      t.same(errors, []);
-      t.same(fileFields({ files }), [{
+      t.same(errors, [{
         file: path.join(rootDir, "outdated-search.txt"),
-        errors: [],
-        cases: [{ title: "no tax", errors: ["search text was not found in price.js (line 6)"], caseResult: null }],
+        lineNumber: 6,
+        caseTitle: "no tax",
+        message: "search text was not found in price.js",
       }]);
+      t.same(files, []);
     });
 
     s.test("stops at the first invalid file", async t => {
-      let { files } = await runMutations({ locations: ["invalid-syntax.txt", "outdated-search.txt"] });
-      t.same(files.map(({ file }) => file), [path.join(rootDir, "invalid-syntax.txt")]);
+      let { errors } = await runMutations({ locations: ["invalid-syntax.txt", "outdated-search.txt"] });
+      t.same(errors.map(({ file }) => file), [path.join(rootDir, "invalid-syntax.txt")]);
     });
   });
 });

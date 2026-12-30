@@ -43,6 +43,17 @@ jutest("Result", s => {
     });
   });
 
+  s.describe("#mapErrors", s => {
+    s.test("replaces each error with the returned one", t => {
+      let result = Result.failure(["invalid", "missing"]).mapErrors(message => ({ message }));
+      t.same(result, Result.failure([{ message: "invalid" }, { message: "missing" }]));
+    });
+
+    s.test("keeps the value of a successful result", t => {
+      t.same(Result.success(1).mapErrors(message => ({ message })), Result.success(1));
+    });
+  });
+
   s.describe("#run", s => {
     s.test("returns successful result with the returned value", async t => {
       let result = await Result.run(() => 1);

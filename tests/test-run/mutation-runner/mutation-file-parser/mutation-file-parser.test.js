@@ -39,16 +39,23 @@ jutest.describe("MutationFileParser.parse", s => {
 
   s.test("fails when test files can't be found", async t => {
     let result = await parse("missing-test.txt");
-    t.same(result, Result.failure([`Can't read ${path.join(rootDir, "tests/missing-tests.js")} (ENOENT)`]));
+    t.same(result, Result.failure([{
+      file: path.join(rootDir, "missing-test.txt"),
+      message: `Can't read ${path.join(rootDir, "tests/missing-tests.js")} (ENOENT)`,
+    }]));
   });
 
   s.test("fails when the file is invalid", async t => {
     let result = await parse("invalid-syntax.txt");
-    t.same(result, Result.failure(['Invalid syntax: unexpected "price.js" (line 1)']));
+    t.same(result, Result.failure([{
+      file: path.join(rootDir, "invalid-syntax.txt"),
+      lineNumber: 1,
+      message: 'Invalid syntax: unexpected "price.js"',
+    }]));
   });
 
   s.test("fails when the file can't be read", async t => {
     let result = await parse("missing.txt");
-    t.same(result, Result.failure(["Can't read the file (ENOENT)"]));
+    t.same(result, Result.failure([{ file: path.join(rootDir, "missing.txt"), message: "Can't read the file (ENOENT)" }]));
   });
 });

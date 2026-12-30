@@ -170,22 +170,28 @@ jutest("MutationReporter", s => {
   });
 
   s.describe("invalid mutations", s => {
-    s.test("reports errors of the run", async t => {
-      let text = await report(builder => builder.addErrors(["Can't read /project/missing (ENOENT)"]));
+    s.test("lists errors with their location and case", async t => {
+      let text = await report(builder => builder.addErrors([
+        { message: "Can't read /project/missing (ENOENT)" },
+        { file: "/project/price.txt", message: "File has no cases" },
+        { file: "/project/price.txt", lineNumber: 1, message: "Invalid syntax" },
+        { file: "/project/cart.txt", lineNumber: 6, caseTitle: "empty cart", message: "search text was not found" },
+      ]));
 
-      t.includes(text, "1) Can't read ./missing (ENOENT)");
-      t.includes(text, "Mutations were not run");
-    });
-
-    s.test("groups errors of files and cases by file", async t => {
-      let text = await report(builder => {
-        builder.addFileErrors("/project/price.txt", ["Invalid syntax", "File has no cases"]);
-        builder.addCaseErrors("/project/cart.txt", "empty cart", ["search text was not found"]);
-      });
-
-      t.includes(text, "./price.txt\n\n  1) Invalid syntax\n  2) File has no cases\n");
-      t.includes(text, "./cart.txt\n\n  1) empty cart: search text was not found\n");
-      t.includes(text, "Mutations were not run");
+      t.equal(text, [
+        "Invalid mutations:",
+        "  - Can't read ./missing (ENOENT)",
+        "  - ./price.txt",
+        "    File has no cases",
+        "  - ./price.txt:1",
+        "    Invalid syntax",
+        "  - ./cart.txt:6",
+        "    empty cart: search text was not found",
+        "",
+        "Mutations were not run",
+        "",
+        "",
+      ].join("\n"));
     });
   });
 

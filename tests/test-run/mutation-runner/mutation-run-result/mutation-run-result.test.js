@@ -16,17 +16,7 @@ jutest("MutationRunResult", s => {
     });
 
     s.test("is false if the run has errors", (t, { builder }) => {
-      builder.addErrors(["No files were found"]);
-      t.equal(builder.result.success, false);
-    });
-
-    s.test("is false if any file has errors", (t, { builder }) => {
-      builder.addFileErrors("price.txt", ["Invalid syntax"]);
-      t.equal(builder.result.success, false);
-    });
-
-    s.test("is false if any case has errors", (t, { builder }) => {
-      builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
+      builder.addErrors([{ message: "No files were found" }]);
       t.equal(builder.result.success, false);
     });
 
@@ -48,10 +38,10 @@ jutest("MutationRunResult", s => {
   });
 
   s.describe("#hasErrors", s => {
-    s.test("is true if there are errors on any level", (t, { builder }) => {
+    s.test("is true if any errors were added", (t, { builder }) => {
       t.equal(builder.result.hasErrors, false);
 
-      builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
+      builder.addErrors([{ message: "No files were found" }]);
       t.equal(builder.result.hasErrors, true);
     });
 
@@ -69,11 +59,6 @@ jutest("MutationRunResult", s => {
       builder.addCaseResult(cartResult);
 
       t.same(builder.result.caseResults, [priceResult, cartResult]);
-    });
-
-    s.test("doesn't include cases that were not run", (t, { builder }) => {
-      builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
-      t.same(builder.result.caseResults, []);
     });
   });
 

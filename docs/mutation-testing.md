@@ -106,6 +106,7 @@ Failed tests are grouped by error. All failed assertions are in the `AssertionFa
 | `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. The source line under an error is read from the original file, so it can be wrong for mutated files |
 | `Never loaded` | none of the tests import these mutated files |
 | `Never failed` | tests that passed with every mutation in the file. It's not an error |
+| `Invalid mutations` | mutations that couldn't be read or applied, with the file and line to fix |
 | `Mutations were not run` | mutations are invalid, or tests fail without them. The reason is printed above |
 
 Exit code is 0 if at least one test failed with every mutation, and 1 otherwise.
