@@ -1,11 +1,12 @@
 import path from "path";
 import { jutest } from "jutest-stable";
 import { MutationRunner } from "#test-run/mutation-runner/index";
+import { OutputMock } from "#tests/support/output-mock.js";
 
 let rootDir = path.join(import.meta.dirname, "fixtures");
 
-async function runMutations({ locations=["mutations"] }={}) {
-  let runner = await MutationRunner.init({ locations, testRunnerConfig: { rootDir } });
+async function runMutations({ locations=["mutations"], output=new OutputMock() }={}) {
+  let runner = await MutationRunner.init({ locations, testRunnerConfig: { rootDir, output } });
   return await runner.run();
 }
 
@@ -60,6 +61,21 @@ jutest.describe("MutationRunner", s => {
     s.test("doesn't run tests when any case is invalid", async t => {
       let { baselineRunResult } = await runMutations({ locations: ["mutations", "outdated-search.txt"] });
       t.equal(baselineRunResult, null);
+    });
+
+    s.test("reports the result", async t => {
+      let output = new OutputMock();
+      await runMutations({ locations: ["invalid-syntax.txt"], output });
+
+      t.includes(output.text, "./invalid-syntax.txt");
+    });
+
+    s.test("reports a failing baseline with reporters of test runs", { startsWorker: true }, async t => {
+      let output = new OutputMock();
+      await runMutations({ locations: ["failing-baseline.txt"], output });
+
+      t.includes(output.text, "1) price is outdated");
+      t.includes(output.text, "Total: 1, Failed: 1");
     });
 
     s.test("returns errors of finding mutation files", async t => {
