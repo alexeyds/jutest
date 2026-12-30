@@ -37,12 +37,14 @@ jutest.describe("MutationFileParser.parse", s => {
     t.same(value.testFiles, [{ file: discountTests, lines: [] }, { file: priceTests, lines: [] }]);
   });
 
-  s.test("fails when test files can't be found", async t => {
+  s.test("fails with lines of all test locations without files", async t => {
+    let file = path.join(rootDir, "missing-test.txt");
     let result = await parse("missing-test.txt");
-    t.same(result, Result.failure([{
-      file: path.join(rootDir, "missing-test.txt"),
-      message: `Can't read ${path.join(rootDir, "tests/missing-tests.js")} (ENOENT)`,
-    }]));
+
+    t.same(result, Result.failure([
+      { file, lineNumber: 3, message: `Can't read ${path.join(rootDir, "tests/missing-tests.js")} (ENOENT)` },
+      { file, lineNumber: 4, message: "No files were found in sources" },
+    ]));
   });
 
   s.test("fails when the file is invalid", async t => {

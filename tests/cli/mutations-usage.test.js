@@ -15,7 +15,7 @@ jutest.describe("presentMutationsUsage", s => {
     let { errors, value } = MutationSyntaxParser.parse(MUTATIONS_EXAMPLE);
 
     t.same(errors, []);
-    t.same(value.testLocations, ["tests/price.test.js"]);
+    t.same(value.testLocations.map(({ location }) => location), ["tests/price.test.js"]);
     t.same(value.parsedCases.map(({ title }) => title), ["tax is not added"]);
     t.includes(presentMutationsUsage(), MUTATIONS_EXAMPLE);
   });

@@ -40,7 +40,7 @@ price
 `);
 
       t.same(value, {
-        testLocations: ["tests/price.test.js"],
+        testLocations: [{ location: "tests/price.test.js", lineNumber: 3 }],
         parsedCases: [{
           title: "tax is not added",
           lineNumber: 5,
@@ -60,14 +60,14 @@ price
         "# second", "Mutate: c.js", buildBlock(),
       ].join('\n'));
 
-      t.same(testLocations, ["a.test.js", "b.test.js"]);
+      t.same(testLocations.map(({ location }) => location), ["a.test.js", "b.test.js"]);
       t.same(parsedCases.map(({ title }) => title), ["first", "second"]);
       t.same(parsedCases.map(({ mutations }) => mutations.map(({ file }) => file)), [["a.js", "b.js"], ["c.js"]]);
     });
 
     s.test("keeps everything after the dash as test location", t => {
       let { value } = MutationSyntaxParser.parse(buildFile({ tests: "Tests:\n- a.test.js:12 --exclude-tags api" }));
-      t.same(value.testLocations, ["a.test.js:12 --exclude-tags api"]);
+      t.same(value.testLocations, [{ location: "a.test.js:12 --exclude-tags api", lineNumber: 2 }]);
     });
 
     s.test("supports windows line endings", t => {

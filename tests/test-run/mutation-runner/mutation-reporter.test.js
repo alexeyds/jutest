@@ -174,7 +174,7 @@ jutest("MutationReporter", s => {
       let text = await report(builder => builder.addErrors([
         { message: "Can't read /project/missing (ENOENT)" },
         { file: "/project/price.txt", message: "File has no cases" },
-        { file: "/project/price.txt", lineNumber: 1, message: "Invalid syntax" },
+        { file: "/project/price.txt", lineNumber: 2, message: "Can't read /project/price.test.js (ENOENT)" },
         { file: "/project/cart.txt", lineNumber: 6, caseTitle: "empty cart", message: "search text was not found" },
       ]));
 
@@ -183,8 +183,8 @@ jutest("MutationReporter", s => {
         "  - Can't read ./missing (ENOENT)",
         "  - ./price.txt",
         "    File has no cases",
-        "  - ./price.txt:1",
-        "    Invalid syntax",
+        "  - ./price.txt:2",
+        "    Can't read ./price.test.js (ENOENT)",
         "  - ./cart.txt:6",
         "    empty cart: search text was not found",
         "",

@@ -1,5 +1,7 @@
 Tests:
+- tests/price-tests.js
 - tests/missing-tests.js
+- sources
 
 # no tax
 Mutate: price.js

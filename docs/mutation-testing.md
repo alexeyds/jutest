@@ -55,7 +55,7 @@ Total: 2, No tests failed: 1
 
 A file has a list of tests, followed by any number of cases. Paths are relative to the root directory, which is the current one by default.
 
-**`Tests:`** is a list of test files and directories, each on its own line starting with `- `. They are the same [locations](guide.md#running-tests) that `jutest` accepts, so `tests/price.test.js:12` works too. The list is required, goes above the first case and applies to all cases in the file.
+**`Tests:`** is a list of test files and directories, each on its own line starting with `- `. They are the same [locations](guide.md#running-tests) that `jutest` accepts, so `tests/price.test.js:12` works too. The list is required, goes above the first case and applies to all cases in the file. Each location should have at least one test file.
 
 **`# title`** starts a case. Titles can't be repeated in the same file. Each case needs at least one `Mutate:` block.
 
