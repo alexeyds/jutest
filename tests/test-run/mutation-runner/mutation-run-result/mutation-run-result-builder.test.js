@@ -1,6 +1,10 @@
 import { jutest } from "jutest-stable";
 import { MutationRunResultBuilder } from "#test-run/mutation-runner/mutation-run-result/index";
 
+function fileFields({ files }) {
+  return files.map(fileResult => ({ ...fileResult }));
+}
+
 jutest("MutationRunResultBuilder", s => {
   s.setup(() => {
     return { builder: new MutationRunResultBuilder() };
@@ -28,7 +32,7 @@ jutest("MutationRunResultBuilder", s => {
       builder.addFileErrors("price.txt", ["No tests are listed"]);
 
       t.same(builder.result.errors, []);
-      t.same(builder.result.files, [
+      t.same(fileFields(builder.result), [
         { file: "price.txt", errors: ["File has no cases", "No tests are listed"], cases: [] },
         { file: "cart.txt", errors: ["Invalid syntax"], cases: [] },
       ]);
@@ -39,7 +43,7 @@ jutest("MutationRunResultBuilder", s => {
     s.test("adds the case to its file", (t, { builder }) => {
       builder.addCaseErrors("price.txt", "no tax", ["search text was not found"]);
 
-      t.same(builder.result.files, [
+      t.same(fileFields(builder.result), [
         {
           file: "price.txt",
           errors: [],
@@ -82,16 +86,15 @@ jutest("MutationRunResultBuilder", s => {
   });
 
   s.describe("#addCaseResult", s => {
-    s.test("adds the case with its run result to its file", (t, { builder }) => {
-      let mutationCase = { file: "price.txt", title: "no tax" };
-      let runResult = { success: false };
-      builder.addCaseResult(mutationCase, runResult);
+    s.test("adds the result to its file and case", (t, { builder }) => {
+      let caseResult = { file: "price.txt", title: "no tax" };
+      builder.addCaseResult(caseResult);
 
-      t.same(builder.result.files, [
+      t.same(fileFields(builder.result), [
         {
           file: "price.txt",
           errors: [],
-          cases: [{ title: "no tax", errors: [], caseResult: { case: mutationCase, runResult } }],
+          cases: [{ title: "no tax", errors: [], caseResult }],
         },
       ]);
     });

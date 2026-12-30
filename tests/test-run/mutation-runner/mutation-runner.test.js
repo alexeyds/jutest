@@ -1,6 +1,5 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { TestNodeResult } from "#test-run/data/test-node-result";
 import { MutationRunner } from "#test-run/mutation-runner/index";
 
 let rootDir = path.join(import.meta.dirname, "fixtures");
@@ -10,15 +9,17 @@ async function runMutations({ locations=["mutations"] }={}) {
   return await runner.run();
 }
 
-function presentFailedTests({ file, cases }) {
-  return {
-    file: path.basename(file),
-    cases: cases.map(({ title, caseResult }) => ({ title, failedTests: failedTestNames(caseResult.runResult) })),
-  };
+function presentCaseResults({ file, cases }) {
+  return { file: path.basename(file), cases: cases.map(({ caseResult }) => presentCaseResult(caseResult)) };
 }
 
-function failedTestNames({ testResults }) {
-  return Object.values(testResults).filter(TestNodeResult.isFailed).map(({ node }) => node.name);
+function presentCaseResult({ title, failedTestGroups, notLoadedSourceOverrides }) {
+  let failedTests = failedTestGroups.flatMap(({ tests }) => tests.map(({ name }) => name));
+  return { title, failedTests, notLoadedSourceOverrides };
+}
+
+function fileFields({ files }) {
+  return files.map(fileResult => ({ ...fileResult }));
 }
 
 jutest.describe("MutationRunner", s => {
@@ -35,13 +36,13 @@ jutest.describe("MutationRunner", s => {
     s.test("runs tests of each case with its mutations", { startsWorker: true }, async t => {
       let { files } = await runMutations({ locations: ["mutations"] });
 
-      t.same(files.map(presentFailedTests), [
-        { file: "discount.txt", cases: [{ title: "no discount", failedTests: ["has a value"] }] },
+      t.same(files.map(presentCaseResults), [
+        { file: "discount.txt", cases: [{ title: "no discount", failedTests: ["has a value"], notLoadedSourceOverrides: [] }] },
         {
           file: "price.txt",
           cases: [
-            { title: "free", failedTests: ["includes tax"] },
-            { title: "no tax", failedTests: ["includes tax"] },
+            { title: "free", failedTests: ["includes tax"], notLoadedSourceOverrides: [] },
+            { title: "no tax", failedTests: ["includes tax"], notLoadedSourceOverrides: [] },
           ],
         },
       ]);
@@ -74,7 +75,7 @@ jutest.describe("MutationRunner", s => {
 
       t.equal(success, false);
       t.same(errors, []);
-      t.same(files, [{
+      t.same(fileFields({ files }), [{
         file: path.join(rootDir, "invalid-syntax.txt"),
         errors: ['Invalid syntax: unexpected "price.js" (line 1)'],
         cases: [],
@@ -86,7 +87,7 @@ jutest.describe("MutationRunner", s => {
 
       t.equal(success, false);
       t.same(errors, []);
-      t.same(files, [{
+      t.same(fileFields({ files }), [{
         file: path.join(rootDir, "outdated-search.txt"),
         errors: [],
         cases: [{ title: "no tax", errors: ["search text was not found in price.js (line 6)"], caseResult: null }],

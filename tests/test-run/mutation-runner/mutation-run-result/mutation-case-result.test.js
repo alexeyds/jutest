@@ -1,0 +1,145 @@
+import { jutest } from "jutest-stable";
+import { AssertionFailedError, AssertionFailure } from "#assertions/failures/index";
+import { RunResultBuilder } from "#test-run/data/run-result-builder";
+import { RuntimeEvents } from "#test-run/data/runtime-events";
+import { TestNodeResult } from "#test-run/data/test-node-result";
+import { MutationCaseResult } from "#test-run/mutation-runner/mutation-run-result/index";
+import { buildTestTree } from "#tests/support/build-test-tree.js";
+
+function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mutatedFiles=[], loadedFiles=[] }={}) {
+  let testNames = [...Object.keys(failedTests), ...passedTests];
+  let testTree = buildTestTree("/project/price.test.js", testNames.map(name => [name]));
+  let testNodes = Object.values(testTree.nodes).filter(({ type }) => type === "test");
+  let runResultBuilder = new RunResultBuilder();
+
+  let nodeResults = testNodes.map(node => {
+    let errors = failedTests[node.name];
+    return errors ? TestNodeResult.failed(node, { errors, duration: 1 }) : TestNodeResult.passed(node, { duration: 1 });
+  });
+
+  let events = [
+    RuntimeEvents.testTreeReady(testTree, {}),
+    ...nodeResults.map(RuntimeEvents.nodeEnd),
+    ...runtimeErrors.map(({ title, error }) => RuntimeEvents.error(title, error)),
+  ];
+
+  events.forEach(event => runResultBuilder.processRuntimeEvent(event));
+
+  return new MutationCaseResult({
+    mutationCase: {
+      file: "/project/price.txt",
+      title: "no tax",
+      sourceOverrides: Object.fromEntries(mutatedFiles.map(file => [file, ""])),
+      testFiles: [],
+    },
+    runResult: runResultBuilder.finish({ duration: 1, loadedSourceOverrides: loadedFiles }),
+  });
+}
+
+function assertionError(message) {
+  return new AssertionFailedError({ failure: AssertionFailure.message({ operator: "fail", message }) });
+}
+
+function testNamesByError({ failedTestGroups }) {
+  return failedTestGroups.map(({ error, tests }) => [error, tests.map(({ name }) => name)]);
+}
+
+jutest("MutationCaseResult", s => {
+  s.test("returns details of the case and its run", t => {
+    let caseResult = buildCaseResult({ failedTests: { "adds tax": [new Error("oops")] }, passedTests: ["has price"] });
+
+    t.equal(caseResult.file, "/project/price.txt");
+    t.equal(caseResult.title, "no tax");
+    t.same(caseResult.testCounts, { total: 2, passed: 1, failed: 1, skipped: 0, notRun: 0 });
+  });
+
+  s.describe("#hasFailedTests", s => {
+    s.test("is true if any test failed", t => {
+      let caseResult = buildCaseResult({ failedTests: { "adds tax": [new Error("oops")] }, passedTests: ["has price"] });
+      t.equal(caseResult.hasFailedTests, true);
+    });
+
+    s.test("is false if there were only errors outside of tests", t => {
+      let caseResult = buildCaseResult({ runtimeErrors: [{ title: "File failed to load", error: new Error("oops") }] });
+      t.equal(caseResult.hasFailedTests, false);
+    });
+  });
+
+  s.describe("#failedTestGroups", s => {
+    s.test("groups tests by error", t => {
+      let caseResult = buildCaseResult({
+        failedTests: {
+          "adds tax": [new TypeError("no price")],
+          "adds discount": [new TypeError("no discount")],
+          "rounds tax": [new TypeError("no price")],
+        },
+        passedTests: ["has price"],
+      });
+
+      t.same(testNamesByError(caseResult), [
+        ["TypeError: no price", ["adds tax", "rounds tax"]],
+        ["TypeError: no discount", ["adds discount"]],
+      ]);
+    });
+
+    s.test("puts all assertion failures into the first group", t => {
+      let caseResult = buildCaseResult({
+        failedTests: {
+          "adds tax": [new TypeError("no price")],
+          "adds discount": [assertionError("wrong discount")],
+          "rounds tax": [assertionError("wrong tax")],
+        },
+      });
+
+      t.same(testNamesByError(caseResult), [
+        ["AssertionFailedError", ["adds discount", "rounds tax"]],
+        ["TypeError: no price", ["adds tax"]],
+      ]);
+      t.same(caseResult.failedTestGroups.map(({ isAssertionFailure }) => isAssertionFailure), [true, false]);
+    });
+
+    s.test("lists a test with several errors under the first one", t => {
+      let caseResult = buildCaseResult({
+        failedTests: { "adds tax": [new Error("test failed"), new Error("teardown failed")] },
+      });
+
+      t.same(testNamesByError(caseResult), [["Error: test failed", ["adds tax"]]]);
+    });
+
+    s.test("uses the first line of a multiline error", t => {
+      let caseResult = buildCaseResult({ failedTests: { "adds tax": [new Error("no price\nadd it")] } });
+      t.same(testNamesByError(caseResult), [["Error: no price", ["adds tax"]]]);
+    });
+  });
+
+  s.describe("#runtimeErrorGroups", s => {
+    s.test("groups titles of errors outside of tests by error", t => {
+      let caseResult = buildCaseResult({
+        runtimeErrors: [
+          { title: "File price.test.js failed to load", error: new SyntaxError("unexpected token") },
+          { title: "File cart.test.js failed to load", error: new SyntaxError("unexpected token") },
+          { title: "Run stopped", error: new Error("out of memory") },
+        ],
+      });
+
+      t.same(caseResult.runtimeErrorGroups, [
+        {
+          error: "SyntaxError: unexpected token",
+          titles: ["File price.test.js failed to load", "File cart.test.js failed to load"],
+        },
+        { error: "Error: out of memory", titles: ["Run stopped"] },
+      ]);
+    });
+  });
+
+  s.describe("#notLoadedSourceOverrides", s => {
+    s.test("returns mutated files that tests didn't load", t => {
+      let caseResult = buildCaseResult({
+        mutatedFiles: ["/project/price.js", "/project/tax.js"],
+        loadedFiles: ["/project/price.js"],
+      });
+
+      t.same(caseResult.notLoadedSourceOverrides, ["/project/tax.js"]);
+    });
+  });
+});
