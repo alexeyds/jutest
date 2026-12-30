@@ -16,7 +16,9 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `lib/test-run/mutation-runner` | mutation testing |
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
-| `tests` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/utils/deep-merge.test.js` |
+| `tests/unit/specs` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/unit/specs/utils/deep-merge.test.js` |
+| `tests/unit/mutations` | mutations of `lib`, run with `yarn check-mutations` |
+| `tests/support` | helpers for tests |
 | `scripts` | commands for running tests and mutations of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
 
@@ -41,6 +43,6 @@ Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, 
 
 When it changes, update in the same change:
 
-- `.d.ts` files of the entry points. `tests/type-declarations.test.js` only checks that exports are declared, not their types.
+- `.d.ts` files of the entry points. `tests/unit/specs/type-declarations.test.js` only checks that exports are declared, not their types.
 - `docs/guide.md`, `docs/extending.md` or `docs/mutation-testing.md`. They describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
 - usage texts in `lib/cli`, if command line options change.

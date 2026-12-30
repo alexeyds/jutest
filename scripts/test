@@ -2,4 +2,4 @@
 
 import { runCli } from "jutest-stable/cli";
 
-await runCli({ locations: ['tests'], runCommand: 'yarn test' });
+await runCli({ locations: ['tests/unit/specs'], runCommand: 'yarn test' });

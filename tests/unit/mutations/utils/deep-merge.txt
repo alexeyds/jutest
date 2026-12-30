@@ -1,0 +1,26 @@
+Tests:
+- tests/unit/specs/utils/deep-merge.test.js
+
+# nested objects are replaced
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+areBothMergeable ? deepMerge(targetValue, sourceValue) : sourceValue
+=======
+sourceValue
+>>>>>>> REPLACE
+
+# target is changed
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+  let result = { ...target };
+=======
+  let result = target;
+>>>>>>> REPLACE
+
+# target values are preferred
+Mutate: lib/utils/deep-merge.js
+<<<<<<< SEARCH
+deepMerge(targetValue, sourceValue) : sourceValue
+=======
+deepMerge(targetValue, sourceValue) : targetValue ?? sourceValue
+>>>>>>> REPLACE

@@ -1,8 +1,0 @@
-Tests:
-- mutations/code/price.test.js
-
-# tax is not added
-Mutate: mutations/code/price.js
-<<<<<<< SEARCH
-  return price + tax;
->>>>>>> REPLACE

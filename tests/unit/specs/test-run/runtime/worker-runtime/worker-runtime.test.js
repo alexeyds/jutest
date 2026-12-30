@@ -174,7 +174,7 @@ jutest.describe("WorkerRuntime", { startsWorker: true }, s => {
     });
 
     s.test("overrides modules used by the runtime itself", async t => {
-      let runtimeFile = path.resolve(import.meta.dirname, '../../../../lib/test-run/runtime/runtime.js');
+      let runtimeFile = path.resolve(import.meta.dirname, '../../../../../../lib/test-run/runtime/runtime.js');
       let sourceOverrides = { [runtimeFile]: "export class Runtime { constructor() { throw new Error('overridden runtime'); } }" };
       let { events, loadedSourceOverrides } = await runWithOverrides('passing.js', { sourceOverrides });
       let [{ error }] = findErrors(events);

@@ -3,7 +3,7 @@ import { readFile } from "fs/promises";
 import { pathToFileURL } from "url";
 import { jutest } from "jutest-stable";
 
-let rootDir = path.resolve(import.meta.dirname, '..');
+let rootDir = path.resolve(import.meta.dirname, '../../..');
 let packageJson = JSON.parse(await readFile(path.join(rootDir, 'package.json'), 'utf8'));
 let entryPoints = Object.values(packageJson.exports).filter(file => file.endsWith('.js'));
 let libraryEntryPoints = entryPoints.filter(file => file.startsWith('./lib/'));

@@ -3,6 +3,7 @@
 import { runMutationsCli } from "jutest-stable/cli";
 
 await runMutationsCli({
+  locations: ['tests/unit/mutations'],
   runCommand: 'yarn check-mutations',
   testRunnerConfig: { runCommand: 'yarn test' },
 });

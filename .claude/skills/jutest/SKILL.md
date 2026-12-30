@@ -59,9 +59,9 @@ Some code can't be tested well without additional tools, such as request mocking
 | Command | Use |
 |---|---|
 | `yarn test` | all tests |
-| `yarn test tests/utils/deep-merge.test.js` | one file, add `:12` for a line |
+| `yarn test tests/unit/specs/utils/deep-merge.test.js` | one file, add `:12` for a line |
 | `yarn test --exclude-tags startsWorker` | all tests, except for the slow ones that start a worker |
-| `yarn eslint tests/utils/deep-merge.test.js` | code style |
+| `yarn eslint tests/unit/specs/utils/deep-merge.test.js` | code style |
 
 Running these commands is a part of this skill and doesn't need a separate permission.
 
