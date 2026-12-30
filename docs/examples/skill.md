@@ -82,8 +82,8 @@ Mutations prove that tests fail without the behavior they describe.
 
 1. Find out what to test: the code you were given, or your own changes. Take its intended behavior from the task, or from existing tests, names and docs if there is no task.
 2. Add missing tests as described in [Writing tests](#writing-tests), and make all of them pass. Mutations don't run if any test in the listed files fails.
-3. Write a mutation for each test that you added, changed or were asked to verify. Run them together.
-4. Read the failure of every listed test. It's only a proof if the test's own assertion failed because of the missing behavior. If the code crashed before that, rewrite the mutation.
+3. Write mutations for the tests that you added, changed or were asked to verify, and run them together. Tests under "Never failed" in the output still need one.
+4. Check which tests failed with each mutation. Tests under `AssertionFailedError` noticed the missing behavior. For any other error, check that it's caused by the missing behavior too. If the code just crashed before that, rewrite the mutation.
 5. Improve the tests or mutations and repeat. If a test can't be verified after three attempts, stop and report it.
 
 ### Choosing mutations

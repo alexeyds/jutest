@@ -1,11 +1,11 @@
 import path from "path";
-import { Readable } from "stream";
 import { jutest } from "jutest-stable";
 import { runCli, runMutationsCli } from "#cli";
 import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'test-run', 'test-runner', 'fixtures');
+let mutationFixturesDir = path.join(import.meta.dirname, 'test-run', 'mutation-runner', 'fixtures');
 
 async function captureExitCode(callback) {
   let originalExitCode = process.exitCode;
@@ -43,12 +43,13 @@ async function captureRunManifest(config) {
   return runManifest;
 }
 
-async function runMutations({ inputText='', ...config }={}) {
+async function runMutations({ testRunnerConfig={}, ...config }={}) {
   let output = new OutputMock();
-  let input = Readable.from([inputText]);
-  let exitCode = await captureExitCode(() => {
-    return runMutationsCli({ args: [], input, output, ...config });
-  });
+  let exitCode = await captureExitCode(() => runMutationsCli({
+    args: [],
+    testRunnerConfig: { rootDir: mutationFixturesDir, output, ...testRunnerConfig },
+    ...config,
+  }));
 
   return { exitCode, text: output.text };
 }
@@ -112,40 +113,50 @@ jutest.describe("runCli arguments", { startsWorker: true }, s => {
   });
 });
 
-jutest.describe("runMutationsCli", s => {
-  s.test("shows usage when asked for help", async t => {
-    let { exitCode, text } = await runMutations({ args: ['--help'] });
+jutest.describe("runMutationsCli", { startsWorker: true }, s => {
+  s.test("keeps exit code if tests fail with every mutation", async t => {
+    let { exitCode, text } = await runMutations({ locations: ['mutations'] });
 
     t.equal(exitCode, undefined);
-    t.includes(text, "Usage:");
+    t.includes(text, "Total: 3, No tests failed: 0");
   });
 
-  s.test("shows configured run command in usage", async t => {
-    let { text } = await runMutations({ args: ['--help'], runCommand: 'custom-mutations' });
-    t.includes(text, "custom-mutations <<'EOF'");
-  });
-
-  s.test("fails and shows usage when there are no cases", async t => {
-    let { exitCode, text } = await runMutations({ inputText: "\n" });
+  s.test("sets failure exit code if mutations are invalid", async t => {
+    let { exitCode, text } = await runMutations({ locations: ['invalid-syntax.txt'] });
 
     t.equal(exitCode, 1);
-    t.includes(text, "Usage:");
+    t.includes(text, "Invalid syntax");
   });
 
-  s.test("doesn't wait for input from the terminal", async t => {
-    let input = new Readable({ read() {} });
-    input.isTTY = true;
-    let { exitCode, text } = await runMutations({ input });
+  s.test("runs locations from arguments instead of configured ones", async t => {
+    let { text } = await runMutations({ args: ['mutations/discount.txt'], locations: ['invalid-syntax.txt'] });
 
-    t.equal(exitCode, 1);
-    t.includes(text, "Usage:");
+    t.includes(text, "1) no discount: 1/1 tests failed");
+    t.includes(text, "Total: 1, No tests failed: 0");
   });
 
-  s.test("fails and shows usage when there are unexpected arguments", async t => {
-    let { exitCode, text } = await runMutations({ args: ['cases.txt'], inputText: "# changed tax" });
+  s.test("uses other arguments for running tests", async t => {
+    let { exitCode, text } = await runMutations({
+      args: ['mutations/discount.txt', '--tags', 'missing'],
+      testRunnerConfig: { includeTags: {} },
+    });
 
     t.equal(exitCode, 1);
-    t.includes(text, "Unexpected arguments: cases.txt");
+    t.includes(text, "NO TESTS FAILED, 0/0 passed");
+  });
+
+  s.test("shows usage with configured run command when asked for help", async t => {
+    let { exitCode, text } = await runMutations({ args: ['--help'], runCommand: 'custom-mutations' });
+
+    t.equal(exitCode, undefined);
+    t.includes(text, "custom-mutations [options] [locations]");
+  });
+
+  s.test("fails and shows usage when arguments are invalid", async t => {
+    let { exitCode, text } = await runMutations({ args: ['--missing'] });
+
+    t.equal(exitCode, 1);
+    t.includes(text, "Unknown option '--missing'");
     t.includes(text, "Usage:");
   });
 });

@@ -1,15 +1,16 @@
 # Mutation testing
 
-`jutest-mutations` applies the mutations you write to the code and checks that the tests you list fail with them. Files on disk are never changed. It doesn't generate mutations or calculate a score.
+`jutest-mutations` applies the mutations you write to the code and shows which tests fail with them. Files on disk are never changed. It doesn't generate mutations or calculate a score.
 
 ## Example
 
-Cases are read from stdin:
+`mutations/price.txt`:
 
 ```
-yarn jutest-mutations <<'EOF'
-# tax is not added
+Tests:
+- tests/price.test.js
 
+# tax is not added
 Mutate: lib/price.js
 <<<<<<< SEARCH
   return price + tax;
@@ -17,37 +18,46 @@ Mutate: lib/price.js
   return price;
 >>>>>>> REPLACE
 
-Test: tests/price.test.js
-- adds tax to the price
-EOF
+# discount is ignored
+Mutate: lib/price.js
+<<<<<<< SEARCH
+  return price - discount;
+=======
+  return price;
+>>>>>>> REPLACE
+```
+
+```
+yarn jutest-mutations mutations/price.txt
 ```
 
 Output:
 
 ```
-Mutations:
+./mutations/price.txt
 
-  1) tax is not added: verified
+  1) tax is not added: 1/4 tests failed
+     AssertionFailedError
+       - addTax() adds tax to the price
 
-     Mutate: ./lib/price.js (applied)
+  2) discount is ignored: NO TESTS FAILED, 4/4 passed
 
-     Test: ./tests/price.test.js (1 of 1 listed tests failed, 1 of 4 in total)
-     - addTax() adds tax to the price: failed as expected
+  Never failed:
+    - addTax() returns the price when tax is zero
+    - applyDiscount() returns the price without a discount
+    - applyDiscount() accepts a zero discount
 
-         expected: 120
-              got: 100
-
-         (operator: equal)
-
-         t.equal(addTax(100, 20), 120);
-           at ./tests/price.test.js:6:7
-
-Total: 1, Not verified: 0
+Total: 2, No tests failed: 1
+  - ./mutations/price.txt: discount is ignored
 ```
 
-## Case format
+## File format
 
-Input can have any number of cases. Each one is a `# title` followed by at least one `Mutate:` and one `Test:` block, in any order. Paths are relative to the root directory, which is the current one by default. Quote `'EOF'`, or the shell will change `$` and backticks in the code.
+A file has a list of tests, followed by any number of cases. Paths are relative to the root directory, which is the current one by default.
+
+**`Tests:`** is a list of test files and directories, each on its own line starting with `- `. They are the same [locations](guide.md#running-tests) that `jutest` accepts, so `tests/price.test.js:12` works too. The list is required, goes above the first case and applies to all cases in the file.
+
+**`# title`** starts a case. Titles can't be repeated in the same file. Each case needs at least one `Mutate:` block.
 
 **`Mutate: <file>`** is followed by one or more search blocks:
 
@@ -55,32 +65,10 @@ Input can have any number of cases. Each one is a `# title` followed by at least
 - An empty replacement deletes the code.
 - Blocks for the same file are applied in order, each one to the result of the previous one.
 
-**`Test: <file>`** is followed by one or more test names, each on its own line starting with `- `.
-
-Use the test's own name. If several tests in the file have it, add the name of its suite:
-
-```js
-jutest("Cart", s => {
-  s.describe("#total", s => {
-    s.test("includes discount", t => {});
-  });
-});
-```
-
-| Name | Matches |
-|---|---|
-| `includes discount` | yes, unless another test in the file has the same name |
-| `#total includes discount` | yes |
-| `Cart#total includes discount` | yes, this is the full name that is printed in results |
-| `includes` or `Cart includes discount` | no, names can't be shortened or left out in the middle |
-
-Names are joined with spaces, except before `.`, `#` and `:`. If tests have the same full name, all of them have to fail.
-
-A case can mutate multiple files and list tests from multiple files. All of its mutations are applied together:
+A case can mutate multiple files. All of its mutations are applied together:
 
 ```
 # discount is ignored
-
 Mutate: lib/price.js
 <<<<<<< SEARCH
   return price - discount;
@@ -93,41 +81,38 @@ Mutate: lib/cart.js
   applyDiscount(cart);
 =======
 >>>>>>> REPLACE
-
-Test: tests/price.test.js
-- subtracts discount
-
-Test: tests/cart.test.js
-- #total includes discount
 ```
+
+## Running mutations
+
+```
+jutest-mutations [options] [locations]
+```
+
+Locations are files with mutations, or directories that are searched for `.txt` files. Options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
+
+1. All files and cases are checked. If any of them is invalid, its errors are printed and nothing is run.
+2. Tests of all files are run without mutations. If anything fails, the failures are printed and mutations are not run.
+3. Tests of each file are run with the mutations of each of its cases, separately from other cases.
 
 ## Results
 
-1. The format and mutations of all cases are checked. If any case is invalid, nothing is run.
-2. All listed test files are run without mutations. If anything fails, mutations are not run.
-3. Test names are checked. If any of them isn't found or matches several tests, mutations are not run.
-4. The test files of each case are run with its mutations, separately from other cases.
-
-Test files are always run as a whole, and tests that aren't listed can either pass or fail. A case is **verified** if every listed test failed, every mutated file was loaded and there were no errors outside of tests.
+Failed tests are grouped by error. All failed assertions are in the `AssertionFailedError` group. Other errors, such as a `TypeError` or a timeout, can mean that the mutation broke the code before the test could check its behavior. Long lists of tests are shortened.
 
 | Output | Meaning |
 |---|---|
-| `failed as expected` | the test failed, its error is printed below |
-| `still passes` | the test doesn't notice the mutation, or the mutation doesn't change behavior |
-| `did not run` | the test was missing from the run with mutations, usually because the run stopped early or the file couldn't be loaded |
-| `skipped` | the test is skipped |
-| `never loaded` | none of the case's test files import the mutated file |
-| `Errors:` | an error outside of tests, for example mutated code with a syntax error |
-| `Some mutation cases are invalid` | cases with a wrong format, file path, search text or test name are listed with the reason. Wrong test names are listed with similar or matching full names |
-| `Mutations were not run` | tests fail without mutations, their failures are printed above |
+| `1/4 tests failed` | how many tests failed with this mutation |
+| `NO TESTS FAILED` | tests don't notice the mutation, the mutation doesn't change behavior, or tests couldn't run |
+| `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error |
+| `Never loaded` | none of the tests import these mutated files |
+| `Never failed` | tests that passed with every mutation in the file. It's not an error |
+| `Mutations were not run` | mutations are invalid, or tests fail without them. The reason is printed above |
 
-`failed as expected` doesn't mean that the test failed for the right reason. Any error counts, including a timeout or a `TypeError` from code that the mutation broke. The printed error shows whether it was the test's own assertion.
+Exit code is 0 if at least one test failed with every mutation, and 1 otherwise.
 
-Exit code is 0 if all cases are verified, and 1 otherwise.
+## Configuration
 
-## Custom command
-
-`jutest-mutations` doesn't use the [configuration](guide.md#configuration) from your test command. If tests need a [setup file](guide.md#setup-file) or other options, create a separate command, such as `bin/check-mutations`:
+To change the defaults, write your own command, such as `bin/check-mutations`:
 
 ```js
 #!/usr/bin/env node
@@ -135,10 +120,24 @@ Exit code is 0 if all cases are verified, and 1 otherwise.
 import { runMutationsCli } from "jutest/cli";
 
 await runMutationsCli({
-  setupFile: "tests/support/setup.js",
+  locations: ["mutations"],
+  testRunnerConfig: {
+    setupFile: "tests/support/setup.js",
+    runCommand: "yarn test",
+  },
 });
 ```
 
-It accepts `rootDir`, `setupFile`, `testTimeout`, `fileLoadTimeout`, `output` and `runCommand`.
+It accepts the same arguments as `jutest-mutations`, and they take priority over the config.
+
+| Option | Default | Description |
+|---|---|---|
+| `locations` | `[]` | locations of mutations |
+| `includeFilePatterns` | `["*.txt"]` | globs for files with mutations in directories |
+| `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
+| `runCommand` | detected | command to show in usage |
+| `testRunnerConfig` | `{}` | options for running tests, the same as in the [configuration](guide.md#configuration) of `jutest` except for `locations` |
+
+`rootDir` and `output` in `testRunnerConfig` are used for mutations as well. Its `reporters` only print the failures of tests that fail without mutations, and only their `onRunEnd` is called. Its `runCommand` is the command for running these tests again, `jutest` by default.
 
 [Preprocessors](guide.md#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.

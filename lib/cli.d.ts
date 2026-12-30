@@ -23,16 +23,11 @@ export interface RunCliOptions {
 
 export interface RunMutationsCliOptions {
   args?: string[];
-  input?: CliInput;
-  rootDir?: string;
-  casesText?: string;
-  setupFile?: string | null;
-  testTimeout?: number;
-  fileLoadTimeout?: number;
+  locations?: readonly string[];
+  includeFilePatterns?: readonly string[];
+  excludePaths?: readonly string[];
   runCommand?: string;
-  output?: Output;
+  testRunnerConfig?: MutationTestRunnerConfig;
 }
 
-export interface CliInput extends AsyncIterable<string | Uint8Array> {
-  isTTY?: boolean;
-}
+export type MutationTestRunnerConfig = Omit<RunCliOptions, 'args' | 'locations'>;

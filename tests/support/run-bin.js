@@ -5,10 +5,10 @@ import { text } from "stream/consumers";
 
 let binDir = path.resolve(import.meta.dirname, '../../bin');
 
-export async function runBin(name, { args=[], input='', cwd }) {
+export async function runBin(name, { args=[], cwd }) {
   let childProcess = spawn(process.execPath, [path.join(binDir, name), ...args], { cwd });
   let closed = once(childProcess, 'close');
-  childProcess.stdin.end(input);
+  childProcess.stdin.end();
 
   let output = await text(childProcess.stderr);
   let [exitCode] = await closed;
