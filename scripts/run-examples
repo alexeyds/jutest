@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+
+import { runExamplesCli } from "jutest-stable/cli";
+
+await runExamplesCli({
+  locations: ['tests/acceptance/examples'],
+  runCommand: 'yarn run-examples',
+});

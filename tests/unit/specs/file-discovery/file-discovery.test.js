@@ -1,6 +1,6 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { FileDiscovery } from "#test-run/file-discovery/index";
+import { FileDiscovery } from "#file-discovery/index";
 
 let rootDir = path.join(import.meta.dirname, "fixtures");
 let firstFile = path.join(rootDir, "first.txt");

@@ -1,5 +1,5 @@
 import { jutest } from "jutest-stable";
-import { PathFilter } from "#test-run/file-discovery/path-filter";
+import { PathFilter } from "#file-discovery/path-filter";
 
 let rootDir = '/project';
 

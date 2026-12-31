@@ -1,0 +1,11 @@
+Tests:
+- tests/price.test.js
+- tests/outdated-price.test.js
+
+# tax is not added
+Mutate: lib/price.js
+<<<<<<< SEARCH
+  return price + tax;
+=======
+  return price;
+>>>>>>> REPLACE

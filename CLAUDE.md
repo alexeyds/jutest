@@ -10,19 +10,21 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `lib/jutest` | API for defining suites, tests and hooks |
 | `lib/assertions` | assertions, matchers and predicates |
 | `lib/test-run/data` | plain data describing a run: test tree, results and events |
-| `lib/test-run/file-discovery` | `FileDiscovery`, finds files by locations, such as test files or mutations |
 | `lib/test-run/runtime` | `runTests`, runs a manifest inside of a worker thread and collects the results |
 | `lib/test-run/test-runner` | configuration, including the run manifest, and running tests from the main thread |
 | `lib/test-run/mutation-runner` | mutation testing |
+| `lib/example-run` | picking examples and running them as separate processes |
+| `lib/file-discovery` | `FileDiscovery`, finds files by locations, such as test files, mutations or examples |
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
 | `tests/unit/specs` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/unit/specs/utils/deep-merge.test.js` |
 | `tests/unit/mutations` | mutations of `lib`, run with `yarn check-mutations` |
+| `tests/acceptance/examples` | scripts that show how jutest is used, run with `yarn run-examples` |
 | `tests/support` | helpers for tests |
-| `scripts` | commands for running tests and mutations of this repository, not published |
+| `scripts` | commands for running tests, mutations and examples of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
 
-Inside `lib/test-run`, `mutation-runner` is built on top of `test-runner`. Both use `runtime` and `file-discovery`, which don't depend on the runners or on each other. `lib/reporters` can only import `data` from it.
+Inside `lib/test-run`, `mutation-runner` is built on top of `test-runner`. Both use `runtime` and `lib/file-discovery`, which don't depend on the runners or on each other. `lib/reporters` can only import `data` from it.
 
 Import code as `#utils/deep-merge`, without an extension, and test helpers as `#tests/support/output-mock.js`, with it.
 
@@ -39,10 +41,19 @@ If a file uses the wrong one, it fails to load with "Top-level specs can only be
 
 Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, so test details in the modules below them.
 
+### Acceptance tests
+
+`tests/acceptance` uses jutest the way its users do: only through the public API and `bin`. It defines what the correct behavior is, so don't change it unless you were asked to. If a change in `lib/` affects it, report that instead.
+
+Examples don't have assertions, their output is there to be read. After changing output, run the related ones and check that it's clear:
+
+- `yarn run-examples` lists all examples, `yarn run-examples mutations invalid` only the ones with both words in their path. If there's only one match, it's run right away.
+- Examples are named `*.example.js`, the code they use is in `support/`. They import `"jutest"`, the local version, while `yarn run-examples` itself is a part of `jutest-stable`. Use `node bin/jutest-examples.js` to try changes in `lib/example-run`.
+
 ## Public API
 
 When it changes, update in the same change:
 
 - `.d.ts` files of the entry points. `tests/unit/specs/type-declarations.test.js` only checks that exports are declared, not their types.
-- `docs/guide.md`, `docs/extending.md` or `docs/mutation-testing.md`. They describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
+- `docs/guide.md`, `docs/extending.md`, `docs/mutation-testing.md` or `docs/running-examples.md`. They describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
 - usage texts in `lib/cli`, if command line options change.

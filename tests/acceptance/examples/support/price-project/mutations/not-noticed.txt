@@ -1,0 +1,34 @@
+Tests:
+- tests/price.test.js
+
+# noticed
+Mutate: lib/price.js
+<<<<<<< SEARCH
+  return price + tax;
+=======
+  return price;
+>>>>>>> REPLACE
+
+# discount can be higher than the price
+Mutate: lib/price.js
+<<<<<<< SEARCH
+  return Math.max(price - amount, 0);
+=======
+  return price - amount;
+>>>>>>> REPLACE
+
+# mutated file is never loaded
+Mutate: lib/currency.js
+<<<<<<< SEARCH
+'EUR'
+=======
+'USD'
+>>>>>>> REPLACE
+
+# test file fails to load
+Mutate: lib/price.js
+<<<<<<< SEARCH
+export function addTax(price, tax) {
+=======
+export function addTax(price, tax {
+>>>>>>> REPLACE

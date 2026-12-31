@@ -1,10 +1,11 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { runCli, runMutationsCli } from "#cli";
+import { runCli, runExamplesCli, runMutationsCli } from "#cli";
 import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'test-run', 'test-runner', 'fixtures');
+let exampleFixturesDir = path.join(import.meta.dirname, 'example-run', 'fixtures');
 let mutationFixturesDir = path.join(import.meta.dirname, 'test-run', 'mutation-runner', 'fixtures');
 
 async function captureExitCode(callback) {
@@ -50,6 +51,13 @@ async function runMutations({ testRunnerConfig={}, ...config }={}) {
     testRunnerConfig: { rootDir: mutationFixturesDir, output, ...testRunnerConfig },
     ...config,
   }));
+
+  return { exitCode, text: output.text };
+}
+
+async function runExamples(config) {
+  let output = new OutputMock();
+  let exitCode = await captureExitCode(() => runExamplesCli({ args: [], rootDir: exampleFixturesDir, output, ...config }));
 
   return { exitCode, text: output.text };
 }
@@ -158,5 +166,28 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
     t.equal(exitCode, 1);
     t.includes(text, "Unknown option '--missing'");
     t.includes(text, "Usage:");
+  });
+});
+
+jutest.describe("runExamplesCli", s => {
+  s.test("filters examples by arguments", async t => {
+    let { exitCode, text } = await runExamples({ args: ['cart'], locations: ['examples'] });
+
+    t.equal(exitCode, undefined);
+    t.equal(text, "cart/checkout\ncart/empty\n");
+  });
+
+  s.test("sets failure exit code if nothing matches", async t => {
+    let { exitCode, text } = await runExamples({ args: ['missing'] });
+
+    t.equal(exitCode, 1);
+    t.includes(text, 'No examples match "missing"');
+  });
+
+  s.test("shows usage with configured run command when asked for help", async t => {
+    let { exitCode, text } = await runExamples({ args: ['--help'], runCommand: 'custom-examples' });
+
+    t.equal(exitCode, undefined);
+    t.includes(text, "custom-examples [options] [words]");
   });
 });

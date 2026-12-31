@@ -1,5 +1,6 @@
 import { jutest } from "jutest-stable";
-import { RunArgsError, parseRunArgs } from "#cli/parse-run-args";
+import { RunArgsError } from "#cli/parse-options";
+import { parseRunArgs } from "#cli/parse-run-args";
 
 jutest.describe("parseRunArgs", s => {
   s.test("returns empty config without arguments", t => {
