@@ -10,7 +10,7 @@ async function pick(keys) {
   let rawModes = [];
   let input = Object.assign(new PassThrough(), { setRawMode: isRaw => rawModes.push(isRaw) });
   let output = new OutputMock();
-  let picker = new ExamplePicker(["cart", "price", "user"].map(name => ({ name })));
+  let picker = new ExamplePicker(["cart", "price", "user"].map(name => ({ name, pathInLocation: name })));
 
   let picked = pickInTerminal(picker, { input, output, terminal: { columns: 80, rows: 40 } });
   input.write(keys.join(""));

@@ -49,6 +49,6 @@ jutest.describe("bin/jutest run-examples", s => {
     let { exitCode, output } = await runBin('jutest.js', { args: ['run-examples', '--help'], cwd: exampleFixturesDir });
 
     t.equal(exitCode, 0);
-    t.includes(output, "jutest.js run-examples [options] [words]");
+    t.includes(output, "jutest.js run-examples [options] [locations]");
   });
 });

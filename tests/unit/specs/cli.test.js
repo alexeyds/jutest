@@ -170,15 +170,20 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
 });
 
 jutest.describe("runExamplesCli", s => {
-  s.test("filters examples by arguments", async t => {
-    let { exitCode, text } = await runExamples({ args: ['cart'], locations: ['examples'] });
+  s.test("overrides configured locations with arguments", async t => {
+    let { exitCode, text } = await runExamples({ args: ['examples/cart'], locations: ['examples'] });
 
     t.equal(exitCode, undefined);
+    t.equal(text, "checkout\nempty\n");
+  });
+
+  s.test("filters examples in configured locations", async t => {
+    let { text } = await runExamples({ args: ['--filter', 'cart'], locations: ['examples'] });
     t.equal(text, "cart/checkout\ncart/empty\n");
   });
 
   s.test("sets failure exit code if nothing matches", async t => {
-    let { exitCode, text } = await runExamples({ args: ['missing'] });
+    let { exitCode, text } = await runExamples({ args: ['--filter', 'missing'] });
 
     t.equal(exitCode, 1);
     t.includes(text, 'No examples match "missing"');
@@ -188,6 +193,6 @@ jutest.describe("runExamplesCli", s => {
     let { exitCode, text } = await runExamples({ args: ['--help'], runCommand: 'custom-examples' });
 
     t.equal(exitCode, undefined);
-    t.includes(text, "custom-examples [options] [words]");
+    t.includes(text, "custom-examples [options] [locations]");
   });
 });

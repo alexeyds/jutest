@@ -3,7 +3,7 @@ import { ExamplePicker } from "#example-run/example-picker";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 function buildPicker(names=["cart/checkout", "cart/empty", "price"]) {
-  return new ExamplePicker(names.map(name => ({ name })));
+  return new ExamplePicker(names.map(name => ({ name, pathInLocation: name })));
 }
 
 function buildNames(count) {

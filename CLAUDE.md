@@ -47,7 +47,7 @@ Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, 
 
 Examples don't have assertions, their output is there to be read. After changing output, run the related ones and check that it's clear:
 
-- `yarn run-examples` lists all examples, `yarn run-examples mutations invalid` only the ones with both words in their path. If there's only one match, it's run right away.
+- `yarn run-examples` lists all examples, `yarn run-examples --filter "mutations invalid"` only the ones with both words in their path. It also accepts files and directories. If there's only one match, it's run right away.
 - Examples are named `*.example.js`, the code they use is in `support/`. They import `"jutest"`, the local version, while `yarn run-examples` itself is a part of `jutest-stable`. Use `node bin/jutest.js run-examples` to try changes in `lib/example-run`.
 
 ## Public API

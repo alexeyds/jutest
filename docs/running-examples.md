@@ -37,17 +37,21 @@ The list is shown again after each run, with the same example selected. Press En
 ## Choosing examples
 
 ```
-jutest run-examples [options] [words]
+jutest run-examples [options] [locations]
 ```
 
 | Arguments | What is listed |
 |---|---|
 | none | all examples of the project |
-| `cart` | examples with "cart" in their path |
-| `cart discount` | examples with both words in their path |
+| `examples/cart` | all examples in the directory |
 | `examples/cart/discount.example.js` | one file |
+| `--filter cart` | examples with "cart" in their path |
+| `--filter "cart discount"` | examples with both words in their path, in any order |
+| `examples/cart --filter discount` | examples in the directory with "discount" in their path |
 
-Case is ignored. If only one example matches, it's run right away, and the exit code is the same as the example's. It's 1 if nothing matches, and 0 otherwise.
+Filters ignore case and only look at the part of the path inside of the location, without the extension: `examples/cart --filter cart` doesn't match `examples/cart/discount.example.js`. Typing in the interactive list works the same way. If `--filter` is used multiple times, all of the filters have to match.
+
+If only one example is found, it's run right away, and the exit code is the same as the example's. It's 1 if there are no examples, and 0 otherwise.
 
 Without a terminal, such as in CI or when run by a coding agent, names of the examples are printed instead of the interactive list.
 
@@ -75,6 +79,8 @@ await runExamplesCli({
   setupFile: "tests/support/preprocessor.js",
 });
 ```
+
+It accepts the same arguments as `jutest run-examples`. Locations given there replace the configured ones.
 
 | Option | Default | Description |
 |---|---|---|
