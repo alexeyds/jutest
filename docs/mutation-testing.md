@@ -31,16 +31,16 @@ Mutate: lib/price.js
 yarn jutest run-mutations mutations/price.txt
 ```
 
-Output:
+The number before each title is its line. Output:
 
 ```
 ./mutations/price.txt
 
-  1) tax is not added: 1/4 tests failed
-     AssertionFailedError
-       - addTax() adds tax to the price
+  :4 tax is not added: 1/4 tests failed
+    AssertionFailedError
+      - addTax() adds tax to the price
 
-  2) discount is ignored: NO TESTS FAILED, 4/4 passed
+  :12 discount is ignored: NO TESTS FAILED, 4/4 passed
 
   Never failed:
     - addTax() returns the price when tax is zero
@@ -89,9 +89,16 @@ Mutate: lib/cart.js
 jutest run-mutations [options] [locations]
 ```
 
-Locations are files with mutations, or directories that are searched for `.txt` files. Options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
+| Location | What runs |
+|---|---|
+| `mutations` | all `.txt` files in the directory |
+| `mutations/price.txt` | one file |
+| `mutations/price.txt:12` | the nearest case with its title at line 12 or above it |
+| `mutations/price.txt:12,40` | same for multiple lines |
 
-1. All files and cases are checked. If any of them is invalid, its errors are printed and nothing is run.
+A line above the first case selects the whole file. Options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
+
+1. All files and the selected cases are checked. The syntax of the whole file has to be valid, even if only one of its cases is selected. If any of them is invalid, its errors are printed and nothing is run.
 2. Tests of all files are run without mutations. If anything fails, the failures are printed and mutations are not run.
 3. Tests of each file are run with the mutations of each of its cases, separately from other cases.
 
@@ -105,7 +112,7 @@ Failed tests are grouped by error. All failed assertions are in the `AssertionFa
 | `NO TESTS FAILED, 3/4 passed` | tests don't notice the mutation, the mutation doesn't change behavior, or tests couldn't run. If not all of them passed, the rest couldn't run |
 | `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. The source line under an error is read from the original file, so it can be wrong for mutated files |
 | `Never loaded` | none of the tests import these mutated files |
-| `Never failed` | tests that passed with every mutation in the file. It's not an error |
+| `Never failed` | tests that passed with every mutation in the file. It's not an error, and is only shown if all cases of the file were run |
 | `Invalid mutations` | mutations that couldn't be read or applied, with the file and line to fix |
 | `Mutations were not run` | mutations are invalid, or tests fail without them. The reason is printed above |
 

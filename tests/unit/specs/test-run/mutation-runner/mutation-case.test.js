@@ -18,9 +18,11 @@ function buildMutation({ file="price.js", edits=[buildEdit()] }={}) {
 }
 
 function build({ mutations=[buildMutation()], rootDir=fixturesDirectory }={}) {
+  let parsedCase = { title: "free", lineNumber: 3, mutations };
+
   return MutationCase.build({
-    parsedCase: { title: "free", lineNumber: 3, mutations },
-    parsedFile: { file: "/project/price.txt", testFiles: [{ file: "/project/price.test.js", lines: [] }] },
+    parsedCase,
+    parsedFile: { file: "/project/price.txt", testFiles: [{ file: "/project/price.test.js", lines: [] }], parsedCases: [parsedCase, {}] },
     rootDir,
   });
 }
@@ -40,8 +42,10 @@ jutest.describe("MutationCase.build", s => {
     t.same(await build(), Result.success({
       file: "/project/price.txt",
       title: "free",
+      lineNumber: 3,
       sourceOverrides: { [priceFile]: "export let price = 0;\nexport let tax = 10;\n" },
       testFiles: [{ file: "/project/price.test.js", lines: [] }],
+      fileCaseCount: 2,
     }));
   });
 

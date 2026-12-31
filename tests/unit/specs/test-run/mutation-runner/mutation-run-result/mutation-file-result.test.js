@@ -25,6 +25,13 @@ function neverFailedTestNames({ neverFailedTests }) {
 }
 
 jutest("MutationFileResult", s => {
+  s.describe("#areAllCasesRun", s => {
+    s.test("is false if the file has more cases", t => {
+      t.equal(buildFileResult([{ fileCaseCount: 2 }, { fileCaseCount: 2 }]).areAllCasesRun, true);
+      t.equal(buildFileResult([{ fileCaseCount: 2 }]).areAllCasesRun, false);
+    });
+  });
+
   s.describe("#neverFailedTests", s => {
     s.test("returns tests that passed in all cases", t => {
       let fileResult = buildFileResult([

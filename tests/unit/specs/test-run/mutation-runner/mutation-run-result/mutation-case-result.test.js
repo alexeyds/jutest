@@ -30,6 +30,7 @@ function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mut
     mutationCase: {
       file: "/project/price.txt",
       title: "no tax",
+      lineNumber: 4,
       sourceOverrides: Object.fromEntries(mutatedFiles.map(file => [file, ""])),
       testFiles: [],
     },
@@ -71,6 +72,7 @@ jutest("MutationCaseResult", s => {
 
     t.equal(caseResult.file, "/project/price.txt");
     t.equal(caseResult.title, "no tax");
+    t.equal(caseResult.lineNumber, 4);
     t.same(caseResult.testCounts, { total: 2, passed: 1, failed: 1, skipped: 0, notRun: 0 });
   });
 

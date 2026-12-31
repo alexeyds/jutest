@@ -139,7 +139,7 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
   s.test("runs locations from arguments instead of configured ones", async t => {
     let { text } = await runMutations({ args: ['mutations/discount.txt'], locations: ['invalid-syntax.txt'] });
 
-    t.includes(text, "1) no discount: 1/1 tests failed");
+    t.includes(text, ":4 no discount: 1/1 tests failed");
     t.includes(text, "Total: 1, No tests failed: 0");
   });
 

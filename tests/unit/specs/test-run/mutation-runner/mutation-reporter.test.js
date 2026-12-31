@@ -27,6 +27,8 @@ async function reportCase(caseOptions) {
 function buildCaseResult({
   file="/project/price.txt",
   title="no tax",
+  lineNumber=4,
+  fileCaseCount=1,
   failedTestGroups=[],
   runtimeErrorGroups=[],
   notLoadedSourceOverrides=[],
@@ -39,6 +41,8 @@ function buildCaseResult({
   return {
     file,
     title,
+    lineNumber,
+    fileCaseCount,
     failedTestGroups,
     runtimeErrorGroups,
     notLoadedSourceOverrides,
@@ -84,18 +88,18 @@ jutest("MutationReporter", s => {
       t.includes(text, [
         "./price.txt",
         "",
-        "  1) no tax: 2/3 tests failed",
-        "     AssertionFailedError",
-        "       - price adds tax",
-        "     TypeError: no price",
-        "       - price rounds",
+        "  :4 no tax: 2/3 tests failed",
+        "    AssertionFailedError",
+        "      - price adds tax",
+        "    TypeError: no price",
+        "      - price rounds",
       ].join("\n"));
     });
 
     s.test("lists up to 10 assertion failures", async t => {
       let text = await reportCase({ failedTestGroups: [buildGroup({ tests: buildTests(12) })] });
 
-      t.includes(text, "- test 10\n       (...2 more tests)");
+      t.includes(text, "- test 10\n      (...2 more tests)");
       t.excludes(text, "- test 11");
     });
 
@@ -103,22 +107,22 @@ jutest("MutationReporter", s => {
       let failedTestGroups = [buildGroup({ error: "TypeError", isAssertionFailure: false, tests: buildTests(4) })];
       let text = await reportCase({ failedTestGroups });
 
-      t.includes(text, "- test 3\n       (...1 more test)");
+      t.includes(text, "- test 3\n      (...1 more test)");
       t.excludes(text, "- test 4");
     });
 
     s.test("highlights cases without failed tests", async t => {
       let text = await reportCase({ passedTests: buildTests(4), baselineTestCount: 5 });
-      t.includes(text, "1) no tax: NO TESTS FAILED, 4/5 passed");
+      t.includes(text, "  :4 no tax: NO TESTS FAILED, 4/5 passed");
     });
 
     s.test("shows details of errors outside of tests", async t => {
       let text = await reportCase({ runtimeErrorGroups: [buildRuntimeErrorGroup()] });
 
       t.includes(text, [
-        "     Errors outside of tests:",
-        "       - File ./price.test.js failed to load",
-        "         Error: oops",
+        "    Errors outside of tests:",
+        "      - File ./price.test.js failed to load",
+        "        Error: oops",
       ].join("\n"));
       t.includes(text, "at ./price.js:7:7");
     });
@@ -128,15 +132,15 @@ jutest("MutationReporter", s => {
       let text = await reportCase({ runtimeErrorGroups: [buildRuntimeErrorGroup({ titles })] });
 
       t.includes(text, [
-        "       - File ./price.test.js failed to load",
-        "       - File ./cart.test.js failed to load",
-        "         Error: oops",
+        "      - File ./price.test.js failed to load",
+        "      - File ./cart.test.js failed to load",
+        "        Error: oops",
       ].join("\n"));
     });
 
     s.test("only shows titles of errors outside of tests without details", async t => {
       let text = await reportCase({ runtimeErrorGroups: [{ error: null, titles: ["Run stopped"] }] });
-      t.includes(text, "     Errors outside of tests:\n       - Run stopped\n\n");
+      t.includes(text, "    Errors outside of tests:\n      - Run stopped\n\n");
     });
 
     s.test("shows up to 3 errors outside of tests", async t => {
@@ -144,13 +148,13 @@ jutest("MutationReporter", s => {
       let text = await reportCase({ runtimeErrorGroups: messages.map(message => buildRuntimeErrorGroup({ message })) });
 
       t.includes(text, "Error: error 3");
-      t.includes(text, "\n       (...1 more error)");
+      t.includes(text, "\n      (...1 more error)");
       t.excludes(text, "error 4");
     });
 
     s.test("lists mutated files that were never loaded", async t => {
       let text = await reportCase({ notLoadedSourceOverrides: ["/project/price.js", "/project/tax.js"] });
-      t.includes(text, "     Never loaded: ./price.js, ./tax.js");
+      t.includes(text, "    Never loaded: ./price.js, ./tax.js");
     });
 
     s.test("lists up to 10 tests of the file that never failed", async t => {
@@ -158,6 +162,13 @@ jutest("MutationReporter", s => {
 
       t.includes(text, "  Never failed:\n    - test 1\n");
       t.includes(text, "    - test 10\n    (...1 more test)");
+    });
+
+    s.test("doesn't list tests that never failed if only some cases of the file were run", async t => {
+      let text = await reportCase({ passedTests: buildTests(1), fileCaseCount: 2 });
+
+      t.includes(text, ":4 no tax");
+      t.excludes(text, "Never failed");
     });
   });
 

@@ -45,6 +45,11 @@ jutest.describe("MutationRunner", s => {
       ]);
     });
 
+    s.test("only runs cases selected by lines", { startsWorker: true }, async t => {
+      let { caseResults } = await runMutations({ locations: ["mutations/price.txt:14"] });
+      t.same(caseResults.map(({ title }) => title), ["no tax"]);
+    });
+
     s.test("doesn't run mutations when tests fail without them", { startsWorker: true }, async t => {
       let { success, errors, baselineRunResult, files } = await runMutations({ locations: ["failing-baseline.txt"] });
 
