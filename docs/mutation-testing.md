@@ -115,7 +115,7 @@ Failed tests are grouped by error. All failed assertions are in the `AssertionFa
 | `Noticed: 1/4 tests failed` | at least one test failed with this mutation. The total is the number of tests that pass without it, skipped tests aren't counted |
 | `NOT NOTICED: 0/4 tests failed` | tests don't check the behavior that was mutated, or the mutation doesn't change it |
 | `1 couldn't run` | added to the status if some tests have no result, for example because their file failed to load. The mutation has probably broken the code before the tests could check it |
-| `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. The source line under an error is read from the original file, so it can be wrong for mutated files |
+| `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. Locations marked with `(mutated)` are in the mutated code, so their line numbers can differ from the file on disk |
 | `Never loaded` | none of the tests import these mutated files |
 | `Never failed` | tests that passed with every mutation in the file. It's not an error, and is only shown if all cases of the file were run |
 | `Invalid mutations` | mutations that couldn't be read or applied, with the file and line to fix |

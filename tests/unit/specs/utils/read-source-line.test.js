@@ -17,6 +17,11 @@ jutest("readSourceLine", s => {
     t.equal(await readSourceLine({ file, line: 2 }), "");
   });
 
+  s.test("reads overridden sources instead of files", async t => {
+    let sourceOverrides = { [file]: "let total = 0;" };
+    t.equal(await readSourceLine({ file, line: 1 }, { sourceOverrides }), "let total = 0;");
+  });
+
   s.test("returns explanation when the line doesn't exist", async t => {
     t.equal(await readSourceLine({ file, line: 100 }), `(Unable to read line ${file}:100)`);
   });

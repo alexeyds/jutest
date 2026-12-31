@@ -33,6 +33,7 @@ function buildCaseResult({
   failedTestGroups=[],
   runtimeErrorGroups=[],
   notLoadedSourceOverrides=[],
+  sourceOverrides={},
   passedTests=[],
   baselineTestCount=0,
   notRunTestCount=0,
@@ -48,6 +49,7 @@ function buildCaseResult({
     failedTestGroups,
     runtimeErrorGroups,
     notLoadedSourceOverrides,
+    sourceOverrides,
     hasFailedTests: failedCount > 0,
     baselineTestCount,
     notRunTestCount,
@@ -135,6 +137,15 @@ jutest("MutationReporter", s => {
         "        Error: oops",
       ].join("\n"));
       t.includes(text, "at ./price.js:7:7");
+    });
+
+    s.test("shows mutated source line of errors outside of tests", async t => {
+      let text = await reportCase({
+        runtimeErrorGroups: [buildRuntimeErrorGroup({ stack: "    at /project/price.js:1:7" })],
+        sourceOverrides: { "/project/price.js": "price.subtract(10);" },
+      });
+
+      t.includes(text, "price.subtract(10);\n          at ./price.js:1:7 (mutated)");
     });
 
     s.test("shows details once for errors with the same cause", async t => {

@@ -5,8 +5,8 @@ import { OutputMock } from "#tests/support/output-mock.js";
 
 let rootDir = import.meta.dirname;
 
-function present(error) {
-  return presentError(error, { output: new OutputMock(), rootDir });
+function present(error, { sourceOverrides }={}) {
+  return presentError(error, { output: new OutputMock(), rootDir, sourceOverrides });
 }
 
 function serializedError(attributes) {
@@ -28,6 +28,18 @@ jutest.describe("presentError", s => {
     t.includes(text, `import { jutest } from "jutest-stable";`);
     t.includes(text, "at JSON.parse (<anonymous>)");
     t.includes(text, "at ./error.test.js:1:1");
+  });
+
+  s.test("presents mutated source line and marks locations in mutated files", async t => {
+    let error = serializedError({ stack: `    at ${import.meta.url}:1:1\n    at ${rootDir}/price.test.js:7:7` });
+    let text = await present(error, { sourceOverrides: { [import.meta.filename]: "price.subtract(10);" } });
+
+    t.includes(text, [
+      "price.subtract(10);",
+      "  at ./error.test.js:1:1 (mutated)",
+      "  at ./price.test.js:7:7",
+    ].join("\n"));
+    t.equal(text.match(/\(mutated\)/g).length, 1);
   });
 
   s.test("presents errors without a stack", async t => {
