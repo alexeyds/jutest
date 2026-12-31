@@ -126,7 +126,7 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
     let { exitCode, text } = await runMutations({ locations: ['mutations'] });
 
     t.equal(exitCode, undefined);
-    t.includes(text, "Total: 3, No tests failed: 0");
+    t.includes(text, "Total: 3, Not noticed: 0");
   });
 
   s.test("sets failure exit code if mutations are invalid", async t => {
@@ -139,18 +139,20 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
   s.test("runs locations from arguments instead of configured ones", async t => {
     let { text } = await runMutations({ args: ['mutations/discount.txt'], locations: ['invalid-syntax.txt'] });
 
-    t.includes(text, ":4 no discount: 1/1 tests failed");
-    t.includes(text, "Total: 1, No tests failed: 0");
+    t.includes(text, ":4 no discount\n    Noticed: 1/1 tests failed");
+    t.includes(text, "Total: 1, Not noticed: 0");
   });
 
   s.test("uses other arguments for running tests", async t => {
     let { exitCode, text } = await runMutations({
       args: ['mutations/discount.txt', '--tags', 'missing'],
+      runCommand: 'custom-mutations',
       testRunnerConfig: { includeTags: {} },
     });
 
     t.equal(exitCode, 1);
-    t.includes(text, "NO TESTS FAILED, 0/0 passed");
+    t.includes(text, "NOT NOTICED: 0/0 tests failed");
+    t.includes(text, "custom-mutations ./mutations/discount.txt:4");
   });
 
   s.test("shows usage with configured run command when asked for help", async t => {

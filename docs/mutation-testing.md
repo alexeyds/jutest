@@ -31,24 +31,28 @@ Mutate: lib/price.js
 yarn jutest run-mutations mutations/price.txt
 ```
 
-The number before each title is its line. Output:
+The number before each title is its line. The command at the end runs only the cases without failed tests, for example after you add the missing assertions. Output:
 
 ```
 ./mutations/price.txt
 
-  :4 tax is not added: 1/4 tests failed
+  :4 tax is not added
+    Noticed: 1/4 tests failed
+
     AssertionFailedError
       - addTax() adds tax to the price
 
-  :12 discount is ignored: NO TESTS FAILED, 4/4 passed
+  :12 discount is ignored
+    NOT NOTICED: 0/4 tests failed
 
   Never failed:
     - addTax() returns the price when tax is zero
     - applyDiscount() returns the price without a discount
     - applyDiscount() accepts a zero discount
 
-Total: 2, No tests failed: 1
-  - ./mutations/price.txt: discount is ignored
+Total: 2, Not noticed: 1
+
+yarn jutest run-mutations ./mutations/price.txt:12 # 1 not noticed
 ```
 
 ## File format
@@ -108,8 +112,9 @@ Failed tests are grouped by error. All failed assertions are in the `AssertionFa
 
 | Output | Meaning |
 |---|---|
-| `1/4 tests failed` | how many tests failed with this mutation, out of the ones that pass without it. Skipped tests aren't counted |
-| `NO TESTS FAILED, 3/4 passed` | tests don't notice the mutation, the mutation doesn't change behavior, or tests couldn't run. If not all of them passed, the rest couldn't run |
+| `Noticed: 1/4 tests failed` | at least one test failed with this mutation. The total is the number of tests that pass without it, skipped tests aren't counted |
+| `NOT NOTICED: 0/4 tests failed` | tests don't check the behavior that was mutated, or the mutation doesn't change it |
+| `1 couldn't run` | added to the status if some tests have no result, for example because their file failed to load. The mutation has probably broken the code before the tests could check it |
 | `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. The source line under an error is read from the original file, so it can be wrong for mutated files |
 | `Never loaded` | none of the tests import these mutated files |
 | `Never failed` | tests that passed with every mutation in the file. It's not an error, and is only shown if all cases of the file were run |
@@ -129,6 +134,7 @@ import { runMutationsCli } from "jutest/cli";
 
 await runMutationsCli({
   locations: ["mutations"],
+  runCommand: "yarn check-mutations",
   testRunnerConfig: {
     setupFile: "tests/support/setup.js",
     runCommand: "yarn test",
@@ -143,7 +149,7 @@ It accepts the same arguments as `jutest run-mutations`, and they take priority 
 | `locations` | `[]` | locations of mutations |
 | `includeFilePatterns` | `["*.txt"]` | globs for files with mutations in directories |
 | `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
-| `runCommand` | detected | command to show in usage |
+| `runCommand` | detected | command to show in usage and for running cases again |
 | `testRunnerConfig` | `{}` | options for running tests, the same as in the [configuration](guide.md#configuration) of `jutest` except for `locations` |
 
 `rootDir` and `output` in `testRunnerConfig` are used for mutations as well. Its `reporters` only print the failures of tests that fail without mutations, and only their `onRunEnd` is called. Its `runCommand` is the command for running these tests again, `jutest` by default.

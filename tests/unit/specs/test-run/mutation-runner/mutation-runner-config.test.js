@@ -13,6 +13,7 @@ jutest.describe("MutationRunnerConfig", s => {
       t.same(config.locations, []);
       t.same(config.includeFilePatterns, ['*.txt']);
       t.same(config.excludePaths, ['node_modules']);
+      t.equal(config.runCommand, 'jutest run-mutations');
       t.equal(config.testRunnerConfig instanceof TestRunnerConfig, true);
     });
 
@@ -49,10 +50,14 @@ jutest.describe("MutationRunnerConfig", s => {
   s.describe("#reporterContext", s => {
     s.test("returns details needed by the reporter", t => {
       let output = new Output(new PassThrough());
-      let { reporterContext } = new MutationRunnerConfig({ testRunnerConfig: { rootDir: '/project', output } });
+      let { reporterContext } = new MutationRunnerConfig({
+        runCommand: 'yarn check-mutations',
+        testRunnerConfig: { rootDir: '/project', output, runCommand: 'yarn test' },
+      });
 
       t.equal(reporterContext.output, output);
       t.equal(reporterContext.rootDir, '/project');
+      t.equal(reporterContext.runCommand, 'yarn check-mutations');
     });
   });
 });

@@ -33,7 +33,7 @@ jutest.describe("bin/jutest run-mutations", { startsWorker: true }, s => {
     let { exitCode, output } = await runBin('jutest.js', { args: ['run-mutations', 'mutations'], cwd: mutationFixturesDir });
 
     t.equal(exitCode, 0);
-    t.includes(output, "Total: 3, No tests failed: 0");
+    t.includes(output, "Total: 3, Not noticed: 0");
   });
 });
 

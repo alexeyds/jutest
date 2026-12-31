@@ -7,7 +7,7 @@ import { MutationCaseResult } from "#test-run/mutation-runner/mutation-run-resul
 import { TestTree } from "#test-run/data/test-tree/index";
 import { buildTestTree } from "#tests/support/build-test-tree.js";
 
-function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mutatedFiles=[], loadedFiles=[] }={}) {
+function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mutatedFiles=[], loadedFiles=[], baselineTests=[] }={}) {
   let testNames = [...Object.keys(failedTests), ...passedTests];
   let testTree = buildTestTree("/project/price.test.js", testNames.map(name => [name]));
   let testNodes = Object.values(testTree.nodes).filter(({ type }) => type === "test");
@@ -32,10 +32,10 @@ function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mut
       title: "no tax",
       lineNumber: 4,
       sourceOverrides: Object.fromEntries(mutatedFiles.map(file => [file, ""])),
-      testFiles: [],
+      testFiles: [{ file: "/project/price.test.js", lines: [] }],
     },
     runResult: runResultBuilder.finish({ duration: 1, loadedSourceOverrides: loadedFiles }),
-    baselineRunResult: buildRunResult(),
+    baselineRunResult: buildRunResult({ "/project/price.test.js": baselineTests }),
   });
 }
 
@@ -128,6 +128,23 @@ jutest("MutationCaseResult", s => {
       });
 
       t.equal(count, 1);
+    });
+  });
+
+  s.describe("#notRunTestCount", s => {
+    s.test("counts baseline tests that have neither passed nor failed", t => {
+      let caseResult = buildCaseResult({
+        failedTests: { "adds tax": [new Error("oops")] },
+        passedTests: ["has price"],
+        baselineTests: ["adds tax", "has price", "rounds tax", "has currency"],
+      });
+
+      t.equal(caseResult.notRunTestCount, 2);
+    });
+
+    s.test("is zero when the mutation adds more tests", t => {
+      let caseResult = buildCaseResult({ passedTests: ["has price", "adds tax"], baselineTests: ["has price"] });
+      t.equal(caseResult.notRunTestCount, 0);
     });
   });
 

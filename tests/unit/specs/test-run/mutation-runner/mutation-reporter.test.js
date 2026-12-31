@@ -14,7 +14,8 @@ async function report(addResults, { baselineRunResult={ success: true }, ...opti
   runResultBuilder.setBaselineRunResult(baselineRunResult);
   addResults(runResultBuilder);
 
-  let reporter = new MutationReporter({ output, rootDir: "/project" }, { baselineReporter, ...options });
+  let context = { output, rootDir: "/project", runCommand: "yarn check-mutations" };
+  let reporter = new MutationReporter(context, { baselineReporter, ...options });
   await reporter.onRunEnd(runResultBuilder.result);
 
   return output.text;
@@ -34,6 +35,7 @@ function buildCaseResult({
   notLoadedSourceOverrides=[],
   passedTests=[],
   baselineTestCount=0,
+  notRunTestCount=0,
 }={}) {
   let failedCount = failedTestGroups.flatMap(({ tests }) => tests).length;
   let passedResults = passedTests.map(node => [node.id, TestNodeResult.passed(node, { duration: 1 })]);
@@ -48,6 +50,7 @@ function buildCaseResult({
     notLoadedSourceOverrides,
     hasFailedTests: failedCount > 0,
     baselineTestCount,
+    notRunTestCount,
     testCounts: { failed: failedCount, passed: passedTests.length },
     runResult: { testResults: Object.fromEntries(passedResults) },
   };
@@ -88,7 +91,9 @@ jutest("MutationReporter", s => {
       t.includes(text, [
         "./price.txt",
         "",
-        "  :4 no tax: 2/3 tests failed",
+        "  :4 no tax",
+        "    Noticed: 2/3 tests failed",
+        "",
         "    AssertionFailedError",
         "      - price adds tax",
         "    TypeError: no price",
@@ -112,8 +117,13 @@ jutest("MutationReporter", s => {
     });
 
     s.test("highlights cases without failed tests", async t => {
-      let text = await reportCase({ passedTests: buildTests(4), baselineTestCount: 5 });
-      t.includes(text, "  :4 no tax: NO TESTS FAILED, 4/5 passed");
+      let text = await reportCase({ passedTests: buildTests(4), baselineTestCount: 4 });
+      t.includes(text, "  :4 no tax\n    NOT NOTICED: 0/4 tests failed\n\n");
+    });
+
+    s.test("shows how many tests couldn't run", async t => {
+      let text = await reportCase({ passedTests: buildTests(4), baselineTestCount: 5, notRunTestCount: 1 });
+      t.includes(text, "NOT NOTICED: 0/5 tests failed, 1 couldn't run");
     });
 
     s.test("shows details of errors outside of tests", async t => {
@@ -173,13 +183,26 @@ jutest("MutationReporter", s => {
   });
 
   s.describe("summary", s => {
-    s.test("counts cases and lists the ones without failed tests", async t => {
+    s.test("only counts cases if tests failed in all of them", async t => {
+      let text = await reportCase({ failedTestGroups: [buildGroup()] });
+      t.equal(text.endsWith("\n\nTotal: 1, Not noticed: 0\n\n"), true);
+    });
+
+    s.test("shows commands for running cases without failed tests again", async t => {
       let text = await report(builder => {
-        builder.addCaseResult(buildCaseResult({ title: "no tax", failedTestGroups: [buildGroup()] }));
-        builder.addCaseResult(buildCaseResult({ file: "/project/cart.txt", title: "empty cart" }));
+        builder.addCaseResult(buildCaseResult({ lineNumber: 4 }));
+        builder.addCaseResult(buildCaseResult({ lineNumber: 12, failedTestGroups: [buildGroup()] }));
+        builder.addCaseResult(buildCaseResult({ lineNumber: 20 }));
+        builder.addCaseResult(buildCaseResult({ file: "/project/cart.txt", lineNumber: 5 }));
       });
 
-      t.includes(text, "Total: 2, No tests failed: 1\n  - ./cart.txt: empty cart\n");
+      t.includes(text, [
+        "Total: 4, Not noticed: 3",
+        "",
+        "yarn check-mutations ./price.txt:4,20 # 2 not noticed",
+        "yarn check-mutations ./cart.txt:5 # 1 not noticed",
+        "",
+      ].join("\n"));
     });
   });
 
