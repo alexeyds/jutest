@@ -1,0 +1,26 @@
+Tests:
+- tests/shipping
+
+# many failed assertions
+Mutate: lib/shipping.js
+<<<<<<< SEARCH
+  return findZoneByCountry(country).price;
+=======
+  return findZoneByCountry(country).price + 1;
+>>>>>>> REPLACE
+
+# many tests with the same error
+Mutate: lib/shipping.js
+<<<<<<< SEARCH
+  return findZoneByCountry(country).days;
+=======
+  return findZoneByCountry(country).delivery.days;
+>>>>>>> REPLACE
+
+# many errors outside of tests
+Mutate: lib/shipping.js
+<<<<<<< SEARCH
+  return ZONES[name];
+=======
+  return ZONES[name.toUpperCase()];
+>>>>>>> REPLACE

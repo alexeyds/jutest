@@ -4,6 +4,7 @@ import { RunResultBuilder } from "#test-run/data/run-result-builder";
 import { RuntimeEvents } from "#test-run/data/runtime-events";
 import { TestNodeResult } from "#test-run/data/test-node-result";
 import { MutationCaseResult } from "#test-run/mutation-runner/mutation-run-result/index";
+import { TestTree } from "#test-run/data/test-tree/index";
 import { buildTestTree } from "#tests/support/build-test-tree.js";
 
 function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mutatedFiles=[], loadedFiles=[] }={}) {
@@ -33,7 +34,27 @@ function buildCaseResult({ failedTests={}, passedTests=[], runtimeErrors=[], mut
       testFiles: [],
     },
     runResult: runResultBuilder.finish({ duration: 1, loadedSourceOverrides: loadedFiles }),
+    baselineRunResult: buildRunResult(),
   });
+}
+
+function buildRunResult(testNamesByFile={}, { skipped=[] }={}) {
+  let testTrees = Object.entries(testNamesByFile).map(([file, names]) => buildTestTree(file, names.map(name => [name])));
+  let testTree = testTrees.reduce(TestTree.merge, TestTree.empty());
+  let skippedNodes = Object.values(testTree.nodes).filter(({ name }) => skipped.includes(name));
+  let testResults = Object.fromEntries(skippedNodes.map(node => [node.id, TestNodeResult.skipped(node)]));
+
+  return { testTree, testResults, errors: [], loadedSourceOverrides: [] };
+}
+
+function countBaselineTests({ testFiles, baseline, loaded, skipped }) {
+  let { baselineTestCount } = new MutationCaseResult({
+    mutationCase: { sourceOverrides: {}, testFiles },
+    runResult: buildRunResult(loaded),
+    baselineRunResult: buildRunResult(baseline, { skipped }),
+  });
+
+  return baselineTestCount;
 }
 
 function assertionError(message) {
@@ -62,6 +83,49 @@ jutest("MutationCaseResult", s => {
     s.test("is false if there were only errors outside of tests", t => {
       let caseResult = buildCaseResult({ runtimeErrors: [{ title: "File failed to load", error: new Error("oops") }] });
       t.equal(caseResult.hasFailedTests, false);
+    });
+  });
+
+  s.describe("#baselineTestCount", s => {
+    s.test("includes tests from files that failed to load with the mutation", t => {
+      let count = countBaselineTests({
+        testFiles: [{ file: "price.test.js", lines: [] }, { file: "tax.test.js", lines: [] }],
+        baseline: { "price.test.js": ["has price"], "tax.test.js": ["adds tax", "rounds tax"] },
+        loaded: { "price.test.js": ["has price"] },
+      });
+
+      t.equal(count, 3);
+    });
+
+    s.test("doesn't include skipped tests", t => {
+      let count = countBaselineTests({
+        testFiles: [{ file: "price.test.js", lines: [] }],
+        baseline: { "price.test.js": ["has price", "adds tax"] },
+        loaded: { "price.test.js": ["has price", "adds tax"] },
+        skipped: ["adds tax"],
+      });
+
+      t.equal(count, 1);
+    });
+
+    s.test("doesn't include test files of other mutations", t => {
+      let count = countBaselineTests({
+        testFiles: [{ file: "price.test.js", lines: [] }],
+        baseline: { "price.test.js": ["has price"], "cart.test.js": ["is empty"] },
+        loaded: { "price.test.js": ["has price"] },
+      });
+
+      t.equal(count, 1);
+    });
+
+    s.test("doesn't include tests selected by lines of other mutations", t => {
+      let count = countBaselineTests({
+        testFiles: [{ file: "price.test.js", lines: [5] }],
+        baseline: { "price.test.js": ["has price", "adds tax"] },
+        loaded: { "price.test.js": ["has price"] },
+      });
+
+      t.equal(count, 1);
     });
   });
 

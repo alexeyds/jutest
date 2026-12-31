@@ -9,6 +9,14 @@ Mutate: lib/price.js
   return price;
 >>>>>>> REPLACE
 
+# noticed because of an error that is not an assertion
+Mutate: lib/price.js
+<<<<<<< SEARCH
+  return Math.max(price - amount, 0);
+=======
+  return price.subtract(amount);
+>>>>>>> REPLACE
+
 # discount can be higher than the price
 Mutate: lib/price.js
 <<<<<<< SEARCH

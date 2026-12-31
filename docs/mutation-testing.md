@@ -101,8 +101,8 @@ Failed tests are grouped by error. All failed assertions are in the `AssertionFa
 
 | Output | Meaning |
 |---|---|
-| `1/4 tests failed` | how many tests failed with this mutation |
-| `NO TESTS FAILED` | tests don't notice the mutation, the mutation doesn't change behavior, or tests couldn't run |
+| `1/4 tests failed` | how many tests failed with this mutation, out of the ones that pass without it. Skipped tests aren't counted |
+| `NO TESTS FAILED, 3/4 passed` | tests don't notice the mutation, the mutation doesn't change behavior, or tests couldn't run. If not all of them passed, the rest couldn't run |
 | `Errors outside of tests` | for example, a test file that couldn't be loaded because mutated code has a syntax error. The source line under an error is read from the original file, so it can be wrong for mutated files |
 | `Never loaded` | none of the tests import these mutated files |
 | `Never failed` | tests that passed with every mutation in the file. It's not an error |

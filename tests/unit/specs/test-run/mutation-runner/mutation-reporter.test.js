@@ -31,6 +31,7 @@ function buildCaseResult({
   runtimeErrorGroups=[],
   notLoadedSourceOverrides=[],
   passedTests=[],
+  baselineTestCount=0,
 }={}) {
   let failedCount = failedTestGroups.flatMap(({ tests }) => tests).length;
   let passedResults = passedTests.map(node => [node.id, TestNodeResult.passed(node, { duration: 1 })]);
@@ -42,7 +43,8 @@ function buildCaseResult({
     runtimeErrorGroups,
     notLoadedSourceOverrides,
     hasFailedTests: failedCount > 0,
-    testCounts: { total: failedCount + passedTests.length, failed: failedCount, passed: passedTests.length },
+    baselineTestCount,
+    testCounts: { failed: failedCount, passed: passedTests.length },
     runResult: { testResults: Object.fromEntries(passedResults) },
   };
 }
@@ -76,6 +78,7 @@ jutest("MutationReporter", s => {
           }),
         ],
         passedTests: [{ id: "#3", fullName: "price has currency" }],
+        baselineTestCount: 3,
       });
 
       t.includes(text, [
@@ -105,8 +108,8 @@ jutest("MutationReporter", s => {
     });
 
     s.test("highlights cases without failed tests", async t => {
-      let text = await reportCase({ passedTests: buildTests(4) });
-      t.includes(text, "1) no tax: NO TESTS FAILED, 4/4 passed");
+      let text = await reportCase({ passedTests: buildTests(4), baselineTestCount: 5 });
+      t.includes(text, "1) no tax: NO TESTS FAILED, 4/5 passed");
     });
 
     s.test("shows details of errors outside of tests", async t => {
