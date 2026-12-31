@@ -8,7 +8,7 @@ description: Write, change, run and verify jutest tests. Use whenever adding or 
 Read the docs before you start. Paths are relative to the project's root:
 
 - `node_modules/jutest/docs/guide.md`: writing and running tests, assertions, hooks and tags. Always read it first.
-- `node_modules/jutest/docs/mutation-testing.md`: how to write mutation cases and read their results. Read it before verifying tests.
+- `node_modules/jutest/docs/mutation-testing.md`: how to write mutation cases and read their results. Read it before writing mutations.
 - `node_modules/jutest/docs/extending.md`: custom assertions and reporters. Only read it if you need to write or change them.
 
 Jutest is not Jest: there are no globals, no `expect` and no `beforeAll`. Only use methods that are described in the guide, and don't guess the ones that aren't there.
@@ -18,37 +18,40 @@ Jutest is not Jest: there are no globals, no `expect` and no `beforeAll`. Only u
 - **[Writing tests](#writing-tests)**: when asked to write code or tests. It's done when all tests pass.
 - **[Mutation testing](#mutation-testing)**: when asked to verify or mutation test something, or when your other instructions say so. It includes writing the missing tests.
 
-If you only wrote tests, say in your report that they weren't verified with mutations.
-
 ## Writing tests
+
+Tests are a list of the code's use cases. Each one reproduces a situation from the rest of the app and checks what the consumer gets. A consumer is whatever uses the code directly: another module, a component, a user of the public API.
 
 1. Find existing tests for this code, so you extend them instead of duplicating them.
 2. Follow the testing style from your instructions, including [Project preferences](#project-preferences) below. If there isn't any, take it from the tests you found, or from one or two similar test files.
-3. List the core behaviors to test. Base them on what the code is supposed to do, not only on what it does now.
-4. Write a test for each behavior. Its name should describe the behavior, so that a failure makes sense without reading the test.
-5. Run the tests and make them pass. If a test fails because of a bug in the code, don't change the test to accept it. Fix the bug if you're working on that code, otherwise report it.
+3. Find out how the code is used: who calls it, where its arguments come from and which parts of the result are used. If nothing uses it yet, take this from the task.
+4. List the use cases. Include edge cases and errors that a consumer can run into. Base expected results on what the code is supposed to do, not only on what it does now.
+5. Write a test for each use case, from the most common to special ones. Its name should describe the situation or the result, so that a failure makes sense without reading the test.
+6. Run the tests and make them pass. If a test fails because of a bug in the code, don't change the test to accept it. Fix the bug if you're working on that code, otherwise report it.
 
 What to test:
 
-- Tests demonstrate and verify core behavior. Covering every branch is not a goal.
-- Use the code the same way other components do. An internal module with a clear job of its own, such as a parser, can be tested directly.
-- If that's not enough to test something important, try these in order and stop at the first one that works:
-  1. Replace what's outside of the system: network, time, randomness.
-  2. Make a small change that improves the code anyway, such as passing a dependency as an argument.
-  3. Export or mock an internal part, and mention it in your report.
-
-  Only change the code if you're working on it, otherwise suggest the change in your report.
-- Test each behavior once, where it's implemented. Code that calls `calculator.run(command)` only needs one command to show that it's connected, the commands themselves belong in the calculator's tests.
-- Split behavior into small steps, from the most basic result to special cases, with a test for each step. One example per step is usually enough. Only check several values in one test if the logic can't be split and a single value wouldn't prove that it works.
-- Tests should be concise and readable on their own, without looking at the code or other tests.
+- A use case makes sense without knowing the implementation. "Applies all discounts to the total" is a use case, "keeps discounts that were added before" and "starts with an empty list" are details of how it works.
+- Covering every method or branch is not a goal. If no consumer can get to a branch, it doesn't need a test.
+- Test each use case once, in the smallest part of the code where it still makes sense. For example, test how discounts are calculated with the cart, not with the whole checkout page. The page only needs one discount to show that it's connected.
+- Test each module directly, through the same API that its consumers use. If a use case only makes sense for several modules together, test it through the one that consumers call.
+- Split complex behavior into separate use cases, with one example for each. Only check several values in one test if a single value wouldn't prove that it works.
 - Code with placeholder values isn't done, even if all tests pass. Finish it if you're working on that code, otherwise report it.
+
+When setting up a test:
+
+- Pass plain arguments directly. If building an object by hand would repeat the logic of other code, get it from that code instead: when `OrderBuilder` calculates the fields of an `Order`, use the builder in tests of `Order` too. The same goes for test helpers: don't return objects that only look like the real ones.
+- Use real dependencies. Only replace what's outside of the system, such as network, time and randomness, or what is too slow or can't be brought into the state you need. A replacement should have the same structure as the real thing.
+- If something important still can't be tested, make a small change that improves the code anyway, such as passing a dependency as an argument. If that's not enough, export or mock an internal part, and mention it in your report. Only change the code if you're working on it, otherwise suggest the change in your report.
+- Tests should be concise and readable on their own, without looking at the code or other tests.
 
 When writing assertions:
 
-- Use the most specific one: `t.equal(user.isAdmin, true)` instead of `t.assert(user.isAdmin)`, `t.same(items, ["a", "b"])` instead of checking the length.
+- Only check what consumers rely on: returned values, output, errors, requests to other systems. Don't check private state or calls between internal modules. A refactoring that consumers don't notice shouldn't fail any tests.
+- Use the most specific assertion: `t.equal(user.isAdmin, true)` instead of `t.assert(user.isAdmin)`, `t.same(items, ["a", "b"])` instead of checking the length.
 - Pass the expected error to `t.throws` and `t.async.rejects`. Without it, any error passes, even a typo in the test.
 - Write expected values out. Calculating them the same way as the code does repeats its bugs.
-- `t.excludes`, `t.notEqual` and `t.notSame` also pass when the value is completely wrong. Check what the value is as well.
+- `t.excludes`, `t.notEqual` and `t.notSame` also pass when the value is empty or missing. They're enough if another test checks the value itself, for example that a copy has the same contents. Otherwise check it in the same test: `t.same(names, ["active user"])` instead of `t.excludes(names, "deleted user")`.
 
 ### Missing infrastructure
 
@@ -74,41 +77,39 @@ Describe your project here, for example:
 - paths of helpers, shared instances and other testing tools, and whether new ones can be added
 - what the public API is: exported functions, HTTP endpoints, rendered components
 - what isn't worth testing: configs, thin wrappers
+- when to use mutations and where their files are, such as "check new tests with mutations after changing code in `lib`, keep the files in `tests/mutations`"
 -->
 
 ## Mutation testing
 
-Mutations prove that tests fail without the behavior they describe.
+A test that has never failed may not check anything. Mutations break the code on purpose, so you can see your tests fail and read what they say.
 
-1. Find out what to test: the code you were given, or your own changes. Take its intended behavior from the task, or from existing tests, names and docs if there is no task.
-2. Add missing tests as described in [Writing tests](#writing-tests), and make all of them pass. Mutations don't run if any test in the listed files fails.
-3. Write mutations for the tests that you added, changed or were asked to verify, and run them together. Tests under "Never failed" in the output still need one.
-4. Check which tests failed with each mutation. Tests under `AssertionFailedError` noticed the missing behavior. For any other error, check that it's caused by the missing behavior too. If the code just crashed before that, rewrite the mutation.
-5. Improve the tests or mutations and repeat. If a test can't be verified after three attempts, stop and report it.
+1. Add missing tests as described in [Writing tests](#writing-tests), and make sure that all of them pass. Mutations don't run if any test in the listed files fails.
+2. For each use case, think of a realistic mistake that would break it, and write it as a mutation. One mutation can cover several tests.
+3. Run the mutations and read the failures. Use `--verbose` to see full errors, the default output only groups them:
+   - **The test failed on its assertion:** check that the message explains what's wrong. If it doesn't, improve the test's name or assertion.
+   - **It failed with another error:** that's fine if the mistake would really cause it. If the code just crashed, try a different mutation.
+   - **It passed:** either the mutation doesn't affect this use case, or the test misses it. Fix whichever is wrong.
+4. Look at the tests under "Never failed". Decide for each one if it's worth a mutation.
 
-### Choosing mutations
+You don't need a mutation for every test. Skip the ones you've already seen fail for the right reason, for example before a bug was fixed. Don't add tests or change the code only to get a mutation noticed.
 
-- A mutation should be the code one step earlier: before the discount was applied, before the early return was added. For the most basic test, that's code that does nothing yet. Never return made-up values, such as `return 42`.
-- One mutation for each behavior is usually enough.
-- Don't mutate code only to break it: syntax errors, exceptions and removed imports would fail any test.
-- If one mutation fails many tests, they may be repeating each other. Check if all of them are needed.
+If the code itself has a bug, fix it only if you're working on that code. Otherwise report it and leave its test as `test.skip`, because a failing test blocks all mutations.
 
-### When a test still passes
+### Mutation files
 
-1. If the mutation doesn't change behavior, or changes something the test doesn't describe, write another one.
-2. If the test should have noticed it, improve the test. Don't replace the mutation with a cruder one.
-3. If the behavior isn't worth testing, drop the mutation. Never add a test only to catch a mutation.
+Mutation files describe your current change, they aren't a permanent test suite. Delete the ones left from earlier changes, even if they're for other code. If the search text of an old mutation isn't found anymore, none of them run.
 
-### Bugs in the code
+Leave your own files in the project when you're done, so the user can run them and see how the tests were checked:
 
-If the code doesn't do what it's supposed to, fix it only if you wrote it or were asked to. Otherwise report the bug and leave its test as `test.skip`, because a failing test would block all mutations.
-
-Never change the code to get a mutation caught.
+- Name each case after the mistake it makes: "discount is applied twice", not "mutation 1".
+- Remove failed attempts and run all the files one last time.
+- If a mutation shows a gap that you couldn't fix, keep it and mention it in the report.
 
 ### Report
 
 Keep it short:
 
-- bugs and placeholders found in the code
-- each verified test with the mutation it caught, one line for each
-- what isn't verified or tested, and why
+- the command that runs the mutations
+- bugs you found and tests you improved
+- anything important that you haven't seen fail, and why
