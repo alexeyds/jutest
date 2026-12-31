@@ -10,6 +10,7 @@ Read the docs before you start. Paths are relative to the project's root:
 - `node_modules/jutest/docs/guide.md`: writing and running tests, assertions, hooks and tags. Always read it first.
 - `node_modules/jutest/docs/mutation-testing.md`: how to write mutation cases and read their results. Read it before writing mutations.
 - `node_modules/jutest/docs/extending.md`: custom assertions and reporters. Only read it if you need to write or change them.
+- `node_modules/jutest/docs/configuration.md`: options of the commands that run tests, mutations and examples, setup files and preprocessors. Only read it if something needs to be configured. Otherwise use the commands that the project already has.
 
 Jutest is not Jest: there are no globals, no `expect` and no `beforeAll`. Only use methods that are described in the guide, and don't guess the ones that aren't there.
 
