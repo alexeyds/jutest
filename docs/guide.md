@@ -266,6 +266,7 @@ jutest [options] [locations]
 | `--exclude-tags <tag>` | don't run tests with this tag |
 | `--order <order>` | `random` (default) or `defined` |
 | `--seed <number>` | repeat the random order of a previous run, its seed is printed in the summary |
+| `--verbose` | ask [custom reporters](extending.md#custom-reporters) for more details, built-in ones ignore it |
 | `-h`, `--help` | show usage |
 
 There is no `only`, run a test by its line number instead. Tags are ignored in files that are given with line numbers.
@@ -305,6 +306,7 @@ Make it executable with `chmod +x bin/test` and add it to the scripts in `packag
 | `fileLoadTimeout` | `30000` | how long loading a file can block the thread, in milliseconds |
 | `reporters` | `reporterPresets.progressReporterPreset` | list of reporters, see [custom reporters](extending.md#custom-reporters) |
 | `output` | stderr | where reporters write to |
+| `verbose` | `false` | same as `--verbose` |
 | `runCommand` | detected | command to show for running failed tests again |
 
 Globs without a slash match names at any depth, globs with a slash match paths from `rootDir`.

@@ -37,6 +37,10 @@ jutest.describe("parseRunArgs", s => {
     t.same(parseRunArgs(['--seed', '5', '--order', 'defined']).config, { seed: 5, order: 'defined' });
   });
 
+  s.test("parses verbose flag", t => {
+    t.same(parseRunArgs(['--verbose']).config, { verbose: true });
+  });
+
   s.test("detects help option", t => {
     t.equal(parseRunArgs(['--help']).isHelpRequested, true);
     t.equal(parseRunArgs(['-h']).isHelpRequested, true);

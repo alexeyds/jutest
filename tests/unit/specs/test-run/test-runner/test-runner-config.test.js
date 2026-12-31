@@ -28,6 +28,7 @@ jutest.describe("TestRunnerConfig", s => {
       t.equal(config.fileLoadTimeout, 30_000);
       t.equal(config.setupFile, null);
       t.equal(config.runCommand, 'jutest');
+      t.equal(config.verbose, false);
       t.equal(config.output instanceof Output, true);
       t.equal(config.reporters, progressReporterPreset);
     });
@@ -68,12 +69,18 @@ jutest.describe("TestRunnerConfig", s => {
   s.describe("#reporterContext", s => {
     s.test("returns details shared between reporters", t => {
       let output = new Output(new PassThrough());
-      let { reporterContext } = new TestRunnerConfig({ rootDir: '/project', runCommand: 'bin/test', output });
+      let { reporterContext } = new TestRunnerConfig({
+        rootDir: '/project',
+        runCommand: 'bin/test',
+        verbose: true,
+        output,
+      });
 
-      t.same(Object.keys(reporterContext).sort(), ['output', 'rootDir', 'runCommand']);
+      t.same(Object.keys(reporterContext).sort(), ['output', 'rootDir', 'runCommand', 'verbose']);
       t.equal(reporterContext.output, output);
       t.equal(reporterContext.rootDir, '/project');
       t.equal(reporterContext.runCommand, 'bin/test');
+      t.equal(reporterContext.verbose, true);
     });
   });
 

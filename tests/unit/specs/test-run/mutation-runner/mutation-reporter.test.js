@@ -8,21 +8,21 @@ let baselineReporter = {
   onRunEnd() {},
 };
 
-async function report(addResults, { baselineRunResult={ success: true }, ...options }={}) {
+async function report(addResults, { baselineRunResult={ success: true }, verbose=false, ...options }={}) {
   let output = new OutputMock();
   let runResultBuilder = new MutationRunResultBuilder();
   runResultBuilder.setBaselineRunResult(baselineRunResult);
   addResults(runResultBuilder);
 
-  let context = { output, rootDir: "/project", runCommand: "yarn check-mutations" };
+  let context = { output, rootDir: "/project", runCommand: "yarn check-mutations", verbose };
   let reporter = new MutationReporter(context, { baselineReporter, ...options });
   await reporter.onRunEnd(runResultBuilder.result);
 
   return output.text;
 }
 
-async function reportCase(caseOptions) {
-  return await report(builder => builder.addCaseResult(buildCaseResult(caseOptions)));
+async function reportCase(caseOptions, reportOptions) {
+  return await report(builder => builder.addCaseResult(buildCaseResult(caseOptions)), reportOptions);
 }
 
 function buildCaseResult({
@@ -31,6 +31,7 @@ function buildCaseResult({
   lineNumber=4,
   fileCaseCount=1,
   failedTestGroups=[],
+  failedTestResults=[],
   runtimeErrorGroups=[],
   notLoadedSourceOverrides=[],
   sourceOverrides={},
@@ -47,6 +48,7 @@ function buildCaseResult({
     lineNumber,
     fileCaseCount,
     failedTestGroups,
+    failedTestResults,
     runtimeErrorGroups,
     notLoadedSourceOverrides,
     sourceOverrides,
@@ -64,6 +66,10 @@ function buildGroup({ error="AssertionFailedError", isAssertionFailure=true, tes
 
 function buildTests(count) {
   return Array.from({ length: count }, (_, index) => ({ id: `#${index + 1}`, fullName: `test ${index + 1}` }));
+}
+
+function buildError(message) {
+  return Object.assign(new Error(message), { stack: `Error: ${message}\n    at /project/price.js:1:7` });
 }
 
 function buildRuntimeErrorGroup({
@@ -190,6 +196,52 @@ jutest("MutationReporter", s => {
 
       t.includes(text, ":4 no tax");
       t.excludes(text, "Never failed");
+    });
+  });
+
+  s.describe("verbose cases", s => {
+    s.test("show full errors of failed tests instead of groups", async t => {
+      let text = await reportCase({
+        failedTestGroups: [buildGroup()],
+        failedTestResults: [
+          TestNodeResult.failed({ id: "#1", fullName: "price adds tax" }, { errors: [buildError("no tax")], duration: 1 }),
+          TestNodeResult.failed({ id: "#2", fullName: "price rounds" }, { errors: [buildError("not round")], duration: 1 }),
+        ],
+        sourceOverrides: { "/project/price.js": "price.subtract(10);" },
+      }, { verbose: true });
+
+      t.includes(text, [
+        "    - price adds tax",
+        "      Error: no tax",
+        "",
+        "      price.subtract(10);",
+        "        at ./price.js:1:7 (mutated)",
+        "",
+        "    - price rounds",
+        "      Error: not round",
+      ].join("\n"));
+      t.excludes(text, "AssertionFailedError");
+    });
+
+    s.test("show all errors of a test", async t => {
+      let errors = [buildError("test failed"), buildError("teardown failed")];
+      let failedTestResults = [TestNodeResult.failed({ id: "#1", fullName: "price adds tax" }, { errors, duration: 1 })];
+      let text = await reportCase({ failedTestResults }, { verbose: true });
+
+      t.includes(text, "    - price adds tax\n      1) Error: test failed\n");
+      t.includes(text, "\n\n      2) Error: teardown failed\n");
+    });
+
+    s.test("don't shorten lists", async t => {
+      let messages = ["error 1", "error 2", "error 3", "error 4"];
+      let text = await reportCase({
+        runtimeErrorGroups: messages.map(message => buildRuntimeErrorGroup({ message })),
+        passedTests: buildTests(11),
+      }, { verbose: true });
+
+      t.includes(text, "Error: error 4");
+      t.includes(text, "- test 11");
+      t.excludes(text, "more");
     });
   });
 

@@ -155,6 +155,13 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
     t.includes(text, "custom-mutations ./mutations/discount.txt:4");
   });
 
+  s.test("shows full errors with a verbose flag", async t => {
+    let { text } = await runMutations({ args: ['mutations/discount.txt', '--verbose'] });
+
+    t.includes(text, "expected:");
+    t.excludes(text, "AssertionFailedError");
+  });
+
   s.test("shows usage with configured run command when asked for help", async t => {
     let { exitCode, text } = await runMutations({ args: ['--help'], runCommand: 'custom-mutations' });
 

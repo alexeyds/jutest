@@ -13,6 +13,7 @@ jutest.describe("MutationRunnerConfig", s => {
       t.same(config.locations, []);
       t.same(config.includeFilePatterns, ['*.txt']);
       t.same(config.excludePaths, ['node_modules']);
+      t.equal(config.verbose, false);
       t.equal(config.runCommand, 'jutest run-mutations');
       t.equal(config.testRunnerConfig instanceof TestRunnerConfig, true);
     });
@@ -22,6 +23,11 @@ jutest.describe("MutationRunnerConfig", s => {
 
       t.equal(testRunnerConfig.testTimeout, 100);
       t.equal(testRunnerConfig.fileLoadTimeout, 30_000);
+    });
+
+    s.test("uses the same verbosity for running tests", t => {
+      let { testRunnerConfig } = new MutationRunnerConfig({ verbose: true });
+      t.equal(testRunnerConfig.reporterContext.verbose, true);
     });
 
     s.test("keeps its own files separate from test files", t => {
@@ -52,12 +58,14 @@ jutest.describe("MutationRunnerConfig", s => {
       let output = new Output(new PassThrough());
       let { reporterContext } = new MutationRunnerConfig({
         runCommand: 'yarn check-mutations',
+        verbose: true,
         testRunnerConfig: { rootDir: '/project', output, runCommand: 'yarn test' },
       });
 
       t.equal(reporterContext.output, output);
       t.equal(reporterContext.rootDir, '/project');
       t.equal(reporterContext.runCommand, 'yarn check-mutations');
+      t.equal(reporterContext.verbose, true);
     });
   });
 });

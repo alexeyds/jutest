@@ -148,6 +148,17 @@ jutest("MutationCaseResult", s => {
     });
   });
 
+  s.test("#failedTestResults returns failed tests with all their errors", t => {
+    let caseResult = buildCaseResult({
+      failedTests: { "adds tax": [new Error("test failed"), new Error("teardown failed")] },
+      passedTests: ["has price"],
+    });
+
+    t.same(caseResult.failedTestResults.map(({ node, errors }) => [node.name, errors.map(({ message }) => message)]), [
+      ["adds tax", ["test failed", "teardown failed"]],
+    ]);
+  });
+
   s.describe("#failedTestGroups", s => {
     s.test("groups tests by error", t => {
       let caseResult = buildCaseResult({

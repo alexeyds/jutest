@@ -40,3 +40,13 @@ export function addTax(price, tax) {
 =======
 export function addTax(price, tax {
 >>>>>>> REPLACE
+
+# mutated file throws an error while loading
+Mutate: lib/price.js
+<<<<<<< SEARCH
+export function addTax(price, tax) {
+=======
+let defaultTax = settings.tax;
+
+export function addTax(price, tax = defaultTax) {
+>>>>>>> REPLACE

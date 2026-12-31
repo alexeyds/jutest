@@ -16,6 +16,7 @@ export interface ReporterContext {
   output: Output;
   rootDir: string;
   runCommand: string;
+  verbose: boolean;
 }
 
 export interface Output {

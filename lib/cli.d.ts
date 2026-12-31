@@ -17,6 +17,7 @@ export interface RunCliOptions {
   setupFile?: string | null;
   testTimeout?: number;
   fileLoadTimeout?: number;
+  verbose?: boolean;
   runCommand?: string;
   output?: Output;
   reporters?: readonly ReporterDefinition[];
@@ -27,11 +28,12 @@ export interface RunMutationsCliOptions {
   locations?: readonly string[];
   includeFilePatterns?: readonly string[];
   excludePaths?: readonly string[];
+  verbose?: boolean;
   runCommand?: string;
   testRunnerConfig?: MutationTestRunnerConfig;
 }
 
-export type MutationTestRunnerConfig = Omit<RunCliOptions, 'args' | 'locations'>;
+export type MutationTestRunnerConfig = Omit<RunCliOptions, 'args' | 'locations' | 'verbose'>;
 
 export interface RunExamplesCliOptions {
   args?: string[];

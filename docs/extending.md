@@ -152,6 +152,7 @@ The first argument of the constructor has:
 | `output.style(format, text)` | adds a [style](https://nodejs.org/api/util.html#utilstyletextformat-text-options) such as `"red"`, if colors are supported |
 | `rootDir` | absolute path of the root directory |
 | `runCommand` | command that runs the tests |
+| `verbose` | `true` if more details were asked for with `--verbose` |
 
 ### Reporter hooks
 

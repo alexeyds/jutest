@@ -100,7 +100,27 @@ jutest run-mutations [options] [locations]
 | `mutations/price.txt:12` | the nearest case with its title at line 12 or above it |
 | `mutations/price.txt:12,40` | same for multiple lines |
 
-A line above the first case selects the whole file. Options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
+A line above the first case selects the whole file.
+
+`--verbose` shows the full errors of all failed tests instead of grouping them, and doesn't shorten any lists. Use it to check that tests fail for the right reason, usually for a few cases selected by line:
+
+```
+./mutations/price.txt
+
+  :4 tax is not added
+    Noticed: 1/4 tests failed
+
+    - addTax() adds tax to the price
+      expected: 120
+           got: 100
+
+      (operator: equal)
+
+      t.equal(addTax(100, 20), 120);
+        at ./tests/price.test.js:6:7
+```
+
+Other options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
 
 1. All files and the selected cases are checked. The syntax of the whole file has to be valid, even if only one of its cases is selected. If any of them is invalid, its errors are printed and nothing is run.
 2. Tests of all files are run without mutations. If anything fails, the failures are printed and mutations are not run.
@@ -149,9 +169,10 @@ It accepts the same arguments as `jutest run-mutations`, and they take priority 
 | `locations` | `[]` | locations of mutations |
 | `includeFilePatterns` | `["*.txt"]` | globs for files with mutations in directories |
 | `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
+| `verbose` | `false` | same as `--verbose` |
 | `runCommand` | detected | command to show in usage and for running cases again |
-| `testRunnerConfig` | `{}` | options for running tests, the same as in the [configuration](guide.md#configuration) of `jutest` except for `locations` |
+| `testRunnerConfig` | `{}` | options for running tests, the same as in the [configuration](guide.md#configuration) of `jutest` except for `locations` and `verbose` |
 
-`rootDir` and `output` in `testRunnerConfig` are used for mutations as well. Its `reporters` only print the failures of tests that fail without mutations, and only their `onRunEnd` is called. Its `runCommand` is the command for running these tests again, `jutest` by default.
+`rootDir` and `output` in `testRunnerConfig` are used for mutations as well. Its `reporters` only print the failures of tests that fail without mutations, and only their `onRunEnd` is called. They get the same `verbose` as mutations. Its `runCommand` is the command for running these tests again, `jutest` by default.
 
 [Preprocessors](guide.md#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.
