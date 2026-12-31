@@ -122,13 +122,15 @@ A line above the first case selects the whole file.
 
 Other options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
 
+What happens during a run:
+
 1. All files and the selected cases are checked. The syntax of the whole file has to be valid, even if only one of its cases is selected. If any of them is invalid, its errors are printed and nothing is run.
 2. Tests of all files are run without mutations. If anything fails, the failures are printed and mutations are not run.
 3. Tests of each file are run with the mutations of each of its cases, separately from other cases.
 
 ## Results
 
-Failed tests are grouped by error. All failed assertions are in the `AssertionFailedError` group. Other errors, such as a `TypeError` or a timeout, can mean that the mutation broke the code before the test could check its behavior. Long lists of tests are shortened.
+Failed tests are grouped by error. All failed assertions are in the `AssertionFailedError` group. Other errors, such as a `TypeError` or a timeout, can mean that the mutation broke the code before the test could check its behavior. Long lists of tests and errors are shortened, use `--verbose` to see everything.
 
 | Output | Meaning |
 |---|---|
@@ -145,34 +147,4 @@ Exit code is 0 if at least one test failed with every mutation, and 1 otherwise.
 
 ## Configuration
 
-To change the defaults, write your own command, such as `bin/check-mutations`:
-
-```js
-#!/usr/bin/env node
-
-import { runMutationsCli } from "jutest/cli";
-
-await runMutationsCli({
-  locations: ["mutations"],
-  runCommand: "yarn check-mutations",
-  testRunnerConfig: {
-    setupFile: "tests/support/setup.js",
-    runCommand: "yarn test",
-  },
-});
-```
-
-It accepts the same arguments as `jutest run-mutations`, and they take priority over the config.
-
-| Option | Default | Description |
-|---|---|---|
-| `locations` | `[]` | locations of mutations |
-| `includeFilePatterns` | `["*.txt"]` | globs for files with mutations in directories |
-| `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
-| `verbose` | `false` | same as `--verbose` |
-| `runCommand` | detected | command to show in usage and for running cases again |
-| `testRunnerConfig` | `{}` | options for running tests, the same as in the [configuration](guide.md#configuration) of `jutest` except for `locations` and `verbose` |
-
-`rootDir` and `output` in `testRunnerConfig` are used for mutations as well. Its `reporters` only print the failures of tests that fail without mutations, and only their `onRunEnd` is called. They get the same `verbose` as mutations. Its `runCommand` is the command for running these tests again, `jutest` by default.
-
-[Preprocessors](guide.md#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.
+To change the defaults, write your own command with `runMutationsCli`. See [configuration](configuration.md#mutation-testing).

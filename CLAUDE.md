@@ -55,5 +55,5 @@ Examples don't have assertions, their output is there to be read. After changing
 When it changes, update in the same change:
 
 - `.d.ts` files of the entry points. `tests/unit/specs/type-declarations.test.js` only checks that exports are declared, not their types.
-- `docs/guide.md`, `docs/extending.md`, `docs/mutation-testing.md` or `docs/running-examples.md`. They describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
+- `docs/guide.md`, `docs/extending.md`, `docs/mutation-testing.md` or `docs/running-examples.md`. Options of `jutest/cli` are only described in `docs/configuration.md`. The docs describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
 - usage texts in `lib/cli`, if command line options change.

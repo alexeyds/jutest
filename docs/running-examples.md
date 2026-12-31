@@ -67,29 +67,4 @@ Every example runs in its own `node` process from the root directory. It has ful
 
 ## Configuration
 
-To change the defaults, write your own command, such as `bin/examples`:
-
-```js
-#!/usr/bin/env node
-
-import { runExamplesCli } from "jutest/cli";
-
-await runExamplesCli({
-  locations: ["examples"],
-  setupFile: "tests/support/preprocessor.js",
-});
-```
-
-It accepts the same arguments as `jutest run-examples`. Locations given there replace the configured ones.
-
-| Option | Default | Description |
-|---|---|---|
-| `locations` | `["."]` | files and directories with examples. If there's only one, names in the list are relative to it |
-| `rootDir` | `process.cwd()` | directory that relative paths are resolved from, and that examples run in |
-| `includeFilePatterns` | `["*.example.*"]` | globs for examples in directories |
-| `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
-| `setupFile` | `null` | module to load before every example |
-| `output` | stderr | where the list and other text of the command are written to |
-| `runCommand` | detected | command to show in usage |
-
-`setupFile` is passed to `node` with `--import`, so it's loaded again for every example. Use it to register a [preprocessor](guide.md#preprocessors), such as the one for JSX. If tests need the same one, keep it in a separate file and import it in their setup file.
+To change the defaults or to load a preprocessor before each example, write your own command with `runExamplesCli`. See [configuration](configuration.md#running-examples).

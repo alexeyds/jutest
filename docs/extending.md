@@ -126,7 +126,7 @@ export class SlowTestsReporter {
 }
 ```
 
-Add it to `reporters` in your [command](guide.md#configuration), with or without options:
+Add it to `reporters` in your [command](configuration.md), with or without options:
 
 ```js
 import { runCli } from "jutest/cli";
