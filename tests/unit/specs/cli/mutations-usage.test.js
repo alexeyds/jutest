@@ -8,7 +8,7 @@ jutest.describe("presentMutationsUsage", s => {
   });
 
   s.test("uses published command by default", t => {
-    t.includes(presentMutationsUsage(), "jutest-mutations [options] [locations]");
+    t.includes(presentMutationsUsage(), "jutest run-mutations [options] [locations]");
   });
 
   s.test("includes a valid example", t => {

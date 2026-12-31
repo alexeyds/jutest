@@ -7,6 +7,6 @@ jutest.describe("presentExamplesUsage", s => {
   });
 
   s.test("uses published command by default", t => {
-    t.includes(presentExamplesUsage(), "jutest-examples [options] [words]");
+    t.includes(presentExamplesUsage(), "jutest run-examples [options] [words]");
   });
 });

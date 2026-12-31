@@ -1,6 +1,6 @@
 # Mutation testing
 
-`jutest-mutations` applies the mutations you write to the code and shows which tests fail with them. Files on disk are never changed. It doesn't generate mutations or calculate a score.
+`jutest run-mutations` applies the mutations you write to the code and shows which tests fail with them. Files on disk are never changed. It doesn't generate mutations or calculate a score.
 
 ## Example
 
@@ -28,7 +28,7 @@ Mutate: lib/price.js
 ```
 
 ```
-yarn jutest-mutations mutations/price.txt
+yarn jutest run-mutations mutations/price.txt
 ```
 
 Output:
@@ -86,7 +86,7 @@ Mutate: lib/cart.js
 ## Running mutations
 
 ```
-jutest-mutations [options] [locations]
+jutest run-mutations [options] [locations]
 ```
 
 Locations are files with mutations, or directories that are searched for `.txt` files. Options are the same as for [`jutest`](guide.md#running-tests), and apply to the tests.
@@ -129,7 +129,7 @@ await runMutationsCli({
 });
 ```
 
-It accepts the same arguments as `jutest-mutations`, and they take priority over the config.
+It accepts the same arguments as `jutest run-mutations`, and they take priority over the config.
 
 | Option | Default | Description |
 |---|---|---|

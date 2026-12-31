@@ -1,5 +1,5 @@
 #!/usr/bin/env node
 
-import { runCli } from "#cli";
+import { runCommand } from "#cli/run-command";
 
-await runCli();
+await runCommand();

@@ -1,6 +1,6 @@
 # Running examples
 
-`jutest-examples` runs scripts that show how your code is used. Unlike tests, examples don't check anything: their output is there for you to read.
+`jutest run-examples` runs scripts that show how your code is used. Unlike tests, examples don't check anything: their output is there for you to read.
 
 ## Example
 
@@ -18,7 +18,7 @@ console.log(cart.presentReceipt());
 ```
 
 ```
-yarn jutest-examples
+yarn jutest run-examples
 ```
 
 If there are several examples, you can pick which ones to run:
@@ -37,7 +37,7 @@ The list is shown again after each run, with the same example selected. Press En
 ## Choosing examples
 
 ```
-jutest-examples [options] [words]
+jutest run-examples [options] [words]
 ```
 
 | Arguments | What is listed |
@@ -59,7 +59,7 @@ Every example runs in its own `node` process from the root directory. It has ful
 > node examples/cart/discount.example.js
 ```
 
-`jutest-examples` prints its own text to stderr, so stdout only has the output of the example.
+`jutest run-examples` prints its own text to stderr, so stdout only has the output of the example.
 
 ## Configuration
 
