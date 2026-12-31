@@ -472,9 +472,9 @@ just-extend@^6.2.0:
   resolved "https://registry.npmjs.org/just-extend/-/just-extend-6.2.0.tgz"
   integrity sha512-cYofQu2Xpom82S6qD778jBDpwvvy39s1l/hrYij2u9AMdQcGRpaBu6kY4mVhuno5kJVi1DAz4aiphA2WI1/OAw==
 
-"jutest-stable@git+https://github.com/alexeyds/jutest.git#421627457200b3d488509962c93b7440e8917d2d":
+"jutest-stable@git+https://github.com/alexeyds/jutest.git#22ba51c44e1c4bdc517a4730c3271bcde84769e3":
   version "2.0.0-alpha.1"
-  resolved "git+https://github.com/alexeyds/jutest.git#421627457200b3d488509962c93b7440e8917d2d"
+  resolved "git+https://github.com/alexeyds/jutest.git#22ba51c44e1c4bdc517a4730c3271bcde84769e3"
 
 keyv@^4.5.4:
   version "4.5.4"
