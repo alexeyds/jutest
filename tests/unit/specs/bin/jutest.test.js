@@ -4,7 +4,7 @@ import { runBin } from "#tests/support/run-bin.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'fixtures');
 let mutationFixturesDir = path.resolve(import.meta.dirname, '../test-run/mutation-runner/fixtures');
-let exampleFixturesDir = path.resolve(import.meta.dirname, '../example-run/fixtures');
+let scenarioFixturesDir = path.resolve(import.meta.dirname, '../scenario-run/fixtures');
 
 function runJutest(...args) {
   return runBin('jutest.js', { args, cwd: fixturesDir });
@@ -37,18 +37,18 @@ jutest.describe("bin/jutest run-mutations", { startsWorker: true }, s => {
   });
 });
 
-jutest.describe("bin/jutest run-examples", s => {
-  s.test("lists examples of the current directory", async t => {
-    let { exitCode, output } = await runBin('jutest.js', { args: ['run-examples'], cwd: exampleFixturesDir });
+jutest.describe("bin/jutest run-scenarios", s => {
+  s.test("lists scenarios of the current directory", async t => {
+    let { exitCode, output } = await runBin('jutest.js', { args: ['run-scenarios'], cwd: scenarioFixturesDir });
 
     t.equal(exitCode, 0);
-    t.equal(output, "examples/cart/checkout\nexamples/cart/empty\nexamples/price\n");
+    t.equal(output, "scenarios/cart/checkout\nscenarios/cart/empty\nscenarios/price\n");
   });
 
   s.test("shows the full command in usage", async t => {
-    let { exitCode, output } = await runBin('jutest.js', { args: ['run-examples', '--help'], cwd: exampleFixturesDir });
+    let { exitCode, output } = await runBin('jutest.js', { args: ['run-scenarios', '--help'], cwd: scenarioFixturesDir });
 
     t.equal(exitCode, 0);
-    t.includes(output, "jutest.js run-examples [options] [locations]");
+    t.includes(output, "jutest.js run-scenarios [options] [locations]");
   });
 });

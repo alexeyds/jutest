@@ -2,7 +2,7 @@ import globals from "globals";
 import js from "@eslint/js";
 
 export default [
-  { ignores: ["tests/acceptance/examples/support/**/invalid-syntax.test.js"] },
+  { ignores: ["tests/acceptance/scenarios/support/**/invalid-syntax.test.js"] },
   js.configs.recommended,
   {
     languageOptions: {

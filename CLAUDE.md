@@ -13,15 +13,15 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `lib/test-run/runtime` | `runTests`, runs a manifest inside of a worker thread and collects the results |
 | `lib/test-run/test-runner` | configuration, including the run manifest, and running tests from the main thread |
 | `lib/test-run/mutation-runner` | mutation testing |
-| `lib/example-run` | picking examples and running them as separate processes |
-| `lib/file-discovery` | `FileDiscovery`, finds files by locations, such as test files, mutations or examples |
+| `lib/scenario-run` | picking scenarios and running them as separate processes |
+| `lib/file-discovery` | `FileDiscovery`, finds files by locations, such as test files, mutations or scenarios |
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
 | `tests/unit/specs` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/unit/specs/utils/deep-merge.test.js` |
 | `tests/unit/mutations` | temporary mutations that check tests of the latest change, run with `yarn check-mutations` |
-| `tests/acceptance/examples` | scripts that show how jutest is used, run with `yarn run-examples` |
+| `tests/acceptance/scenarios` | scripts that show how jutest is used, run with `yarn run-scenarios` |
 | `tests/support` | helpers for tests |
-| `scripts` | commands for running tests, mutations and examples of this repository, not published |
+| `scripts` | commands for running tests, mutations and scenarios of this repository, not published |
 | `docs` | published with the package, `docs/examples/skill.md` is a template for users |
 
 Inside `lib/test-run`, `mutation-runner` is built on top of `test-runner`. Both use `runtime` and `lib/file-discovery`, which don't depend on the runners or on each other. `lib/reporters` can only import `data` from it.
@@ -45,15 +45,15 @@ Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, 
 
 `tests/acceptance` uses jutest the way its users do: only through the public API and `bin`. It defines what the correct behavior is, so don't change it unless you were asked to. If a change in `lib/` affects it, report that instead.
 
-Examples don't have assertions, their output is there to be read:
+Scenarios don't have assertions, their output is there to be read:
 
-- `yarn run-examples` lists all examples, `yarn run-examples --filter "mutations invalid"` only the ones with both words in their path. It also accepts files and directories. If there's only one match, it's run right away.
-- Examples are named `*.example.js`, the code they use is in `support/`. They import `"jutest"`, the local version, while `yarn run-examples` itself is a part of `jutest-stable`. Use `node bin/jutest.js run-examples` to try changes in `lib/example-run`.
+- `yarn run-scenarios` lists all scenarios, `yarn run-scenarios --filter "mutations invalid"` only the ones with both words in their path. It also accepts files and directories. If there's only one match, it's run right away.
+- Scenarios are named `*.scenario.js`, the code they use is in `support/`. They import `"jutest"`, the local version, while `yarn run-scenarios` itself is a part of `jutest-stable`. Use `node bin/jutest.js run-scenarios` to try changes in `lib/scenario-run`.
 
 ## Public API
 
 When it changes, update in the same change:
 
 - `.d.ts` files of the entry points. `tests/unit/specs/type-declarations.test.js` only checks that exports are declared, not their types.
-- `docs/guide.md`, `docs/extending.md`, `docs/mutation-testing.md` or `docs/running-examples.md`. Options of `jutest/cli` are only described in `docs/configuration.md`. The docs describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
+- `docs/guide.md`, `docs/extending.md`, `docs/mutation-testing.md` or `docs/running-scenarios.md`. Options of `jutest/cli` are only described in `docs/configuration.md`. The docs describe what jutest does, advice on workflow and style belongs in `docs/examples/skill.md`.
 - usage texts in `lib/cli`, if command line options change.

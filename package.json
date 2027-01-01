@@ -30,7 +30,7 @@
   "scripts": {
     "test": "./scripts/test",
     "check-mutations": "./scripts/check-mutations",
-    "run-examples": "./scripts/run-examples",
+    "run-scenarios": "./scripts/run-scenarios",
     "update-stable": "./scripts/update-stable",
     "lint": "eslint {lib,tests}/**/*{js,jsx}",
     "prepublishOnly": "yarn test"

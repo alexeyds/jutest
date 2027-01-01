@@ -2,7 +2,7 @@ import type { Output, ReporterDefinition, TagFilters } from "./reporters.js";
 
 export function runCli(options?: RunCliOptions): Promise<void>;
 export function runMutationsCli(options?: RunMutationsCliOptions): Promise<void>;
-export function runExamplesCli(options?: RunExamplesCliOptions): Promise<void>;
+export function runScenariosCli(options?: RunScenariosCliOptions): Promise<void>;
 
 export interface RunCliOptions {
   args?: string[];
@@ -35,7 +35,7 @@ export interface RunMutationsCliOptions {
 
 export type MutationTestRunnerConfig = Omit<RunCliOptions, 'args' | 'locations' | 'verbose'>;
 
-export interface RunExamplesCliOptions {
+export interface RunScenariosCliOptions {
   args?: string[];
   rootDir?: string;
   locations?: readonly string[];

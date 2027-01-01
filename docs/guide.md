@@ -271,7 +271,7 @@ jutest [options] [locations]
 
 There is no `only`, run a test by its line number instead. Tags are ignored in files that are given with line numbers.
 
-`jutest run-mutations` and `jutest run-examples` are separate commands for [mutation testing](mutation-testing.md) and [running examples](running-examples.md). To run tests from a directory with one of these names, use `./run-mutations`.
+`jutest run-mutations` and `jutest run-scenarios` are separate commands for [mutation testing](mutation-testing.md) and [running scenarios](running-scenarios.md). To run tests from a directory with one of these names, use `./run-mutations`.
 
 Exit code is 1 if any test failed, a file couldn't be loaded or there were no test files to run, and 0 otherwise. It's also 0 if [tags](#tags) filter out all tests.
 

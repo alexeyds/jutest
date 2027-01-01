@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+
+import { runScenariosCli } from "jutest-stable/cli";
+
+await runScenariosCli({
+  locations: ['tests/acceptance/scenarios'],
+  runCommand: 'yarn run-scenarios',
+});

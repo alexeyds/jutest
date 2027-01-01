@@ -4,7 +4,7 @@ There is no config file. Each command of jutest has a function in `jutest/cli` t
 
 - [Running tests](#running-tests): `runCli`
 - [Mutation testing](#mutation-testing): `runMutationsCli`
-- [Running examples](#running-examples): `runExamplesCli`
+- [Running scenarios](#running-scenarios): `runScenariosCli`
 
 All of them can load a [setup file](#setup-file), for example to register a [preprocessor](#preprocessors) for JSX.
 
@@ -78,34 +78,34 @@ It accepts the same arguments as `jutest run-mutations`, and they take priority 
 
 [Preprocessors](#preprocessors) have to compile the source they get from `nextLoad`. If they read files on their own, mutations won't have any effect.
 
-## Running examples
+## Running scenarios
 
-To change the defaults, write your own command, such as `bin/examples`:
+To change the defaults, write your own command, such as `bin/scenarios`:
 
 ```js
 #!/usr/bin/env node
 
-import { runExamplesCli } from "jutest/cli";
+import { runScenariosCli } from "jutest/cli";
 
-await runExamplesCli({
-  locations: ["examples"],
+await runScenariosCli({
+  locations: ["scenarios"],
   setupFile: "tests/support/preprocessor.js",
 });
 ```
 
-It accepts the same arguments as `jutest run-examples`. Locations given there replace the configured ones.
+It accepts the same arguments as `jutest run-scenarios`. Locations given there replace the configured ones.
 
 | Option | Default | Description |
 |---|---|---|
-| `locations` | `["."]` | files and directories with examples. If there's only one, names in the list are relative to it |
-| `rootDir` | `process.cwd()` | directory that relative paths are resolved from, and that examples run in |
-| `includeFilePatterns` | `["*.example.*"]` | globs for examples in directories |
+| `locations` | `["."]` | files and directories with scenarios. If there's only one, names in the list are relative to it |
+| `rootDir` | `process.cwd()` | directory that relative paths are resolved from, and that scenarios run in |
+| `includeFilePatterns` | `["*.scenario.*"]` | globs for scenarios in directories |
 | `excludePaths` | `["node_modules"]` | globs for files and directories to ignore |
-| `setupFile` | `null` | module to load before every example |
+| `setupFile` | `null` | module to load before every scenario |
 | `output` | stderr | where the list and other text of the command are written to |
 | `runCommand` | detected | command to show in usage |
 
-`setupFile` is passed to `node` with `--import`, so it's loaded again for every example. Use it to register a [preprocessor](#preprocessors), such as the one for JSX. If tests need the same one, keep it in a separate file and import it in their setup file.
+`setupFile` is passed to `node` with `--import`, so it's loaded again for every scenario. Use it to register a [preprocessor](#preprocessors), such as the one for JSX. If tests need the same one, keep it in a separate file and import it in their setup file.
 
 ## Setup file
 

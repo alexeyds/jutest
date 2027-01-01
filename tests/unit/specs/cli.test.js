@@ -1,11 +1,11 @@
 import path from "path";
 import { jutest } from "jutest-stable";
-import { runCli, runExamplesCli, runMutationsCli } from "#cli";
+import { runCli, runScenariosCli, runMutationsCli } from "#cli";
 import { detectRunCommand } from "#cli/detect-run-command";
 import { OutputMock } from "#tests/support/output-mock.js";
 
 let fixturesDir = path.join(import.meta.dirname, 'test-run', 'test-runner', 'fixtures');
-let exampleFixturesDir = path.join(import.meta.dirname, 'example-run', 'fixtures');
+let scenarioFixturesDir = path.join(import.meta.dirname, 'scenario-run', 'fixtures');
 let mutationFixturesDir = path.join(import.meta.dirname, 'test-run', 'mutation-runner', 'fixtures');
 
 async function captureExitCode(callback) {
@@ -55,9 +55,9 @@ async function runMutations({ testRunnerConfig={}, ...config }={}) {
   return { exitCode, text: output.text };
 }
 
-async function runExamples(config) {
+async function runScenarios(config) {
   let output = new OutputMock();
-  let exitCode = await captureExitCode(() => runExamplesCli({ args: [], rootDir: exampleFixturesDir, output, ...config }));
+  let exitCode = await captureExitCode(() => runScenariosCli({ args: [], rootDir: scenarioFixturesDir, output, ...config }));
 
   return { exitCode, text: output.text };
 }
@@ -178,30 +178,30 @@ jutest.describe("runMutationsCli", { startsWorker: true }, s => {
   });
 });
 
-jutest.describe("runExamplesCli", s => {
+jutest.describe("runScenariosCli", s => {
   s.test("overrides configured locations with arguments", async t => {
-    let { exitCode, text } = await runExamples({ args: ['examples/cart'], locations: ['examples'] });
+    let { exitCode, text } = await runScenarios({ args: ['scenarios/cart'], locations: ['scenarios'] });
 
     t.equal(exitCode, undefined);
     t.equal(text, "checkout\nempty\n");
   });
 
-  s.test("filters examples in configured locations", async t => {
-    let { text } = await runExamples({ args: ['--filter', 'cart'], locations: ['examples'] });
+  s.test("filters scenarios in configured locations", async t => {
+    let { text } = await runScenarios({ args: ['--filter', 'cart'], locations: ['scenarios'] });
     t.equal(text, "cart/checkout\ncart/empty\n");
   });
 
   s.test("sets failure exit code if nothing matches", async t => {
-    let { exitCode, text } = await runExamples({ args: ['--filter', 'missing'] });
+    let { exitCode, text } = await runScenarios({ args: ['--filter', 'missing'] });
 
     t.equal(exitCode, 1);
-    t.includes(text, 'No examples match "missing"');
+    t.includes(text, 'No scenarios match "missing"');
   });
 
   s.test("shows usage with configured run command when asked for help", async t => {
-    let { exitCode, text } = await runExamples({ args: ['--help'], runCommand: 'custom-examples' });
+    let { exitCode, text } = await runScenarios({ args: ['--help'], runCommand: 'custom-scenarios' });
 
     t.equal(exitCode, undefined);
-    t.includes(text, "custom-examples [options] [locations]");
+    t.includes(text, "custom-scenarios [options] [locations]");
   });
 });
