@@ -18,7 +18,7 @@ JavaScript unit testing library without runtime dependencies. Its own tests run 
 | `lib/reporters` | output |
 | `lib/cli` | command line arguments and usage |
 | `tests/unit/specs` | mirrors `lib`, `lib/utils/deep-merge.js` is tested in `tests/unit/specs/utils/deep-merge.test.js` |
-| `tests/unit/mutations` | mutations of `lib`, run with `yarn check-mutations` |
+| `tests/unit/mutations` | temporary mutations that check tests of the latest change, run with `yarn check-mutations` |
 | `tests/acceptance/examples` | scripts that show how jutest is used, run with `yarn run-examples` |
 | `tests/support` | helpers for tests |
 | `scripts` | commands for running tests, mutations and examples of this repository, not published |
@@ -30,7 +30,7 @@ Import code as `#utils/deep-merge`, without an extension, and test helpers as `#
 
 ## Testing
 
-After changing behavior in `lib/`, add tests following the testing part of the `jutest` skill
+After changing behavior in `lib/`, add tests following the testing part of the `jutest` skill, then check them with mutations as described in its mutation testing part. Keep the mutations in `tests/unit/mutations` and replace the ones that are already there.
 
 ### Stable and local versions
 
@@ -45,7 +45,7 @@ Tests that start a worker need the `{ startsWorker: true }` tag. They are slow, 
 
 `tests/acceptance` uses jutest the way its users do: only through the public API and `bin`. It defines what the correct behavior is, so don't change it unless you were asked to. If a change in `lib/` affects it, report that instead.
 
-Examples don't have assertions, their output is there to be read. After changing output, run the related ones and check that it's clear:
+Examples don't have assertions, their output is there to be read:
 
 - `yarn run-examples` lists all examples, `yarn run-examples --filter "mutations invalid"` only the ones with both words in their path. It also accepts files and directories. If there's only one match, it's run right away.
 - Examples are named `*.example.js`, the code they use is in `support/`. They import `"jutest"`, the local version, while `yarn run-examples` itself is a part of `jutest-stable`. Use `node bin/jutest.js run-examples` to try changes in `lib/example-run`.
